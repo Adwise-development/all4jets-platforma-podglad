@@ -1,0 +1,289 @@
+/* =====================================================================
+   form-errors.css — pola formularza i stan błędu (adaptacja skilla `formularze-walidacja`, KONCEPCJA 7.2)
+   Wygląd: DESIGN §6.22 (pola, checkbox, podsumowanie, błąd sieci), §6.5 (spinner), wariant A koloru błędu.
+   Kolejność w polu (D14, skill §1.2): etykieta → 8 → [podpowiedź → 8] → [błąd → 8] → kontrolka 44.
+   Stan błędu rozpoznawalny bez koloru (WCAG 1.4.1): tekst + ikona + obrys 2 px; w forced-colors obrys podwójny.
+   Wyłącznie tokeny z style.css (:root). Jedyny cień: wewnętrzny przy autouzupełnianiu (DESIGN §6.22).
+   .visually-hidden — w style.css (clip: rect, bez przycinania ścieżką).
+   ===================================================================== */
+
+/* Tokeny skilla → tokeny landingu. Na formularzu (nie na :root), żeby wariant B koloru (.errors--b na przodku)
+   przestawiał je przez --c-error. Bez bloku prefers-color-scheme: dark — karta ma color-scheme: light. */
+form[data-validate] {
+  --f-text:   var(--c-ink);
+  --f-bg:     var(--c-surface-field);
+  --f-border: var(--c-line-on-light);
+  --f-hint:   var(--c-text-on-light-2);
+  --f-error:  var(--c-error);
+  /* Link z podsumowania przewija do etykiety. html ma scroll-padding-top 84 (--scroll-offset), który sumuje się
+     z scroll-margin, więc dopełniamy do 92 = nagłówek 60 + 32 (KONCEPCJA 3.9 pkt 7): etykieta 32 pod nagłówkiem. */
+  --f-sticky-offset: calc(var(--size-header) + var(--space-32) - var(--scroll-offset));
+}
+
+/* --- układ pola --- */
+.field { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.field + .field { margin-top: var(--space-24); }
+.field > label {
+  display: block;
+  margin-bottom: var(--space-8);
+  font-size: var(--fs-ui); line-height: var(--lh-ui); font-weight: var(--fw-medium); letter-spacing: var(--ls-14m);
+  color: var(--f-text);
+  scroll-margin-top: var(--f-sticky-offset);
+}
+.label-note { font-weight: var(--fw-regular); letter-spacing: var(--ls-ui); color: var(--c-text-on-light-3); }   /* Regular 14: światło UI, nie --ls-14m etykiety */
+.hint {
+  margin-bottom: var(--space-8);
+  font-size: var(--fs-ui); line-height: var(--lh-ui-multi); letter-spacing: var(--ls-ui);
+  color: var(--f-hint);
+}
+.error-message {
+  display: flex; align-items: flex-start; gap: var(--space-8);
+  margin-bottom: var(--space-8);
+  font-size: var(--fs-ui); line-height: var(--lh-ui-multi); letter-spacing: var(--ls-ui);
+  color: var(--f-error);
+}
+.error-message .icon { margin-top: calc((var(--fs-ui) * var(--lh-ui-multi) - var(--size-icon)) / 2); }   /* ikona przy pierwszej linii */
+.error-message[hidden] { display: none; }
+
+/* --- input i select (§6.22): 44, padding 12, promień 6, tło pola (ice-50), obrys 1 px --c-line-on-light ---
+   Selektory bazowe w :where(), żeby stany (fokus, błąd) wygrywały specyficznością niezależnie od typu kontrolki. */
+.field :where(input:not([type="checkbox"], [type="radio"]), select, .combo__button) {
+  display: block;
+  width: 100%;
+  height: var(--size-field);
+  margin: 0;
+  padding: 0 var(--space-12);
+  background: var(--f-bg);
+  color: var(--f-text);
+  border: var(--bw-1) solid var(--f-border);
+  border-radius: var(--radius-6);
+  font-size: var(--fs-input); line-height: var(--lh-text); font-weight: var(--fw-regular); letter-spacing: var(--ls-reading);
+  appearance: none;
+  transition: border-color var(--dur-1) var(--ease-enter);
+}
+.field input::placeholder { color: var(--c-text-on-light-3); opacity: 1; }
+
+/* hover: obrys --c-line-hover-on-light (nie dla pól w błędzie i wyłączonych) */
+.field :where(input:not([type="checkbox"], [type="radio"]), select, .combo__button):is(:hover, .is-hover):not(:disabled, [aria-invalid="true"]) {
+  border-color: var(--c-line-hover-on-light);
+}
+
+/* fokus: obrys 2 px atrament + pierścień (pierścień z :focus-visible w style.css, na mięcie atramentowy);
+   padding mniejszy o 1, żeby tekst nie skakał */
+.field :where(input:not([type="checkbox"], [type="radio"]), select, .combo__button):is(:focus-visible, .is-focus) {
+  border-width: var(--bw-2);
+  border-color: var(--c-ink);
+  padding-inline: calc(var(--space-12) - var(--bw-1));
+}
+
+/* błąd (wariant A): obrys 2 px w kolorze błędu; w fokusie zostaje obrys błędu + pierścień
+   (reguła po regule fokusu, ta sama specyficzność → wygrywa) */
+.field [aria-invalid="true"] {
+  border-width: var(--bw-2);
+  border-color: var(--f-error);
+  padding-inline: calc(var(--space-12) - var(--bw-1));
+}
+
+/* Zapas TYLKO bez JS: form-validation.js ustawia novalidate, więc przy działającym skrypcie ta reguła milknie
+   (inaczej :user-invalid zaświeciłby puste pole wymagane przed wysyłką – wbrew „karz późno”). */
+form:not([novalidate]) .field :is(input:not([type="checkbox"]), select):user-invalid {
+  border-width: var(--bw-2);
+  border-color: var(--f-error);
+  padding-inline: calc(var(--space-12) - var(--bw-1));
+}
+
+/* autouzupełnianie nie zmienia tła (jedyny dozwolony cień, DESIGN §6.22) */
+.field input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100px var(--c-surface-field) inset;
+  -webkit-text-fill-color: var(--c-ink);
+}
+
+/* --- select: chevron 16 atrament 12 od prawej, padding-right 40 --- */
+.select-wrap { position: relative; }
+.select-wrap select {
+  padding-right: calc(var(--space-12) + var(--size-icon) + var(--space-12));
+  cursor: pointer;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;   /* opcje Time w cyfrach tabelarycznych */
+}
+.select-wrap select:focus-visible,
+.select-wrap select.is-focus,
+.select-wrap select[aria-invalid="true"],
+.select-wrap .combo__button:focus-visible,
+.select-wrap .combo__button.is-focus,
+.select-wrap .combo__button[aria-invalid="true"] { padding-right: calc(var(--space-12) + var(--size-icon) + var(--space-12) - var(--bw-1)); }
+.select-wrap > .icon {
+  position: absolute;
+  top: 50%; right: var(--space-12);
+  margin-top: calc(-1 * var(--size-icon) / 2);
+  color: var(--c-icon-on-light);
+  pointer-events: none;
+}
+/* pierwsza opcja „Select from the list” w kolorze placeholdera */
+.field select:has(option[value=""]:checked) { color: var(--c-text-on-light-3); }
+.field select option { color: var(--c-ink); }
+/* wyłączone (Time przed wyborem Event i Topic): opacity .4 tylko na kontrolce, podpowiedź w pełnym kolorze */
+.select-wrap:has(> select:disabled) { opacity: .4; }
+.field select:disabled { cursor: not-allowed; }
+
+/* --- checkbox zgody (§6.22): 20 × 20, promień 2, obrys --c-line-on-light; zaznaczony atrament + ptaszek ice-50 2 px --- */
+.choice { display: flex; align-items: flex-start; gap: var(--space-12); }
+.choice__box {
+  position: relative; flex: none;
+  width: var(--size-icon-md); height: var(--size-icon-md);
+  margin-top: calc((var(--fs-ui) * var(--lh-ui-multi) - var(--size-icon-md)) / 2);
+}
+.choice__box input {
+  display: block;
+  width: 100%; height: 100%;
+  margin: 0;
+  appearance: none;
+  background: var(--f-bg);
+  border: var(--bw-1) solid var(--f-border);
+  border-radius: var(--radius-2);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-enter), border-color var(--dur-1) var(--ease-enter);
+}
+.choice__box input:hover,
+.choice__box input.is-hover { border-color: var(--c-line-hover-on-light); }
+.choice__box input:checked { background: var(--c-ink); border-color: var(--c-ink); }
+.choice__tick {
+  position: absolute;
+  top: calc((var(--size-icon-md) - var(--size-icon)) / 2); left: calc((var(--size-icon-md) - var(--size-icon)) / 2);
+  color: var(--c-icon-on-dark);
+  stroke-width: 3;   /* 2 px przy 16 px (viewBox 24) */
+  pointer-events: none;
+  visibility: hidden;
+}
+.choice__box input:checked + .choice__tick { visibility: visible; }
+.choice > label {
+  font-size: var(--fs-ui); line-height: var(--lh-ui-multi); letter-spacing: var(--ls-ui);
+  color: var(--f-text);
+  cursor: pointer;
+  scroll-margin-top: var(--f-sticky-offset);
+}
+/* checkbox w błędzie: obrys pola 2 px (skrypt nie nadaje aria-invalid polom wyboru — sygnałem jest .field--error) */
+.field--error .choice__box input:not(:checked) { border-width: var(--bw-2); border-color: var(--f-error); }
+
+/* informacja o danych: 8 pod zgodą, wcięcie 32 (20 + 12) — w pionie z tekstem zgody */
+.privacy-note {
+  margin-top: var(--space-8);
+  padding-left: calc(var(--size-icon-md) + var(--space-12));
+  font-size: var(--fs-ui); line-height: var(--lh-ui-multi); letter-spacing: var(--ls-ui);
+  color: var(--f-hint);
+}
+
+/* link w akapicie na jasnym (§6.22): atrament, podkreślenie 1 px --c-line-on-light, offset 3; hover 2 px atrament */
+.privacy-note a,
+.error-summary a {
+  color: var(--c-ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--bw-1);
+  text-decoration-color: var(--c-line-on-light);
+  text-underline-offset: var(--underline-offset-sm);
+  transition: text-decoration-color var(--dur-1) var(--ease-enter);
+}
+.privacy-note a:hover, .privacy-note a.is-hover,
+.error-summary a:hover, .error-summary a.is-hover { text-decoration-thickness: var(--bw-2); text-decoration-color: var(--c-ink); }
+
+/* --- podsumowanie błędów i błąd sieci (§6.22): ten sam kontener, 24 nad przyciskiem --- */
+.error-summary {
+  margin-top: var(--space-24);
+  padding: var(--space-16);
+  border: var(--bw-2) solid var(--f-error);
+  border-radius: var(--radius-6);
+  color: var(--f-text);
+}
+.error-summary:focus { outline: var(--focus-width) solid var(--c-focus); outline-offset: var(--focus-offset); }   /* fokus ze skryptu */
+.error-summary[hidden] { display: none; }
+.error-summary__head {
+  display: flex; align-items: center; gap: var(--space-8);
+  font-size: var(--fs-ui); line-height: var(--lh-ui); font-weight: var(--fw-medium); letter-spacing: var(--ls-14m);
+}
+.error-summary__head .icon { color: var(--f-error); }
+.error-summary ul,
+.error-summary__text {
+  margin-top: var(--space-8);
+  padding-left: calc(var(--size-icon) + var(--space-8));   /* w pionie z tytułem */
+  font-size: var(--fs-ui); line-height: var(--lh-ui-multi); letter-spacing: var(--ls-ui);
+}
+.error-summary ul { display: grid; row-gap: var(--space-8); }
+
+/* --- przycisk w trakcie wysyłki: nadal fokusowalny i czytelny, tylko ignoruje kliknięcia --- */
+button[aria-disabled="true"] { cursor: progress; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: no-preference) {
+  .spinner { animation: spin 800ms linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner { display: none; }   /* zostaje sam tekst „Booking…” */
+}
+
+/* --- wariant B koloru błędu (tylko plansza stanów, §16 p.2): bez czerwieni, obrysy przerywane --- */
+.errors--b { --c-error: var(--c-ink); }
+.errors--b .field [aria-invalid="true"],
+.errors--b .field--error .choice__box input:not(:checked),
+.errors--b .error-summary { border-style: dashed; }
+
+/* --- forced-colors (Windows „Kontrast”): kolory autora znikają — rozróżnia grubość i styl obrysu --- */
+@media (forced-colors: active) {
+  .field [aria-invalid="true"] {
+    border-style: double;
+    border-width: calc(2 * var(--bw-2));   /* 4 */
+    padding-inline: calc(var(--space-12) - 2 * var(--bw-2) + var(--bw-1));   /* kompensacja: 12 − 3 */
+  }
+}
+
+/* --- lista rozwijana w stylu projektu (select.js, prośba klienta 2.10.2026) ---
+   Zamknięta wygląda jak select powyżej (te same reguły pola przez :where). Otwarta: panel pod polem, odstęp 4,
+   tło pola #EAFBFF, obrys 1 px #406C78, promień 6, padding 4, maks. 6 opcji (dalej przewijanie) — bez cienia (DESIGN §5.3).
+   Opcja 40: aktywna (klawiatura lub mysz) tło #D3E8EE; wybrana: Medium + ptaszek 16 po prawej. */
+.select-wrap.is-enhanced .combo__native {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.select-wrap .combo__button {
+  display: flex; align-items: center;
+  padding-right: calc(var(--space-12) + var(--size-icon) + var(--space-12));
+  cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.combo__value { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.combo__button.is-placeholder { color: var(--c-text-on-light-3); }
+.combo__button:focus-visible { outline: var(--focus-width) solid var(--c-focus); outline-offset: var(--focus-offset); }
+.combo__button[aria-disabled="true"] { cursor: not-allowed; }
+.select-wrap:has(> .combo__button[aria-disabled="true"]) { opacity: .4; }
+.select-wrap.is-open > .icon { transform: rotate(180deg); }
+.combo__list {
+  position: absolute; left: 0; right: 0; top: calc(100% + var(--space-4));
+  z-index: 5;
+  max-height: calc(6 * 40px + 2 * var(--space-4) + 2 * var(--bw-1));
+  margin: 0; padding: var(--space-4);
+  overflow-y: auto;
+  list-style: none;
+  background: var(--c-surface-field);
+  border: var(--bw-1) solid var(--c-line-on-light);
+  border-radius: var(--radius-6);
+}
+.combo__list[hidden] { display: none; }
+.select-wrap.is-up .combo__list { top: auto; bottom: calc(100% + var(--space-4)); }
+.combo__option {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-12);
+  min-height: 40px;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-4);
+  font-size: var(--fs-input); line-height: var(--lh-ui); letter-spacing: var(--ls-reading);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink);
+  cursor: pointer;
+}
+.combo__option.is-active { background: var(--c-ice-200); }   /* mysz ustawia aktywną opcję (mousemove) — jedno podświetlenie naraz */
+.combo__option[aria-selected="true"] { font-weight: var(--fw-medium); }
+.combo__check { flex: none; color: var(--c-ink); visibility: hidden; }
+.combo__option[aria-selected="true"] .combo__check { visibility: visible; }
+@media (forced-colors: active) {
+  .combo__option.is-active { outline: 2px solid Highlight; outline-offset: -2px; }
+}

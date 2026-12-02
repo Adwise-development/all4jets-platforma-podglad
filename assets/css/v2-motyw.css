@@ -1,0 +1,421 @@
+/* =====================================================================
+   v2-motyw.css — landing v2: motyw techniczny zamiast radaru
+   Ładowany tylko w landing-v2.html (generator _narzedzia/v2.py), po kierunek-4.css.
+   Źródło decyzji: _koncepcje/E-motyw-techniczny (spotkanie z klientem 6.10.2026):
+   K2 „obraz z boroskopu” jako jedyny obraz w hero, słownik linii K1 (arkusz rysunkowy) w całym landingu.
+   Zasada: każda linia coś mierzy albo opisuje i ma przy sobie etykietę lub wartość.
+   --------------------------------------------------------------------- */
+:root.v2 {
+  --v2-draft:  #8C887B;    /* linia rysunkowa: kontury, ramki, wymiary — 3,51 : 1 na #FFFEF8 */
+  --v2-aux:    #A9A598;    /* linia pomocnicza: strefy, linie wyciągające — 2,44 : 1 */
+  --v2-label:  #56676B;    /* etykiety mono — 5,86 : 1 */
+  --v2-mono:   "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --v2-osd:    rgba(4, 17, 20, .58);
+  --k4-tech:   var(--v2-draft);   /* arkusz Downloads, wkręty, ramki — mocniejsza kreska w całym landingu */
+}
+
+/* etykieta techniczna — wspólny styl */
+.v2-osd, .v2-dimline span, .v2-nonius__lab,
+.v2-titleblock, .v2-balloon {
+  font-family: var(--v2-mono);
+  font-weight: 500;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+/* balon pozycji (K1): numer w kółku, akcent = żółte wypełnienie, nigdy cienka żółta linia */
+.v2-balloon {
+  display: inline-grid; place-items: center; flex: none;
+  width: 30px; height: 30px;
+  border: 1px solid var(--k4-ink); border-radius: 50%;
+  background: var(--k4-page);
+  font-size: 11px; letter-spacing: .02em; color: var(--k4-ink);
+}
+.v2-balloon--accent { background: var(--k4-cta); border-color: var(--k4-cta-edge); }
+
+/* ── HERO · K2 obraz z boroskopu ─────────────────────────────────────────
+   Zdjęcie silnika (1536 × 1024) kadrowane od x 430: scena 800 × 741 przy prawej krawędzi,
+   rysunek w układzie pikseli zdjęcia, więc celownik zawsze trafia w wentylator.
+   Hero nie jest dzielone na pół: zdjęcie wtapia się w płótno od lewej i od dołu. */
+.v2-scene {
+  position: absolute;
+  top: 40px; right: 0;
+  width: 800px;
+  aspect-ratio: 1106 / 1024;
+  overflow: hidden;
+  pointer-events: none;
+}
+.v2-scene__canvas { position: absolute; top: 0; left: -38.879%; width: 138.879%; height: 100%; }   /* 430 / 1106, 1536 / 1106 */
+.v2-scene__photo {
+  position: absolute; inset: 0;
+  display: block; width: 100%; height: 100%; max-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 28%, #000 44%), linear-gradient(0deg, transparent 0, #000 16%);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(90deg, transparent 28%, #000 44%), linear-gradient(0deg, transparent 0, #000 16%);
+          mask-composite: intersect;
+}
+.v2-scene__draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.v2-scene__draw * { vector-effect: non-scaling-stroke; }
+/* jasna kreska z ciemnym konturem — czytelna na jasnych i ciemnych partiach zdjęcia */
+.v2-ret, .v2-axis, .v2-ink-lab, .v2-dim {
+  filter: drop-shadow(0 0 .7px rgba(4, 17, 20, .95)) drop-shadow(0 0 2px rgba(4, 17, 20, .5));
+}
+.v2-ret { fill: none; stroke: #FFFEF8; stroke-width: 1; stroke-opacity: .92; }
+.v2-ret__main { stroke-width: 1.6; }
+.v2-ret__dash { stroke-dasharray: 5 7; stroke-opacity: .75; }
+.v2-ret__lab text, .v2-ret__small, .v2-ink-lab {
+  fill: #FFFEF8; stroke: none;
+  font: 500 15px var(--v2-mono); letter-spacing: .06em;
+}
+.v2-ret__small { font-size: 13px; }
+.v2-axis { stroke: #FFFEF8; stroke-opacity: .85; stroke-width: 1.2; stroke-dasharray: 22 6 3 6; }
+.v2-meas line { stroke: var(--k4-cta); stroke-width: 2.6; }
+.v2-meas .v2-meas__lead { stroke-width: 1.2; }
+.v2-meas rect { fill: var(--k4-cta); }
+.v2-meas text { fill: var(--k4-ink); font: 500 18px var(--v2-mono); letter-spacing: .03em; }
+.v2-dim line { stroke: #FFFEF8; stroke-width: 1.1; }
+.v2-dim .v2-dim__head { fill: #FFFEF8; }
+.v2-dim .v2-dim__bg { fill: var(--v2-osd); }
+.v2-dim text { fill: #FFFEF8; font: 500 16px var(--v2-mono); letter-spacing: .07em; }
+.v2-osd {   /* odczyt jak na ekranie wideoskopu — pozycja zależy od wariantu hero */
+  position: absolute; top: 112px; right: 36px; z-index: 1;
+  margin: 0; padding: 10px 14px;
+  background: var(--v2-osd);
+  font-size: 11px; line-height: 1.7; color: #FFFEF8;
+  pointer-events: none;
+}
+.v2-port { display: none; }
+.v2 .hero__main { z-index: 1; }
+
+/* ── OFERTA: numery usług jako balony pozycji, wymiar pod siatką ───────── */
+.v2 .service__no {
+  position: relative;
+  display: inline-grid; place-items: center;
+  width: 30px; height: 30px;
+  border: 1px solid var(--k4-ink); border-radius: 50%;
+  background: var(--k4-page);
+  font: 500 11px/1 var(--v2-mono); letter-spacing: .02em; color: var(--k4-ink);
+}
+.v2 .service__no::after {   /* odnośnik balonu w stronę treści karty */
+  content: ""; position: absolute; left: 100%; top: 50%;
+  width: 26px; border-top: 1px solid var(--k4-ink);
+}
+.v2 .service:first-child .service__no { background: var(--k4-cta); border-color: var(--k4-cta-edge); }
+.v2-dimline {
+  position: relative;
+  display: flex; justify-content: center; align-items: center;
+  height: 22px; margin-top: 30px;
+  border-left: 1px solid var(--v2-draft); border-right: 1px solid var(--v2-draft);
+}
+.v2-dimline::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 9px; margin-top: -4.5px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M0 4.5 L12 0 V9 Z' fill='%23041114'/%3E%3C/svg%3E") left center / 12px 9px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M12 4.5 L0 0 V9 Z' fill='%23041114'/%3E%3C/svg%3E") right center / 12px 9px no-repeat,
+    linear-gradient(var(--k4-ink), var(--k4-ink)) center / 100% 1px no-repeat;
+}
+.v2-dimline span { position: relative; padding: 0 14px; background: var(--k4-page); font-size: 11px; color: var(--k4-ink); }
+.v2 .v2-video-draw { color: var(--v2-draft); }
+
+/* ── PAS LOGO: statyczna podziałka zamiast łuku ────────────────────────── */
+.v2-nonius { position: absolute; left: 0; right: 0; top: 150px; height: 92px; overflow: hidden; pointer-events: none; }
+.v2-nonius__main {
+  position: absolute; left: 50%; top: 34px; margin-left: -1200px;
+  width: 2400px; height: 34px; max-width: none;
+  fill: none; stroke: var(--v2-draft); stroke-width: 1;
+}
+.v2-nonius__nums text { fill: var(--v2-label); stroke: none; font: 500 9px var(--v2-mono); }
+.v2-nonius__lead {   /* odnośnik balonu do środka skali, zakończony kropką na linii */
+  position: absolute; left: 50%; top: 30px; height: 37px; border-left: 1px solid var(--k4-ink);
+}
+.v2-nonius__lead::after {
+  content: ""; position: absolute; left: -3.5px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--k4-ink);
+}
+.v2-nonius__tag {   /* balon dokładnie nad środkiem skali, podpis w prawo */
+  position: absolute; left: 50%; top: 0; transform: translateX(-29px);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 14px; background: var(--k4-page);
+}
+.v2-nonius__lab { font-size: 11px; color: var(--k4-ink); white-space: nowrap; }
+
+/* ── ZESPÓŁ — wariant B (7.10): portrety w pierścieniu boroskopu i „Ask me about” ──
+   9.10: 11 osób w dwóch grupach (posty klienta), siatka 4 kolumn (4 | 4 + 3 + kafel CTA); kadr każdej osoby ze zmiennych
+   --x/--y/--z na <img> (ZESPOL w v2.py); brak prawdziwego portretu → jasne koło z inicjałami. */
+.v2-team-groups { width: 1108px; margin: 0 auto; }
+.v2-team-grp + .v2-team-grp { margin-top: 56px; }
+.v2-team-grp__t { display: flex; align-items: baseline; gap: 12px; margin: 0 0 24px; padding-bottom: 12px; border-bottom: 1px solid var(--k4-section-line);
+  font: var(--fw-medium) 18px/1.2 var(--font-sans); letter-spacing: -.02em; color: var(--k4-ink-strong); }
+.v2-team-grp__n { font: 500 10.5px/1 var(--v2-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--v2-label); }
+.v2-rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; width: auto; margin: 0; padding: 0; list-style: none; }
+.v2-ring-card, .v2-team-cta {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 22px 18px 24px;
+  background: var(--k4-page); border: 1px solid var(--k4-btn2-edge); border-radius: 9px;
+}
+.v2-ring-card__zak { margin: 0 0 10px; font: 500 10.5px/1 var(--v2-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--v2-label); }
+.v2-ring { position: relative; width: 210px; height: 210px; flex: none; }
+.v2-ring__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v2-ring__in { fill: none; stroke: var(--v2-draft); }
+.v2-ring__out { fill: none; stroke: var(--v2-aux); stroke-dasharray: 2 5; }
+.v2-ring__ticks line { stroke: var(--v2-draft); }
+.v2-ring__arc { fill: none; stroke: var(--k4-cta); stroke-width: 3; }   /* jedyny akcent — wypełniona, gruba kreska */
+.v2-ring picture, .v2-ring__ini { position: absolute; left: 35px; top: 35px; width: 140px; height: 140px; border-radius: 50%; overflow: hidden; }
+.v2-ring__photo { display: block; width: 100%; height: 100%; object-fit: cover;
+  object-position: var(--x, 50%) var(--y, 30%); transform: scale(var(--z, 1)); transform-origin: var(--x, 50%) var(--y, 30%); }
+.v2-ring__ini { display: grid; place-items: center; background: #EEF2F3; box-shadow: inset 0 0 0 1px var(--k4-section-line);
+  font: var(--fw-regular) 40px/1 var(--font-sans); letter-spacing: -.04em; color: var(--k4-muted); }
+.v2-ring-card--jasne .v2-ring picture { box-shadow: 0 0 0 1px var(--k4-section-line); }
+.v2-ring-card__name { margin: 18px 0 0; font: var(--fw-regular) 22px/1.2 var(--font-sans); letter-spacing: -.03em; color: var(--k4-ink-strong); }
+.v2-nw { white-space: nowrap; }   /* nazwisko dwuczłonowe nie łamie się na łączniku */
+.v2-ring-card__role { min-height: calc(3 * 1.4em); margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--k4-muted); }   /* 3 wiersze: Celak */
+.v2-ask__head { align-self: stretch; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--k4-section-line); text-align: left;
+  font: 500 10.5px/1 var(--v2-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--v2-label); }
+.v2-ask { align-self: stretch; margin: 8px 0 0; padding: 0; list-style: none; text-align: left; }
+.v2-ask li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; font-size: 14px; line-height: 1.35; letter-spacing: -.01em; color: var(--k4-ink-2); }
+.v2-ask__no { flex: none; width: 22px; font: 500 10.5px/1 var(--v2-mono); color: var(--k4-ink); }
+.v2-ring-card__foot { align-self: stretch; display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 18px; }
+.v2-ring-card__foot .v2-person__book { align-self: center; margin-top: 0; }   /* „Book a slot” w osi ikony LinkedIn */
+.v2-ring-card__foot > .v2-ring-card__in:only-child { margin-left: auto; }
+.v2-ring-card__in { display: inline-grid; place-items: center; width: 28px; height: 28px; color: var(--k4-ink-2); }
+.v2-team-cta { justify-content: center; }
+.v2-team-cta__t { margin: 8px 0 0; font: var(--fw-regular) 22px/1.2 var(--font-sans); letter-spacing: -.03em; color: var(--k4-ink-strong); }
+.v2-team-cta__txt { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--k4-muted); }
+.v2-team-cta__btn { margin-top: 20px; }
+
+/* ── REZERWACJA: sama linia bazowa na dolnej krawędzi karty ─────────────── */
+.v2-datum__line { position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--v2-draft); }
+.v2 .book-decor { z-index: calc(var(--z-content) + 1); }   /* linia przechodzi nad dolną krawędzią karty, karta jej nie zasłania */
+
+/* ── STOPKA: ramka arkusza i tabliczka rysunkowa zamiast radaru ────────── */
+.v2-frame {
+  position: absolute; inset: 28px 0 0;
+  border: 1px solid var(--v2-aux);
+  pointer-events: none;
+}
+.v2-frame::after { content: ""; position: absolute; inset: 14px; border: 1px solid var(--v2-aux); }   /* podwójna ramka jak arkusz Downloads, bez stref */
+
+.v2-titleblock {
+  display: grid; grid-template-columns: 2.2fr 1.5fr 1.9fr .7fr .7fr;
+  margin: 36px 0 0;
+  border: 1px solid var(--v2-draft);
+  background: var(--k4-page);
+}
+.v2-titleblock div { padding: 9px 12px 10px; border-left: 1px solid var(--v2-aux); }
+.v2-titleblock div:first-child { border-left: 0; }
+.v2-titleblock dt { font-size: 9px; color: var(--v2-label); }
+.v2-titleblock dd { margin: 4px 0 0; font-size: 11px; letter-spacing: .04em; color: var(--k4-ink); }
+
+/* ── KALENDARZ: kreski mocniejsze, żółty zostaje tylko na samolocie ────── */
+.v2 .calendar__tick { border-left-color: var(--v2-draft); }
+.v2 .calendar__tick.is-major { border-left-color: var(--k4-ink); }
+
+/* ── KAFLE: bez wytłoczenia, stykające się kafle mają jedną wspólną linię (uwagi 6.10) ── */
+.v2 .logo-tile::after, .v2 .ev-tile::after, .v2 #sec-offer .service::after,
+.v2 #sec-offer .training__b2b::after, .v2 #sec-offer .card--shop::after, .v2 .instpanel::after { display: none; }
+.v2 .logo-tile, .v2 .event-wall > .ev-tile, .v2 .tour-tiles > .ev-tile { border-radius: 0; }
+.v2 .logo-row > .logo-tile + .logo-tile,
+.v2 .event-wall > .ev-tile + .ev-tile,
+.v2 .tour-tiles > .ev-tile + .ev-tile { margin-left: -1px; }
+.v2 .logo-row + .logo-row > .logo-tile { margin-top: -1px; }
+/* „Where to meet”: rząd sales tours pod rzędem targów, kafel „Sales tours” obok kafli tras, ostatni rząd na dole sekcji */
+/* Sales tours osobnym blokiem pod targami (uwaga 7.10: mieszały się z targami) */
+.v2 .tours-wall { margin-top: 64px; }
+.v2 .ev-tile--label { background: none; border-color: transparent; padding-left: 36px; }
+.v2 #sec-where { border-bottom: 0; }   /* dolną linię sekcji rysują kafle */
+/* oferta: siatki bez odstępów rysują jedną wspólną ramkę — kontener górę i lewą krawędź, kafel prawą i dół */
+.v2 #sec-offer .services, .v2 #sec-offer .training {
+  border-top: 1px solid var(--k4-btn2-edge); border-left: 1px solid var(--k4-btn2-edge);
+  border-radius: 9px; overflow: hidden; align-items: stretch;
+}
+.v2 #sec-offer .service, .v2 #sec-offer .training__b2b, .v2 #sec-offer .card--shop {
+  border-width: 0 1px 1px 0; border-radius: 0;
+}
+
+/* =====================================================================
+   HERO bez wtapiania — trzy warianty do porównania (?hero=a|b|c, przegląd: _koncepcje/F-hero-v2).
+   A jest domyślny (wybór usera 7.10); wersja z wtapianiem: ?hero=fade.
+   Wszystkie trzy: zdjęcie z twardą krawędzią, bez maski i bez podziału na pół.
+   --------------------------------------------------------------------- */
+.v2-hero-a .v2-scene__photo, .v2-hero-b .v2-scene__photo, .v2-hero-c .v2-scene__photo {
+  -webkit-mask-image: none; mask-image: none;
+}
+
+/* A · pełne zdjęcie i tabliczka: zdjęcie na całe hero, tekst na kremowej tabliczce z obrysem rysunkowym */
+.v2-hero-a .v2-scene { inset: 0; width: auto; aspect-ratio: auto; }
+.v2-hero-a .v2-scene__canvas { left: -60px; top: -130px; width: 1920px; height: 1280px; }   /* skala 1,25 */
+.v2-hero-a .v2-dim { display: none; }   /* wymiar wypada pod panelem przycisków */
+.v2-hero-a .hero__main { padding-top: 0; position: absolute; left: 0; right: 0; bottom: 36px; }   /* tabliczka na dole: nie zasłania twarzy, dół równo z panelem przycisków */
+.v2-hero-a .hero__text {
+  position: relative;
+  max-width: 560px; padding: 30px 34px 34px;
+  background: var(--k4-page);
+  border: 1px solid var(--v2-draft);
+}
+.v2-hero-a .hero__text::before,
+.v2-hero-a .hero__text::after {   /* nity w górnych narożnikach — ta sama tabliczka co w sekcji Zespół */
+  content: ""; position: absolute; top: 10px;
+  width: 8px; height: 8px; border: 1px solid var(--v2-draft); border-radius: 50%;
+}
+.v2-hero-a .hero__text::before { left: 10px; }
+.v2-hero-a .hero__text::after { right: 10px; }
+.v2-hero-a .hero__title { margin-top: 30px; font-size: 68px; }
+.v2-hero-a .hero__lead { margin-top: 28px; }
+
+/* B · okno boroskopu: zdjęcie tylko w okrągłym kadrze, podziałka i pomiar na płótnie wokół */
+.v2-hero-b .v2-scene {
+  top: 100px; left: 730px; right: auto;
+  width: 540px; height: 540px; aspect-ratio: auto;
+  border-radius: 50%;
+}
+.v2-hero-b .v2-scene__canvas { left: -466px; top: -211px; width: 1766.4px; height: 1177.6px; }   /* skala 1,15, wentylator w środku okna */
+.v2-hero-b .v2-ret__main, .v2-hero-b .v2-ret__ticks, .v2-hero-b .v2-ret__lab,
+.v2-hero-b .v2-dim, .v2-hero-b .v2-meas__lead, .v2-hero-b .v2-meas rect, .v2-hero-b .v2-meas text { display: none; }
+.v2-hero-b .v2-port { display: block; position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.v2-port__edge { fill: none; stroke: var(--k4-ink); stroke-width: 1.5; }
+.v2-port__ring { fill: none; stroke: var(--v2-aux); }
+.v2-port__ticks line, .v2-port__axis { stroke: var(--v2-draft); }
+.v2-port__axis { stroke-dasharray: 14 4 2 4; }
+.v2-port__lab text { fill: var(--v2-label); font: 500 10.5px var(--v2-mono); letter-spacing: .06em; }
+.v2-port__lead { stroke: var(--k4-cta-edge); stroke-width: 1.5; }
+.v2-port__chip { fill: var(--k4-cta); }
+.v2-port__val { fill: var(--k4-ink); font: 500 13px var(--v2-mono); letter-spacing: .03em; }
+.v2-hero-b .v2-osd { top: 104px; left: 540px; right: auto; }   /* na płótnie, na lewo od okna — nie zasłania pomiaru */
+
+/* C · pas zdjęcia: tytuł w jednej linii na płótnie, pod nim zdjęcie na pełną szerokość z twardymi krawędziami;
+   panel przycisków stoi na dolnej krawędzi pasa */
+.v2-hero-c .hero { min-height: 900px; }
+.v2-hero-c .hero__main { padding-top: 150px; }
+.v2-hero-c .hero__text { grid-column: 1 / -1; max-width: none; }
+.v2-hero-c .hero__title { white-space: nowrap; font-size: 80px; }
+.v2-hero-c .hero__title br { display: none; }
+.v2-hero-c .hero__lead { margin-top: 26px; }
+.v2-hero-c .v2-scene { top: 440px; left: 0; right: 0; width: auto; height: 420px; aspect-ratio: auto; }
+.v2-hero-c .v2-scene__canvas { left: -10px; top: -187px; width: 1459.2px; height: 972.8px; }   /* skala 0,95, wentylator w połowie pasa */
+.v2-hero-c .v2-dim { display: none; }
+.v2-hero-c .v2-osd { top: 460px; right: 36px; }
+
+/* ── WHERE: MRO Europe jako duży kafel na dwa moduły (uwaga 7.10) ───────── */
+.v2 .event-wall > .ev-tile--next { flex: 2 0 0; }
+.v2 .ev-tile--next .ev-tile__eyebrow {
+  align-self: flex-start; padding: 5px 8px; white-space: nowrap;
+  background: var(--k4-cta);
+  font: 500 11px/1 var(--v2-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--k4-ink);
+}
+.v2 .ev-tile--next .ev-tile__name { margin-top: 10px; font-size: 48px; line-height: 1; letter-spacing: -.05em; }
+.v2 .ev-tile--next .ev-tile__date { margin-top: 18px; font-size: 88px; line-height: .9; letter-spacing: -.07em; }
+.v2 .ev-tile--next .btn { align-self: flex-start; margin-top: 14px; }
+.v2 .event-wall > .ev-tile:not(.ev-tile--next) .ev-tile__name { font-size: 21px; line-height: 1.15; letter-spacing: -.04em; }
+
+/* ── WHERE: miesiąc obok daty (uwaga 7.10) ─────────────────────────────── */
+.v2 .ev-tile__date { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.v2 .event-wall > .ev-tile:not(.ev-tile--next) .ev-tile__in { padding-inline: 22px; }   /* data i miesiąc mieszczą się w jednej linii */
+.v2 .ev-tile__month {
+  font: 500 11px/1 var(--v2-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--k4-ink-3);
+}
+.v2 .ev-tile--next .ev-tile__month { font-size: 13px; }
+.v2 .ev-tile--next .ev-tile__eyebrow { margin-bottom: 0; }
+
+/* ── STOPKA: pas zatwierdzeń pod ramką, z odstępem (uwaga 7.10: linia ramki tuż nad logotypami) ── */
+.v2 .footer-radar { padding-bottom: 72px; }
+.v2 .site-footer--radar .approvals-panel { margin-top: 36px; }
+.v2 .site-footer--radar .approvals-panel__title { position: static; transform: none; padding: 0; background: none; text-align: center; }
+.v2 .site-footer--radar .approval__list--row { height: 64px; }
+.v2 .site-footer--radar .approval__item { background: none; }
+
+/* ── „More about this service”: płynne rozwijanie (v2-rozwin.js) ────────── */
+.v2 details.more { display: block; }
+
+/* ── SZKOLENIA: nagranie modelu 3D od klienta — miniatura z dużym „Play”, odtwarzanie w modalu (v2-wideo.js) ── */
+.v2-vid {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 16 / 9; border-radius: var(--radius-6);
+  background: var(--k4-ink); color: #FFFEF8; text-decoration: none;
+}
+.v2-vid__poster { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 500ms cubic-bezier(.2, 0, 0, 1); }
+.v2-vid::after { content: ""; position: absolute; inset: 0; background: rgba(4, 17, 20, .32); transition: background-color 200ms ease; }
+.v2-vid__play {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  font: var(--fw-medium) 44px/1 var(--font-sans); letter-spacing: -.04em;
+}
+.v2-vid__icon { flex: none; }
+.v2-vid:hover .v2-vid__poster { transform: scale(1.03); }
+.v2-vid:hover::after { background: rgba(4, 17, 20, .22); }
+.v2-vid:focus-visible { outline: 2px solid var(--k4-ink); outline-offset: 3px; }
+
+.v2-vid-dlg { width: min(1120px, 88vw); max-width: none; max-height: none; padding: 0; border: 0; background: transparent; overflow: visible; }
+.v2-vid-dlg::backdrop { background: rgba(4, 17, 20, 0); transition: background-color 420ms ease; }
+.v2-vid-dlg.is-open::backdrop { background: rgba(4, 17, 20, .72); }
+.v2-vid-dlg__box { position: relative; transform-origin: 0 0; border-radius: 8px; overflow: hidden; background: #000; }
+.v2-vid-dlg__box video { display: block; width: 100%; height: auto; }
+.v2-vid-dlg__close {
+  position: absolute; top: 12px; right: 12px; z-index: 1;
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border: 0; border-radius: 50%; background: rgba(4, 17, 20, .6); color: #FFFEF8; cursor: pointer;
+  opacity: 0; transition: opacity 200ms ease;
+}
+.v2-vid-dlg.is-open .v2-vid-dlg__close { opacity: 1; transition-delay: 300ms; }
+.v2-vid-dlg__close:focus-visible { outline: 2px solid #FFFEF8; outline-offset: 2px; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .v2-vid-dlg::backdrop, .v2-vid__poster { transition: none; } }
+
+/* ── PAS LOGO: „Pause” przyklejony w prawym dolnym rogu ściany logo, znika razem z nią (7.10) ──
+   .clients ma overflow: hidden — to robiłoby z niej kontener przewijania i psuło sticky, więc w v2 clip. */
+.v2 .clients { overflow: clip; }
+.v2 .logo-wall__actions {
+  position: sticky; bottom: 20px; z-index: 3;
+  height: 0; padding: 0 20px; overflow: visible;
+  display: flex; justify-content: flex-end; align-items: flex-end;
+}
+.v2 .marquee__toggle { transform: translateY(-20px); background: var(--k4-page); border-color: var(--k4-btn2-edge); color: var(--k4-ink); }
+.v2 .marquee__toggle:hover { background: var(--k4-panel); }
+
+/* ── ZESPÓŁ: tematy i „Book a slot” w karcie (7.10: sekcja wyglądała zbyt biednie) ── */
+.v2 .person { flex-wrap: wrap; row-gap: 16px; }
+.v2-person__more {
+  flex: 0 0 100%;
+  display: flex; flex-direction: column; gap: 14px;
+  padding-top: 16px; border-top: 1px solid var(--k4-section-line);
+}
+.v2-person__topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.v2-person__topics .k4-chip { height: 26px; }
+.v2-person__book { align-self: flex-start; margin-top: auto; }
+.v2 .person__name { font-size: 22px; }
+
+/* ── FORMULARZ (7.10) ───────────────────────────────────────────────────── */
+/* etykieta bliżej swojej kontrolki niż poprzedniego pola (prawo bliskości) */
+.v2 .book-step-panel { gap: 20px; }
+.v2 .book-step-panel .field > label { margin-bottom: 5px; }
+.v2 .book-step-panel .field--chips .chips { margin-top: 5px; }
+.v2 .book-step-panel .field--chips legend { margin-bottom: 0; }
+/* wymagane: czerwona gwiazdka */
+.v2-req { margin-left: 3px; color: var(--c-error, #B42318); font-weight: var(--fw-semibold); }
+/* zakładki kroków: podkreślenie przesuwa się zamiast przeskakiwać (v2-formularz.js) */
+.v2 .book-steps { position: relative; }
+.v2 .book-step.is-current { border-bottom-color: transparent; }
+.v2-tabline { position: absolute; left: 0; bottom: -1.5px; height: 1.5px; background: #18181B; pointer-events: none; }
+.v2 .book-steps.v2-tabline-on .v2-tabline { transition: transform 320ms cubic-bezier(.2, 0, 0, 1), width 320ms cubic-bezier(.2, 0, 0, 1); }
+@media (prefers-reduced-motion: reduce) { .v2 .book-steps.v2-tabline-on .v2-tabline { transition: none; } }
+
+/* ── STOPKA: zatwierdzenia pogrupowane według organizacji, numery zawsze widoczne (7.10) ── */
+.v2-appr { display: grid; grid-template-columns: 4fr 4fr 1.3fr; border-top: 1px solid var(--v2-aux); border-bottom: 1px solid var(--v2-aux); }
+.v2-appr__group { padding: 16px 20px 18px; border-left: 1px solid var(--v2-aux); }
+.v2-appr__group:first-child { border-left: 0; padding-left: 0; }
+.v2-appr__head { margin: 0 0 14px; font: 500 10.5px/1 var(--v2-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--v2-label); }
+.v2-appr__head b { font-weight: 500; color: var(--k4-ink); margin-right: 6px; }
+.v2-appr__list { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: flex-end; margin: 0; padding: 0; list-style: none; }
+.v2-appr__list li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.v2-appr__list .approval__mark { display: flex; align-items: center; min-height: 28px; color: var(--k4-ink); }
+.v2-appr__no { font: 500 10px/1 var(--v2-mono); letter-spacing: .05em; color: var(--v2-label); white-space: nowrap; }
+.v2 .site-footer--radar .approvals-panel__title { margin-bottom: 14px; }
+.v2 .logo-wall__actions.v2-pauza { opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s linear 200ms; }
+.v2 .logo-wall__actions.v2-pauza.is-visible { opacity: 1; visibility: visible; transition: opacity 200ms ease; }
+.v2 .logo-wall__actions.v2-pauza:focus-within { opacity: 1; visibility: visible; }   /* fokus z klawiatury zawsze widzi przycisk */
+/* linia bazowa przy formularzu sięga krawędzi sekcji — przycinamy, żeby nie rozpychała strony w poziomie */
+.v2 #sec-book, .v2 .gl-contact { overflow-x: clip; }
+
+/* zaznaczenie tekstu: żółte, widoczne na kremie i na białych kartach (7.10 — wcześniej ice-50 na kremie, prawie niewidoczne) */
+.v2 ::selection, .v2 [data-surface="light"] ::selection, .v2 .card--primary ::selection { background: rgba(250, 183, 44, .55); color: var(--k4-ink); }
+
+/* kontrast (audyt 7.10): #71717A na beżowych kaflach (#F6F4EA) dawał 4,38 : 1 — w v2 ciemniejszy odcień, ≥ 5 : 1 na każdym tle */
+:root.v2 { --k4-muted: #63636B; }
+.v2 .book-step { color: #63636B; }

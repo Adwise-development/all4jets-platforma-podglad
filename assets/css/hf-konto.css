@@ -1,0 +1,743 @@
+/* hf-konto.css — Moje konto (PLAN M 4.2, krok 10; 12.10.2026; uwagi usera 12.10: zakładki z pełną linią, widok aplikacji — nagłówek kursowy i stopka minimalna na końcu pliku). Zakres .hf.kt. Markup: _narzedzia/konto_hf.py, zachowanie: hf-konto.js.
+   Ładowany po hf-motyw / hf-sekcje / hf-pola. Skala aplikacji (H1 ck-h1--duzy, H2 28–40 px, lead jak .ck-dz__lead) odwzorowana tu w zakresie .kt —
+   arkusz kasy (hf-checkout.css, zakres .ck) nie jest ładowany (blok 1 kasy zmieniłby letter-spacing body; plan 4.2). */
+
+/* 14.10 (S, D1): nawigacja 64 px jak na wszystkich stronach hf (hf-motyw.css) — nagłówek aplikacji ma inną treść, nie inną wysokość (było 79 px) */
+
+/* ── nagłówek konta (anatomia „Dziękujemy”) ── */
+.hf.kt .kt-glowa { padding-top: clamp(48px, 5vw, 96px); padding-bottom: clamp(32px, 2.7778vw, 48px); }
+.hf.kt .ck-h1 { margin: 0; font: 400 var(--hf-fs-h1)/var(--hf-lh-h1) var(--hf-font); letter-spacing: calc(-.05em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-ink); text-wrap: balance; }
+@media (width >= 75em) { .hf.kt .ck-h1--duzy { font-size: var(--hf-fs-h1); line-height: var(--hf-lh-h1); } }
+.hf.kt .ck-dz__lead { max-width: 720px; margin: 20px 0 0; font-size: var(--hf-fs-lead); line-height: var(--hf-lh-lead); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); text-wrap: pretty; }
+/* 14.10 (S, KT4): linia meta zamiast nadtytułu — bez kwadratu i wersalików, 14 px (Z8) */
+.hf.kt .kt-nad { margin: 0 0 16px; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }
+.hf.kt .kt-fakty-link { margin-top: 28px; }
+
+/* 19.10 (uwaga usera): podsumowanie konta = kafelki po prawej od powitania (było: linia faktów pod H1). Kafelek to hf.kafel_link (ramka hf-pan,
+   hover / focus / strzałka przy tytule z hf-sekcje.css) + duża wartość nad tytułem. Siatka 12 kolumn jak karty kursów poniżej:
+   powitanie 1–5, kafelki 6–12 (4 kolumny H1 zawijały „Dzień dobry, Anna” przy 1200; kafel z datą szerszy 1,25× — data w tym samym rozmiarze co liczby mieści się w jednym wierszu). Poniżej 75em kafelki
+   pod powitaniem: od 56,25em w rzędzie po 3, niżej w jednej kolumnie jako wiersze (ikona | wartość nad tytułem). Bez :has() i bez JS —
+   jedna kolumna, wszystko widoczne. Bez żółtego (jedyny żółty widoku to CTA kursu). Bez nowego ruchu: wejście kafli bez animacji (nagłówek widać
+   przy każdej wizycie), hover wspólny z kafelkami-linkami. */
+.hf.kt .kt-glowa__siatka { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.hf.kt .kt-glowa__p:not(:has([data-kt-fakty]:not([hidden]))) { display: none; }   /* stan „nowe”: brak kafli — kolumna nie zajmuje miejsca */
+.hf.kt .kt-podsum { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.hf.kt .kt-podsum > li { display: flex; container: kt-kafel / inline-size; }   /* R2: kafel mierzy siebie (zapytanie niżej) */
+.hf.kt .kt-podsum .hf-kafel-link { --hf-kafel-gap: 0; width: 100%; min-height: 0; padding: 16px; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "ik w" "ik t"; column-gap: 16px; align-content: center; }
+.hf.kt .kt-podsum .hf-kafel-link__ik { grid-area: ik; align-self: start; align-items: center; justify-content: center; width: 40px; height: 40px; background: #EEF1F1; }
+.hf.kt .kt-podsum .hf-kafel-link__ik svg { width: 24px; height: 24px; }
+.hf.kt .kt-podsum .hf-kafel-link__t { grid-area: t; padding-right: 0; gap: 0; }
+.hf.kt .kt-podsum__w { grid-area: w; display: block; font: 400 2rem/2.25rem var(--hf-font); letter-spacing: calc(-.05em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-ink); font-variant-numeric: tabular-nums; }
+.hf.kt .kt-podsum__w--data { letter-spacing: calc(-.05em * var(--hf-lsk) + var(--hf-ls)); }   /* data = ta sama wielkość i grubość co liczby w sąsiednich kafelkach (19.10, uwaga projektanta: „za mocno pokazana data”) */
+/* odnowienie rozpoznawalne tylko treścią (ikona kalendarza, „odnów przed”), bez osobnego obrysu, wypełnionej ikony i pogrubienia — spokojny, wyrównany z sąsiadami */
+.hf.kt .kt-podsum .hf-kafel-link:active { background: #EEF1F1; }
+.hf.kt .kt-podsum .hf-kafel-link { --hf-strz-ruch: translateX(2px); }   /* strzałka w prawo (przejście w obrębie strony) — ruch w jej kierunku, nie po przekątnej linku zewnętrznego */
+@media (width >= 56.25em) {
+  /* 20.10 (uwaga usera „niższe, liczba obok tekstu”): wiersz [ikona 40 | liczba / data | tytuł ze strzałką] zamiast słupka ikona–liczba–tytuł;
+     kafel ~72–88 px (było ~196), kafle w rzędzie równej wysokości (rozciągnięte), tytuł wielowierszowy do 2 linii. < 900 px — wiersze jak dotąd. */
+  .hf.kt .kt-podsum--3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.8fr); gap: var(--hf-gap-panel); }
+  .hf.kt .kt-podsum--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hf-gap-panel); }
+  .hf.kt .kt-podsum .hf-kafel-link { grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "ik w t"; column-gap: 12px; align-items: center; align-content: center; padding: 16px 20px; }
+  .hf.kt .kt-podsum .hf-kafel-link__ik { align-self: center; }
+  .hf.kt .kt-podsum .hf-kafel-link__t { align-self: center; }
+  .hf.kt .kt-podsum .hf-kafel-link__t b { text-wrap: balance; }
+  .hf.kt .kt-podsum__w { font-size: clamp(28px, 2.2222vw, 32px); line-height: 2.25rem; margin: 0; }
+}
+@media (width >= 90em) {   /* 20.10: kafle obok powitania dopiero od 1440 (wiersz kafla 72–88 px potrzebuje ~ 860 px na trzy kafle); 900–1439 pod powitaniem, z ikoną */
+  .hf.kt .kt-glowa__siatka:has([data-kt-fakty]:not([hidden]) .kt-podsum) { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--hf-gap-panel); align-items: end; }
+  .hf.kt .kt-glowa__siatka:has([data-kt-fakty]:not([hidden]) .kt-podsum) .kt-glowa__l { grid-column: 1 / span 4; }
+  .hf.kt .kt-glowa__siatka:has([data-kt-fakty]:not([hidden]) .kt-podsum) .kt-glowa__p { grid-column: 5 / -1; }
+  /* obok powitania (kolumny 5–12) kafel jest wąski — liczba + tytuł bez ikony (ikona zostaje w wierszach < 900 i w rzędzie pod powitaniem 900–1199) */
+  .hf.kt .kt-podsum .hf-kafel-link { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "w t"; }
+  .hf.kt .kt-podsum .hf-kafel-link__ik { display: none; }
+}
+/* R2 26.10 (symulacja EN „3 certificates of completion”: przy 900–950 px ostatnie słowo sklejone ze strzałką wychodziło 12 px poza kafel
+   203 px): gdy kafel w rzędzie jest węższy niż 13,5rem, chowamy ozdobną ikonę — jak w układzie ≥ 1440 obok powitania — i tytuł dostaje jej
+   miejsce. Próg w rem: przy większej czcionce użytkownika ikona znika wcześniej. Przy 1024 / 1440 (PL) układ bez zmian. */
+@container kt-kafel (width < 13.5rem) {
+  .hf.kt .kt-podsum .hf-kafel-link { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "w t"; }
+  .hf.kt .kt-podsum .hf-kafel-link__ik { display: none; }
+}
+.hf.kt [hidden] { display: none !important; }
+
+/* ── obszar widoków: pasek przyklejony + panele ── */
+.hf.kt .kt-obszar { padding-bottom: var(--hf-sek-pad); }
+.hf.kt .kt-pasek .hf-widoki { width: 100%; }
+/* 12.10 (uwaga usera: „pokaż mocniej linię pod zakładkami, żeby pokazać, że odcinają stronę”): pasek widoków = zakładki aplikacji.
+   Pełna linia 1 px (rgba .32 — dwa razy mocniej niż linie ramy) pod całym paskiem od krawędzi do krawędzi, zawsze — nie tylko po
+   przyklejeniu; zakładki mają wysokość paska, więc 2 px atramentu bieżącej zakładki leżą NA tej linii. To element UI nawigacji
+   (jak dolna linia nagłówka), nie podział między sekcjami — zasada „bez poziomych linii między sekcjami” (D24) jej nie dotyczy. */
+.hf.kt { --kt-linia-zakladek: rgba(4, 17, 20, .32); }
+.hf.kt .kt-pasek.hf-pasek-pod-nav { align-items: stretch; }
+.hf.kt .kt-pasek.hf-pasek-pod-nav::before, .hf.kt .kt-pasek.hf-pasek-pod-nav.is-przyklejony::before { border-bottom-color: var(--kt-linia-zakladek); }
+.hf.kt .kt-pasek .hf-widoki ul { height: 100%; }
+.hf.kt .kt-pasek .hf-widoki a { height: 100%; min-height: 48px; padding-top: 2px; }
+.hf.kt .kt-pasek .hf-widoki a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--hf-ink); }
+/* 27.10 e: hover = sam ton 6 % (kierunek A, hf-sekcje.css „Mikrointerakcje 27.10 c”) — bez dawnej szarej kreski 2 px, która była węższa od tonu i nie trafiała w jego krawędzie */
+/* 18.10 (uwaga usera: „animacje prawo-lewo smooth”; skill animate): z JS podkreślenie bieżącej zakładki to jeden wskaźnik .kt-wsk (2 px, ten sam atrament,
+   leży na linii paska), który przesuwa się między zakładkami: translateX + scaleX z 100 px (bez deformacji wysokości), 240 ms --hf-ease-ruch (ruch po
+   ekranie); transition = przerywalne, dojazd od bieżącej klatki. Włącza go data-ruch (klik myszą / dotyk) — klawiatura, Wstecz, adres i reduced motion
+   ustawiają wskaźnik od razu. Bez JS zostaje box-shadow na <a>. */
+.hf.kt.kt-js .kt-pasek .hf-widoki { position: relative; }
+.hf.kt.kt-js .kt-pasek .hf-widoki a[aria-current="page"] { box-shadow: none; }
+.hf.kt .kt-wsk { position: absolute; left: 0; bottom: 0; width: 100px; height: 2px; background: var(--hf-ink); transform-origin: 0 0; pointer-events: none; }
+.hf.kt .kt-wsk[data-ruch] { transition: transform 240ms var(--hf-ease-ruch); }
+.hf.kt .hf-widoki[data-ruch] a { transition: color 150ms var(--hf-ease); }
+@media (prefers-reduced-motion: reduce) { .hf.kt .kt-wsk[data-ruch] { transition: none; } .hf.kt .hf-widoki[data-ruch] a { transition: none; } }
+@media (forced-colors: active) { .hf.kt .kt-wsk { forced-color-adjust: none; background: CanvasText; } .hf.kt:not(.kt-js) .kt-pasek .hf-widoki a[aria-current="page"] { text-decoration: underline 2px; text-underline-offset: 8px; } }
+/* przerzut widoków (hf-konto.js §6): obszar jest punktem odniesienia dla „ducha” — kopii wychodzącego widoku, która dogasa nad nowym */
+.hf.kt .kt-widoki { position: relative; }
+.hf.kt .kt-widok--duch { position: absolute; top: 0; right: 0; left: 0; pointer-events: none; }
+.hf.kt .kt-widok { padding-top: clamp(40px, 3.8889vw, 72px); }
+.hf.kt .kt-widok + .kt-widok { padding-top: clamp(72px, 5.5556vw, 104px); }   /* bez JS widoki stoją po kolei */
+.hf.kt.kt-js .kt-widok + .kt-widok { padding-top: clamp(40px, 3.8889vw, 72px); }
+.hf.kt .kt-widok__glowa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: clamp(32px, 2.7778vw, 48px); }
+.hf.kt .kt-widok__l { max-width: 760px; }
+.hf.kt .kt-h2 { margin: 0; font: 400 var(--hf-fs-h2)/var(--hf-lh-h2) var(--hf-font); letter-spacing: calc(-.04em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-ink); text-wrap: balance;
+  scroll-margin-top: calc(var(--hf-nav-h) + var(--hf-pasek-h, 0px) + 24px); }
+.hf.kt .kt-h2:focus { outline: none; }
+/* 14.10 (S, KT3): z JS zakładka jest nagłówkiem widoku — H2 („Moje szkolenia” pod zakładką „Moje szkolenia”) tylko dla czytnika i jako cel fokusu (Z1);
+   bez JS widoki stoją po kolei, więc H2 zostaje widoczny */
+.hf.kt.kt-js .kt-h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hf.kt.kt-js .kt-widok__glowa:not(:has(.kt-widok__lead, .kt-widok__l ~ *)) { margin-bottom: 0; }   /* bez display:none — H2 musi przyjąć fokus */
+.hf.kt .kt-h2:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 4px; }
+.hf.kt .kt-widok__lead { margin: 16px 0 0; font: 400 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); text-wrap: pretty; }
+
+/* pusty stan widoku */
+.hf.kt .kt-pusty { display: grid; justify-items: start; gap: 20px; max-width: 760px; padding: 32px; }
+.hf.kt .kt-pusty__t { margin: 0; font: 400 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+/* 18.10 (wdrożenie ilustracji; uwaga usera: „większa ilustracja”): stan „bez kursów” — konto-puste.svg w kadrze 1 : 1, 280 px, obok tekstu
+   (tekst i przycisk wyśrodkowane w pionie względem kadru); na telefonie nad tekstem, 208 px. Pod panelem rząd „Najczęściej wybierane kursy” (.kt-pop). */
+.hf.kt .kt-pusty--il { grid-template-columns: 280px minmax(0, 1fr); align-items: center; gap: 24px 40px; }
+.hf.kt .kt-pusty__tresc { display: grid; justify-items: start; gap: 20px; min-width: 0; }
+.hf.kt .kt-pusty__il { display: block; width: 280px; aspect-ratio: 1; background: #E9EDEE; }
+.hf.kt .kt-pusty__il-img { display: block; width: 100%; height: 100%; max-width: none; }
+@media (width < 37.5em) { .hf.kt .kt-pusty--il { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 20px; } .hf.kt .kt-pusty__il { width: 208px; } }
+/* rząd 3 najczęściej wybieranych kursów (karty jak „Moje szkolenia”: .kt-kurs.hf-pan z zakładką) — 1 kolumna, od 900 px 3 kolumny (bez sierocej karty w 2 kolumnach) */
+.hf.kt .kt-pop { margin-top: clamp(40px, 3.8889vw, 56px); }
+.hf.kt .kt-pop__h { margin: 0 0 24px; font: 400 var(--hf-fs-h4)/var(--hf-lh-h4) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf.kt .kt-kursy.kt-pop__lista { grid-template-columns: minmax(0, 1fr); }
+@media (width >= 56.25em) { .hf.kt .kt-kursy.kt-pop__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hf.kt .kt-kurs--pop .kt-kurs__t { font-size: var(--hf-fs-h4); line-height: var(--hf-lh-h4); }
+.hf.kt .kt-pop__cena { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font: 400 var(--hf-fs-tekst)/1.25rem var(--hf-font); font-variant-numeric: tabular-nums; color: var(--hf-on-light-1); }
+.hf.kt .kt-pop__cena b { font-weight: 500; }
+.hf.kt .kt-pop__netto { font-size: var(--hf-fs-ui); line-height: 1.25rem; color: var(--hf-on-light-3); }
+
+/* ── wspólne drobne elementy ── */
+.hf.kt .kt-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; white-space: nowrap; color: var(--hf-on-light-1); }
+.hf.kt .kt-status .hf-ik { flex: none; }
+.hf.kt .kt-status--ok { color: var(--hf-ok); }
+.hf.kt .kt-status--blad { color: var(--hf-error); }
+.hf.kt .kt-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 500; white-space: nowrap; color: var(--hf-on-light-1); text-decoration: none; }
+.hf.kt .kt-tabela-akcje .kt-link, .hf.kt .hf-tabela__akcje .kt-link { min-height: 24px; }
+@media (hover: hover) and (pointer: fine) { .hf.kt .kt-link:hover > span:not(.visually-hidden) { text-decoration: underline; text-underline-offset: 4px; } }
+.hf.kt .kt-link:focus-visible, .hf.kt .kt-tbtn:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf.kt .kt-tbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); white-space: nowrap; color: var(--hf-on-light-1); }
+.hf.kt .hf-tabela__akcje .kt-tbtn { min-height: 24px; }
+@media (pointer: coarse) { .hf.kt .hf-tabela__akcje :is(.kt-tbtn, .kt-link) { min-height: 44px; } }
+@media (hover: hover) and (pointer: fine) { .hf.kt .kt-tbtn:hover > span { text-decoration: underline; text-underline-offset: 4px; } }
+.hf.kt .kt-tbtn[aria-disabled="true"] { color: var(--hf-on-light-3); cursor: help; }
+.hf.kt .kt-tbtn--usun { color: var(--hf-on-light-1); }
+.hf.kt .kt-pod { display: block; margin-top: 2px; font-weight: 400; font-size: var(--hf-fs-ui); line-height: 1.125rem; color: var(--hf-on-light-3); }
+.hf.kt .ck-miejsca { display: inline-flex; align-items: center; gap: 3px; vertical-align: -2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hf.kt .kt-kw { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* tabele konta (dokumenty, zamówienia): karty < 900 px kontenera — wspólne hf.tabela(prog=900) / .hf-tabela--karty-900 w hf-sekcje.css (12.10);
+   zespół: własne karty < 720 px (niżej) */
+@container hf-tabela (max-width: 56.1875rem) { .hf.kt .hf-tabela--karty-900 .kt-akcje-pion { align-items: flex-start; } }
+@container hf-tabela (max-width: 22.4375rem) { .hf.kt .hf-tabela .kt-odnow { max-width: 100%; height: auto; min-height: 46px; white-space: normal; text-align: left; } }   /* V-01d: przy 320 przycisk wychodził o 13 px */
+.hf.kt .hf-tabela__t tbody th[tabindex="-1"]:focus { outline: none; }
+.hf.kt .hf-tabela__t tbody th[tabindex="-1"]:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf.kt .hf-tabela__t tr.is-podswietlony > * { animation: kt-podswietl 1.6s var(--hf-ease); }
+@keyframes kt-podswietl { from { background-color: rgba(4, 17, 20, .10); } to { background-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .hf.kt .hf-tabela__t tr.is-podswietlony > * { animation: none; background-color: rgba(4, 17, 20, .06); } }
+
+/* ── S2: karty szkoleń ── */
+.hf.kt .kt-kursy { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--hf-gap-panel) + var(--hf-tab-out)) var(--hf-gap-panel);
+  margin: 0; padding: var(--hf-tab-out) 0 0; list-style: none; }
+/* 20.10 (2010e, uwaga usera: „większe kafelki tak, by max 3 w kolumnie się zmieściły”): maks. 3 karty w rzędzie — 1 kol. < 768, 2 kol. 768–1279, 3 kol. od 1280; karty wyższe i z większym oddechem */
+@media (min-width: 48em) { .hf.kt .kt-kursy { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 80em) { .hf.kt .kt-kursy { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hf.kt .kt-kurs { display: flex; flex-direction: column; gap: 24px; min-width: 0; min-height: 360px; padding: 56px 32px 32px; }
+.hf.kt .kt-kurs__zak { gap: 6px; }
+.hf.kt .kt-kurs__zak.is-ok .hf-ik { color: var(--hf-ok); }
+.hf.kt .kt-kurs__t { margin: 0; font: 400 var(--hf-fs-h2s, var(--hf-fs-h3))/var(--hf-lh-h2s, var(--hf-lh-h3)) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); text-wrap: balance; }
+.hf.kt .kt-postep { display: grid; gap: 10px; }
+.hf.kt .kt-postep__opis { margin: 0; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); font-variant-numeric: tabular-nums; }
+.hf.kt .kt-kurs__fakty { margin-top: -4px; }
+.hf.kt .kt-kurs__akcje { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: auto; padding-top: 4px; }
+.hf.kt .kt-kurs__link { min-height: 46px; }
+
+/* segmenty modułów (R6): kwadraciki 12 px; ukończone — atrament */
+.hf.kt .kt-seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.hf.kt .kt-seg i { width: 12px; height: 12px; border: 1px solid var(--hf-ctl-line-light); }   /* 14.10 (S, W8): pusty segment bez wypełnienia — sam obrys (biel = pole) */
+.hf.kt .kt-seg i.is-zrobiony { border-color: var(--hf-ink); background: var(--hf-ink); }
+.hf.kt .kt-kurs--ukonczone .kt-seg i.is-zrobiony { border-color: var(--hf-ok); background: var(--hf-ok); }
+.hf.kt .kt-seg--pakiet i { width: 10px; height: 10px; }
+.hf.kt .kt-tor { position: relative; display: block; height: 4px; background: rgba(4, 17, 20, .12); }
+.hf.kt .kt-tor i { position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--hf-ink); }
+
+/* ── S3: dokumenty (20.10, 2010f: tabela wg Z-T — Dokument | Wydany | Ważny do | PDF, grupy po statusie; bez osi ważności i legendy) ── */
+.hf.kt .kt-dok .hf-tabela__t tbody th { font-weight: 500; }
+.hf.kt .kt-dok-n { display: block; }
+.hf.kt .kt-tab--dok .hf-tabela__t td time { display: block; font-variant-numeric: tabular-nums; }
+.hf.kt .kt-pod--uwaga { color: var(--hf-on-light-1); font-weight: 500; }
+.hf.kt .kt-pod--blad { color: var(--hf-error); font-weight: 500; }
+/* 2010h (uwaga usera: „dzielmy mocniej dokumenty do odnowienia względem aktualnych… osobne bloki z tłem”): grupa = osobny blok z własną tabelą,
+   odstęp 24 px. „Do odnowienia”: tło #EAEDED (jak stopka — --hf-stopka-bg; brak osobnego tokenu statusu „Wygasa”), ramka 1 px
+   (2010h-2: bez lewej linii 3 px), zegar w nagłówku; „Aktualne”: karta (hf-pan, tło --hf-karta, ramka 1 px). Nagłówek bloku (Z-T8): H3 = ikona + nazwa + licznik,
+   w bloku „Do odnowienia” jedyne CTA tabeli (Z-T6 — w wierszu tylko PDF). Kolumny w obu blokach te same (colgroup) — daty w jednej osi. */
+.hf.kt .kt-dok-bloki { display: grid; gap: 24px; }
+.hf.kt .kt-dok-blok { padding: 20px 32px 8px; }
+.hf.kt .kt-dok-blok--odnowienie { border: 1px solid var(--hf-line-light); background: var(--hf-stopka-bg, #EAEDED); }   /* 2010h-2 (uwaga usera): bez grubej lewej linii — wyróżnia tło + zegar w nagłówku */
+.hf.kt .kt-dok-gr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 36px; margin: 0 0 8px; }
+.hf.kt .kt-dok-gr__t { display: inline-flex; align-items: center; gap: 10px; margin: 0; font: 500 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf.kt .kt-dok-gr__n { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 6px; border: 1px solid var(--hf-line-light); border-radius: 2px;
+  font: 500 var(--hf-fs-ui)/1 var(--hf-font); font-variant-numeric: tabular-nums; color: var(--hf-on-light-2); }
+.hf.kt .kt-dok-blok--odnowienie .kt-dok-gr__n { border-color: rgba(4, 17, 20, .28); color: var(--hf-on-light-1); }
+.hf.kt .kt-dok-gr a.kt-odnow.hf-btn { height: auto; min-height: 36px; padding: 6px 14px; gap: 6px; font-size: var(--hf-fs-ui); line-height: 1.25rem; margin: 0; }   /* 2010g: mały przycisk drugorzędny (UI 14) zamiast 46 px */
+.hf.kt .kt-dok-blok--odnowienie .kt-dok-gr a.kt-odnow.hf-btn { background: var(--hf-karta); }
+@media (hover: hover) and (pointer: fine) { .hf.kt .kt-dok-blok--odnowienie .kt-dok-gr a.kt-odnow.hf-btn:hover { background: #FFF; } }
+.hf.kt .kt-dok-blok .hf-tabela__t tbody tr:last-child > :is(th, td) { border-bottom: 0; }
+/* wiersz do odnowienia ma is-wyrozniony (V-07b) — w trybie normalnym wyróżnia go już blok, więc bez tintu i linii 2 px z hf-sekcje.css;
+   w forced-colors tło bloku znika i zostaje obramowanie CanvasText (hf-sekcje.css) + odsunięcie treści od linii */
+.hf.kt .kt-dok-blok .hf-tabela__t tr.is-wyrozniony, .hf.kt .kt-dok-blok .hf-tabela__t tr.is-wyrozniony > * { margin-inline: 0; background: none; box-shadow: none; }
+.hf.kt .kt-dok-blok .hf-tabela__t tr.is-wyrozniony { padding-inline: 0; }
+.hf.kt .kt-dok-blok .hf-tabela__t tr.is-wyrozniony > :first-child { padding-left: 0; }
+@media (forced-colors: active) {
+  .hf.kt .kt-dok-blok .hf-tabela__t tr.is-wyrozniony > :first-child { padding-left: 12px; }
+}
+@container hf-tabela (max-width: 47.4375rem) { @media (forced-colors: active) {
+  .hf.kt .kt-dok-blok .hf-tabela__t tr.is-wyrozniony { padding-inline: 12px; }
+  .hf.kt .kt-dok-blok .hf-tabela__t tr.is-wyrozniony > :first-child { padding-left: 0; }
+} }
+@container hf-tabela (max-width: 47.4375rem) {   /* karty: nazwa, pod nią Wydany | Ważny do, PDF (zamiast „etykieta | wartość” z hf-sekcje) */
+  .hf.kt .kt-tab--dok .hf-tabela__t tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding: 16px 0; border-top: 1px solid var(--hf-line-light); }
+  .hf.kt .kt-tab--dok .hf-tabela__t tbody tr > :is(th, td) { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 0; }
+  .hf.kt .kt-tab--dok .hf-tabela__t tbody tr > :is(th, td)::before { font: 400 var(--hf-fs-ui)/1.125rem var(--hf-font); }
+  .hf.kt .kt-tab--dok .hf-tabela__t tbody th[scope="row"] { grid-column: 1 / -1; padding: 0; font-size: var(--hf-fs-lead); line-height: var(--hf-lh-lead); }
+  .hf.kt .kt-tab--dok .hf-tabela__t tbody th[scope="row"] .kt-pod { font-size: var(--hf-fs-ui); }
+  .hf.kt .kt-tab--dok .hf-tabela__t .hf-tabela__akcje { grid-column: 1 / -1; display: flex; padding-top: 0; }
+}
+@container hf-tabela (max-width: 18.6875rem) { .hf.kt .kt-tab--dok .hf-tabela__t tbody tr { grid-template-columns: minmax(0, 1fr); } }
+/* 27.10 d (A7.1-c): kolumna „Wersja dokumentu” (4 kolumny + akcja). W kartach: nazwa, Wydany | Ważny do, pod nimi wersja przez całą kartę, PDF — kolejność wizualna
+   przez order (DOM zostaje w kolejności tabeli: Wydany · Wersja · Ważny do). Tylko tabele bloków dokumentów (.kt-tab--dok4), nie „Do odnowienia w zespole”. */
+@container hf-tabela (max-width: 47.4375rem) {
+  .hf.kt .kt-tab--dok4 .hf-tabela__t tbody tr > td:nth-child(4) { order: 1; }
+  .hf.kt .kt-tab--dok4 .hf-tabela__t tbody tr > td:nth-child(3) { order: 2; grid-column: 1 / -1; }
+  .hf.kt .kt-tab--dok4 .hf-tabela__t tbody tr > .hf-tabela__akcje { order: 3; }
+}
+.hf.kt .kt-akcje-pion { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.hf.kt .kt-odnow { gap: 8px; white-space: nowrap; }
+.hf.kt .kt-odnow__plak { display: inline-flex; align-items: center; height: 22px; margin-left: 4px; padding: 0 6px; border: 1px solid rgba(29, 107, 71, .32); border-radius: 2px;
+  background: rgba(29, 107, 71, .08); font: 500 var(--hf-fs-ui)/1 var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-ok); vertical-align: 1px; }
+@media (max-width: 37.4375em) { .hf.kt .kt-dok-blok { padding: 16px 16px 4px; } }
+/* 23.10 (UWAGI-2310b #19): ?stan=kilka-odnowien — kilka dokumentów do odnowienia (#dokumenty) i „Do odnowienia w zespole” (#moj-zespol, firma).
+   Zniżka wspólna w nagłówku bloku (Z-T3), „Odnów” przy każdym wierszu (44 px — równo z kwadratem PDF obok, na tle karty), najpilniejszy wiersz
+   (pierwszy — sortowanie po terminie) z plakietką „Najpilniejsze” w atramencie (bez żółtego — żółty tylko na kluczowym CTA) */
+.hf.kt .kt-dok-gr__nota { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-2); }
+.hf.kt .kt-dok-gr__nota .kt-odnow__plak { margin-left: 0; }
+.hf.kt .kt-akcje-odn { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.hf.kt .hf-tabela a.kt-odnow--wiersz.hf-btn { height: 44px; min-height: 44px; margin: 0; padding: 0 14px; gap: 6px; font-size: var(--hf-fs-ui); line-height: 1.25rem; background: var(--hf-karta); }
+/* 28.10 d: przycisk w tabeli = wspólny „przycisk w tabeli” (hf-sekcje.css, --hf-btn-tab-*): 32 px zamiast 44 (mysz, ≥ 40 em); telefon / dotyk — 44 jak dotąd */
+@media (width >= 40em) and (pointer: fine) { .hf.kt .hf-tabela a.kt-odnow--wiersz.hf-btn { height: var(--hf-btn-tab-h); min-height: var(--hf-btn-tab-h); padding: 0 var(--hf-btn-tab-px); } }
+@media (hover: hover) and (pointer: fine) { .hf.kt .hf-tabela a.kt-odnow--wiersz.hf-btn:hover { background: #FFF; } }
+/* 23.10 (UWAGI-2310c #19, „Tylko przyciski odnów mają mieć też -15%”): plakietka rabatu w przycisku wiersza — 8 px od „Odnów”, bez łamania */
+.hf.kt .kt-odnow--wiersz .kt-odnow__plak { flex: none; margin-left: 2px; }
+.hf.kt .kt-pilne { display: flex; align-items: center; width: fit-content; height: 22px; margin-top: 6px; padding: 0 6px; border-radius: 2px; background: var(--hf-petrol); color: #FFF;
+  font: 500 var(--hf-fs-etyk)/1 var(--hf-font); letter-spacing: calc(.01em + var(--hf-ls)); }
+.hf.kt .kt-odn-zesp[hidden] { display: none; }
+.hf.kt .kt-odn-zesp__lead { max-width: 64em; margin: -4px 0 12px; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-2); }
+.hf.kt .kt-tab--odn-zesp .hf-tabela__t tbody th .kt-osoba { font-weight: 500; }
+@media (forced-colors: active) { .hf.kt .kt-pilne { border: 1px solid CanvasText; background: Canvas; color: CanvasText; } }
+
+/* ── S4: moje dane ── */
+/* 20.10 (2010f, uwaga usera: „lepsze wyrównanie tekstów”): jedna oś treści panelu (--kt-dane-px) — tekst zakładki (padding 8 + ramka 1),
+   imię i nazwisko, data i miejsce, e-mail zaczynają się w tej samej linii; odstępy między wierszami 8 px; pierwsza linia prawej kolumny
+   na linii bazowej imienia i nazwiska (align-items: baseline zamiast ręcznego padding-top). „Zmień dane” zostaje w prawym dolnym rogu. */
+.hf.kt .kt-dane { --kt-dane-px: 32px; display: grid; gap: 48px; align-items: start; }
+@media (min-width: 56.25em) { .hf.kt .kt-dane { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; align-items: baseline; } }
+.hf.kt .kt-dane__l { padding-top: var(--hf-tab-out); }
+.hf.kt .kt-dane__pan { padding: 32px var(--kt-dane-px) 0; }
+.hf.kt .kt-dane__pan > .hf-zak { left: calc(var(--kt-dane-px) - 9px); }
+/* 20.10 (2010e, uwaga usera): „Zmień dane” jako segment w prawym dolnym rogu ramki — styka się z jej prawą i dolną krawędzią (linia wspólna) */
+.hf.kt .kt-dane__zmien.hf-btn { display: flex; width: fit-content; margin: 0 calc(-1 * var(--kt-dane-px)) 0 auto; border-width: 1px 0 0 1px; border-color: var(--hf-line-light); }
+.hf.kt .kt-dane__zak { gap: 4px; }
+.hf.kt .kt-dane__blokada { display: flex; justify-content: flex-end; margin: -8px 0 4px; }
+.hf.kt .kt-dane__akcje { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; }
+.hf.kt .kt-dane__desc { margin: 0 0 24px; font: 400 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf.kt .kt-dane__r .hf-lista { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.hf.kt .kt-dane__r .hf-lista li { display: flex; gap: 12px; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf.kt .kt-dane__r .hf-lista .hf-ik { flex: none; margin-top: 4px; color: var(--hf-ok); }
+@media (max-width: 37.4375em) { .hf.kt .kt-dane { --kt-dane-px: 16px; } .hf.kt .kt-dane__pan { padding-top: 28px; } }
+
+/* ── S5: zamówienia (bez ramki panelu) ── */
+.hf.kt .kt-zam .hf-tabela__t tbody th { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hf.kt .kt-zam-miejsca { white-space: nowrap; color: var(--hf-on-light-3); }
+
+/* ── S6: zespół ── */
+.hf.kt .kt-grupy { display: grid; gap: calc(40px + var(--hf-tab-out)); padding-top: var(--hf-tab-out); }
+.hf.kt .kt-grupa { padding: 36px 32px 20px; }
+.hf.kt .kt-grupa__glowa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; margin-bottom: 24px; }
+.hf.kt .kt-grupa__t { margin: 0; font: 400 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf.kt .kt-grupa__meta { margin: 6px 0 0; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }
+.hf.kt .kt-miejsca { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }   /* 20.10: „Dokup miejsca” w tym samym rzędzie (odstęp ≤ 16 px) */
+.hf.kt .kt-miejsca__kw { display: flex; gap: 4px; }
+.hf.kt .kt-miejsca__kw i { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1px solid var(--hf-ink); color: var(--hf-ink); }   /* 14.10 (S, W8): bez bieli */
+.hf.kt .kt-miejsca__kw i .hf-ik { width: 12px; height: 12px; }   /* 20.10 (2010e): w każdym kwadracie ikona osoby */
+.hf.kt .kt-miejsca__kw i.is-wykorzystane { background: var(--hf-petrol); color: #fff; }
+.hf.kt .kt-miejsca__kw i.is-wolne { border: 1px solid var(--hf-ctl-line-light); color: var(--hf-ctl-line-light); }
+.hf.kt .kt-miejsca__t { font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); font-variant-numeric: tabular-nums; }
+.hf.kt .kt-osoba { display: block; font-weight: 500; color: var(--hf-on-light-1); }
+.hf.kt .kt-osoba--wolne { font-weight: 400; color: var(--hf-on-light-2); }
+.hf.kt .kt-osoba__st { display: block; margin-top: 2px; font-weight: 400; font-size: var(--hf-fs-ui); line-height: 1.125rem; color: var(--hf-on-light-3); }
+.hf.kt .kt-email-pod { display: none; margin-top: 2px; font-weight: 400; font-size: var(--hf-fs-ui); line-height: 1.25rem; color: var(--hf-on-light-2); overflow-wrap: anywhere; }
+.hf.kt .kt-postep-w { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--hf-on-light-1); }
+.hf.kt .kt-mini { position: relative; display: inline-block; width: 64px; height: 4px; background: rgba(4, 17, 20, .12); }
+.hf.kt .kt-mini i { position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--hf-ink); }
+.hf.kt .kt-postep-brak { color: var(--hf-on-light-3); }
+.hf.kt .kt-tab--zespol .hf-tabela__t { table-layout: fixed; }   /* te same kolumny we wszystkich grupach */
+.hf.kt .kt-tab--zespol thead th:nth-child(1) { width: 25%; } .hf.kt .kt-tab--zespol thead th:nth-child(2) { width: 23%; }
+.hf.kt .kt-tab--zespol thead th:nth-child(3) { width: 20%; } .hf.kt .kt-tab--zespol thead th:nth-child(4) { width: 14%; }
+.hf.kt .kt-tab--zespol thead th:nth-child(5) { width: 18%; }
+.hf.kt .kt-tab--zespol .hf-tabela__t :is(th, td) { overflow-wrap: anywhere; }
+/* R2 26.10 (symulacja EN: „Change person until they start the course” wychodziła 60–95 px poza kolumnę „Akcja” przy 1024/1440): tabela ma
+   table-layout: fixed, a komórka akcji white-space: nowrap (hf-sekcje.css) — przy stałej kolumnie dłuższa etykieta wypada poza komórkę.
+   Tu etykiety akcji zawijają się w swojej kolumnie (wyrównane do prawej jak dotąd); polskie mieszczą się w 1 wierszu, więc wygląd bez zmian. */
+.hf.kt .kt-tab--zespol .hf-tabela__t .hf-tabela__akcje { white-space: normal; }
+.hf.kt .kt-tab--zespol .hf-tabela__akcje :is(.kt-link, .kt-tbtn) { max-width: 100%; white-space: normal; text-align: right; text-wrap: balance; overflow-wrap: break-word; }
+@media (min-width: 48em) {   /* tryb tabeli (< 768 wiersz-karta z akcjami pod spodem, bez zmian): ikona idzie z pierwszym wierszem etykiety, przy prawej krawędzi */
+  .hf.kt .kt-tab--zespol .hf-tabela__akcje :is(.kt-link, .kt-tbtn) { display: inline-block; line-height: 1.25rem; }
+  .hf.kt .kt-tab--zespol .hf-tabela__akcje :is(.kt-link, .kt-tbtn) > svg.hf-ik { display: inline-block; margin-right: 6px; vertical-align: -3px; }
+  .hf.kt .kt-tab--zespol .hf-tabela__akcje :is(.kt-link, .kt-tbtn) > :is(span, svg) + svg.hf-ik { margin: 0 0 0 6px; }
+}
+.hf.kt .kt-tab--zespol tr.is-nowy > * { animation: kt-podswietl 1.6s var(--hf-ease); }
+/* PLAN V-01d: „Pobierz dokumenty (3)” ma 209 px — kolumna akcji ≥ 209 px w całym trybie tabeli (było 22 % / 18 %: przycisk wychodził poza
+   tabelę o 6–44 px przy kontenerze 720–1199) */
+@container hf-tabela (min-width: 68.75rem) and (max-width: 74.9375rem) {
+  .hf.kt .kt-tab--zespol thead th:nth-child(1) { width: 24%; } .hf.kt .kt-tab--zespol thead th:nth-child(2) { width: 21%; }
+  .hf.kt .kt-tab--zespol thead th:nth-child(5) { width: 21%; }
+}
+@container hf-tabela (max-width: 68.6875rem) {
+  .hf.kt .kt-tab--zespol .hf-tabela__t :is(th, td):nth-child(2) { display: none; }
+  .hf.kt .kt-tab--zespol .kt-email-pod { display: block; }
+  .hf.kt .kt-tab--zespol thead th:nth-child(1) { width: 30%; } .hf.kt .kt-tab--zespol thead th:nth-child(3) { width: 24%; }
+  .hf.kt .kt-tab--zespol thead th:nth-child(4) { width: 16%; } .hf.kt .kt-tab--zespol thead th:nth-child(5) { width: 30%; }
+}
+@container hf-tabela (max-width: 44.9375rem) {
+  .hf.kt .kt-tab--zespol .hf-tabela__t, .hf.kt .kt-tab--zespol .hf-tabela__t :is(tbody, tr, th, td) { display: block; width: auto; }
+  .hf.kt .kt-tab--zespol .hf-tabela__t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hf.kt .kt-tab--zespol .hf-tabela__t tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; padding: 16px 0; border-top: 1px solid var(--hf-line-light); }
+  .hf.kt .kt-tab--zespol .hf-tabela__t tbody tr:first-child { border-top: 0; padding-top: 4px; }
+  .hf.kt .kt-tab--zespol .hf-tabela__t :is(th, td) { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 0; border: 0; text-align: left; }
+  .hf.kt .kt-tab--zespol .hf-tabela__t :is(th, td):nth-child(2) { display: none; }
+  .hf.kt .kt-tab--zespol .hf-tabela__t :is(th, td) > * { justify-self: start; }
+  .hf.kt .kt-tab--zespol .hf-tabela__t td::before { content: attr(data-et); font: 400 var(--hf-fs-ui)/1.125rem var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-3); }
+  .hf.kt .kt-tab--zespol .hf-tabela__t tbody th { grid-column: 1 / -1; }
+  .hf.kt .kt-tab--zespol .hf-tabela__t .hf-tabela__akcje { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; width: auto; white-space: normal; }
+  .hf.kt .kt-tab--zespol .hf-tabela__t .hf-tabela__akcje::before { content: none; }
+}
+@container hf-tabela (max-width: 23.6875rem) { .hf.kt .kt-tab--zespol .hf-tabela__t tbody tr { grid-template-columns: minmax(0, 1fr); } }
+/* 27.10 d (A7.2-a): warunek zmiany osoby („do rozpoczęcia kursu”) — drobny tekst pod przyciskiem „Zmień osobę”, wyrównany jak przycisk (w tabeli do prawej, w karcie do lewej) */
+.hf.kt .kt-tab--zespol .kt-pod--warunek { margin-top: 0; }
+@container hf-tabela (max-width: 44.9375rem) { .hf.kt .kt-tab--zespol .kt-pod--warunek { flex-basis: 100%; margin-top: -2px; } }
+@media (max-width: 37.4375em) { .hf.kt .kt-grupa { padding: 32px 16px 12px; } }
+
+/* menu „Pobierz dokumenty (3)” */
+.hf.kt .kt-menu { position: relative; display: inline-block; }
+.hf.kt .kt-menu > summary { list-style: none; }
+.hf.kt .kt-menu > summary::-webkit-details-marker { display: none; }
+.hf.kt .kt-menu > summary .hf-ik:last-of-type { transition: transform 150ms var(--hf-ease); }
+.hf.kt .kt-menu[open] > summary .hf-ik:last-of-type { transform: rotate(180deg); }
+.hf.kt .kt-menu__l { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; display: grid; min-width: 280px; margin: 0; padding: 6px 0; list-style: none;
+  border: 1px solid var(--hf-line-light); background: #FFF; box-shadow: 0 12px 32px rgba(4, 17, 20, .12); text-align: left; }
+.hf.kt .kt-menu__l a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font: 400 var(--hf-fs-tekst)/1.25rem var(--hf-font); color: var(--hf-on-light-1); text-decoration: none; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .hf.kt .kt-menu__l a:hover { background: rgba(4, 17, 20, .04); } }
+.hf.kt .kt-menu__l a:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: -2px; }
+@media (max-width: 68.6875em) { .hf.kt .kt-menu__l { right: auto; left: 0; } }
+@media (prefers-reduced-motion: reduce) { .hf.kt .kt-menu > summary .hf-ik { transition: none; } }
+
+/* „Cofnij” 7 s (wzór kasy: pasek czasu, pauza przy najechaniu i fokusie — WCAG 2.2.1) */
+.hf.kt .kt-cofnij { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 0 0 16px; padding: 12px 16px 15px;
+  background: rgba(4, 17, 20, .04); overflow: hidden; }
+.hf.kt .kt-cofnij__t { margin: 0; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf.kt .kt-cofnij__t b { font-weight: 500; color: var(--hf-ink); }
+.hf.kt .kt-cofnij__b { gap: 8px; background: var(--hf-karta); }   /* 14.10 (W8 / Z5) */
+.hf.kt .kt-cofnij__pasek { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(4, 17, 20, .08); }
+.hf.kt .kt-cofnij__pasek i { position: absolute; inset: 0; background: var(--hf-ink); transform-origin: left center; }
+
+/* ── okna ── */
+.hf.kt .kt-okno__h3 { margin: 0 0 20px; font: 500 var(--hf-fs-lead)/1.5rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf.kt .kt-para { display: grid; gap: 0 16px; }
+@media (min-width: 37.5em) { .hf.kt .kt-para { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hf.kt .kt-podglad { margin: 4px 0 24px; padding: 14px 16px; background: #EEF1F1; border-left: 2px solid var(--hf-ink); }
+.hf.kt .kt-podglad__et { margin: 0 0 4px; font: 400 var(--hf-fs-etyk)/1.125rem var(--hf-font); letter-spacing: calc(.04em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-on-light-3); }
+.hf.kt .kt-podglad__t { margin: 0; font: 500 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); overflow-wrap: anywhere; }
+.hf.kt .kt-podglad__t .hf-luka-w { font-weight: 400; color: var(--hf-on-light-2); }
+.hf.kt .kt-okno-fakty { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--hf-line-light); }
+.hf.kt .kt-okno-fakty.hf-fakty { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+.hf.kt .kt-okno-fakty .hf-fakty__poz { align-items: flex-start; }
+.hf.kt .kt-okno-fakty .hf-fakty__ik { margin-top: 2px; }
+.hf.kt .kt-okno-blok .hf-odcinek { margin: 8px 0 24px; }
+.hf.kt .kt-okno__ok-o { font-size: var(--hf-fs-tekst) !important; color: var(--hf-on-light-2) !important; }
+.hf.kt .kt-dostep-ro { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 16px; }
+.hf.kt .kt-dostep-ro[hidden], .hf.kt [data-kt-stanowisko-blok][hidden], .hf.kt .kt-dostep-ro .kt-tbtn[hidden], .hf.kt [data-kt-stanowisko-dodaj][hidden] { display: none; }
+.hf.kt .kt-dostep-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--hf-line-light); background: #F7F8F8; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); color: var(--hf-on-light-1); overflow-wrap: anywhere; }
+.hf.kt .kt-prz-nota { margin: 16px 0 0; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf.kt [data-kt-stanowisko-dodaj] { margin: -4px 0 12px; font: 500 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(0em + var(--hf-ls) + var(--hf-ls-label)); }   /* 20.10 (2010e): jak etykiety pól */
+.hf.kt [data-kt-stanowisko-dodaj] > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.hf.kt [data-kt-stanowisko-dodaj] .hf-ik { width: 14px; height: 14px; }
+.hf.kt .kt-okno__akcje-prz { margin-top: 0; }
+/* komunikat: skórka wspólna (hf-pola blok 9 — od 12.10 także w oknie poza formularzem); w koncie 15 px i odstęp 20 px */
+.hf.kt .ck-kom { margin: 0 0 20px; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); }
+.hf.kt .ck-kom .hf-ik { flex: none; }
+/* 14.10 (S, KT6 / W8): okno na --hf-karta — wspólne W4 w hf-sekcje.css (.hf-okno); pola w oknie zostają białe */
+.hf.kt .hf-okno .ck-grupa { margin-bottom: 24px; }
+.hf.kt .hf-okno [aria-disabled="true"].hf-btn { border-color: var(--hf-line-light); color: var(--hf-on-light-3); cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) { .hf.kt .hf-okno [aria-disabled="true"].hf-btn:hover { background: transparent; } }
+.hf.kt .hf-okno .ck-kafel__o { font-size: var(--hf-fs-ui); line-height: 1.25rem; color: var(--hf-on-light-3); }
+
+/* komunikat prototypu (LearnDash, PDF) i ogłoszenia */
+.hf.kt .kt-toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; width: max-content; max-width: calc(100% - 32px); transform: translateX(-50%);
+  padding: 14px 20px; background: var(--hf-petrol); box-shadow: 0 12px 32px rgba(4, 17, 20, .24); }
+.hf.kt .kt-toast__t { margin: 0; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: #FFF; }
+@media (prefers-reduced-motion: no-preference) {
+  .hf.kt .kt-toast:not([hidden]) { animation: kt-toast 200ms var(--hf-ease); }
+  @keyframes kt-toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translateX(-50%); } }
+  .hf.kt .kt-cofnij:not([hidden]) { animation: kt-wejscie 160ms var(--hf-ease); }
+  @keyframes kt-wejscie { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* ── mobile ── */
+@media (max-width: 37.4375em) {
+  .hf.kt .kt-kurs { padding: 36px 16px 20px; }
+  .hf.kt .kt-pusty { padding: 24px 16px; }
+  .hf.kt .kt-widok__glowa { margin-bottom: 28px; }
+}
+@media (forced-colors: active) {
+  .hf.kt .kt-seg i.is-zrobiony, .hf.kt .kt-miejsca__kw i.is-wykorzystane, .hf.kt .kt-mini i, .hf.kt .kt-tor i { background: CanvasText; forced-color-adjust: none; }
+}
+
+/* ── widok aplikacji (12.10, uwaga usera): nagłówek kursowy i stopka minimalna — wzór: kasa (hf-checkout.css bloki 2 i 32) ──
+   Markup: konto_hf.naglowek_aplikacji() (hf.nawigacja z menu kursów, bez top baru) i STOPKA_APLIKACJI; hf.podstrona(naglowek=, stopka=). */
+.hf.kt .kt-nav .hf-nav__in { gap: 24px; }
+.hf.kt .kt-nav__produkt { display: none; }
+@media (min-width: 37.5em) {
+  .hf.kt .kt-nav__produkt { display: inline-flex; align-items: center; height: 20px; padding-left: 16px; border-left: 1px solid rgba(4, 17, 20, .32);
+    font: 500 var(--hf-fs-ui)/1rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); white-space: nowrap; color: var(--hf-on-light-2); }
+}
+@media (min-width: 64em) {
+  .hf.kt .kt-nav .hf-nav__menu { justify-content: flex-end; }
+  .hf.kt .kt-nav .nav { gap: 32px; }
+  .hf.kt .kt-nav .hf-nav__akcje { position: relative; gap: 0; padding-left: 24px; }
+  .hf.kt .kt-nav .hf-nav__akcje::before { content: ""; position: absolute; left: 0; top: 50%; height: 20px; margin-top: -10px; border-left: 1px solid rgba(4, 17, 20, .32); }
+  /* 26.10: imię jest zwykłym tekstem (.hf-nav__konto-imie, bez menu profilu) — widoczne w całym zakresie ≥ 1024 bez nadpisań */
+}
+/* < 1024 px: szuflada ma tylko trzy linki kursowe i menu konta — konto zaraz pod ostatnim linkiem (bez drugiej linii i odstępu 24 px) */
+@media (max-width: 63.9375em) {
+  .hf.kt .kt-nav .hf-nav__akcje { margin-top: 0; }
+  .hf.kt .kt-nav .hf-nav__konto { border-top: 0; border-bottom: 1px solid var(--hf-line-light); }
+}
+@media (min-width: 64em) and (max-width: 74.9375em) {
+  .hf.kt .kt-nav .nav { gap: 24px; }
+}
+
+.hf.kt .kt-stopka { position: relative; }
+.hf.kt .kt-stopka::before, .hf.kt .kt-stopka::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--hf-linia-ozd); pointer-events: none; }
+.hf.kt .kt-stopka::before { left: var(--hf-inset); } .hf.kt .kt-stopka::after { right: var(--hf-inset); }
+.hf.kt .kt-stopka__in { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 32px var(--hf-margin) 40px;
+  font-size: var(--hf-fs-etyk); line-height: 1rem; color: var(--hf-on-light-3); }
+.hf.kt .kt-stopka__linki { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
+.hf.kt .kt-stopka__linki a { display: inline-flex; align-items: center; min-height: 24px; color: var(--hf-on-light-2); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .hf.kt .kt-stopka__linki a:hover { color: var(--hf-ink); text-decoration: underline; text-underline-offset: 3px; } }
+.hf.kt .kt-stopka__c { margin: 0 0 0 auto; }
+.hf.kt .kt-stopka__lang { display: flex; gap: 6px; margin: 0; }   /* 5.11: +4 px */
+.hf.kt .hf-nav__lang { gap: 8px; }
+.hf.kt .kt-stopka__lang > * { display: inline-grid; place-items: center; min-width: 24px; min-height: 24px; }
+.hf.kt .kt-stopka__lang [aria-current] { font-weight: 500; color: var(--hf-ink); }
+.hf.kt .kt-stopka__lang a { color: var(--hf-on-light-3); }
+.hf.kt .kt-stopka a:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+@media (max-width: 37.4375em) { .hf.kt .kt-stopka__c { margin-left: 0; } }
+
+/* ── 20.10 (2010d) ── */
+/* Zespół: „Dokup miejsca” — link tekstowy 14 px z plusem (nie przycisk) */
+.hf.kt .kt-miejsca .kt-link { min-height: 32px; font-size: var(--hf-fs-ui); line-height: 1.25rem; letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); }
+@media (pointer: coarse) { .hf.kt .kt-miejsca .kt-link { min-height: 44px; } }
+/* Okno „Przypisz dostęp”: kafel dostępu z kwadratami miejsc zamiast ikony */
+.hf.kt .kt-kafel-miejsca .ck-kafel__o { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 20px; }
+.hf.kt .kt-kafel-miejsca .kt-miejsca__kw { flex-wrap: wrap; }
+.hf.kt .kt-kafel-miejsca .kt-miejsca__t { white-space: nowrap; }   /* 20.10 (2010f): „Wolne: 1 z 2” obok kwadratów, widoczne */
+@media (max-width: 37.4375em) { .hf.kt .kt-miejsca__kw { gap: 3px; } .hf.kt .kt-miejsca__kw i { width: 18px; height: 18px; } .hf.kt .kt-miejsca__kw i .hf-ik { width: 11px; height: 11px; } }
+/* Moje dane: same wartości (etykiety tylko dla czytnika) */
+.hf.kt .kt-dane-wart { display: grid; gap: 8px; margin: 0; padding: 0 0 24px; }
+.hf.kt .kt-dane-wart dd { margin: 0; overflow-wrap: anywhere; }
+.hf.kt .kt-dane-wart__imie dd { font: 400 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf.kt .kt-dane-wart__ur dd { font: 400 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); font-variant-numeric: tabular-nums; }
+.hf.kt .kt-dane-wart__mail dd { font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf.kt .kt-okno-blok .kt-dane-wart { margin: 4px 0 20px; padding: 0; }
+@media (max-width: 37.4375em) { .hf.kt .kt-dane-wart__ur dd { display: grid; } .hf.kt .kt-dane-wart__kr { display: none; } }
+/* Dokumenty: osobny segment informacji pod listą — pas z linią u góry, ikony check, 2 kolumny od 1024 px */
+.hf.kt .kt-dok-info { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--hf-line-light); }
+.hf.kt .kt-dok-info[hidden] { display: none; }
+.hf.kt .kt-dok-info__lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--hf-line-light); border: 1px solid var(--hf-line-light); }   /* 20.10 (2010e): arkusz 2 × 2, linie 1 px między komórkami */
+.hf.kt .kt-dok-info__lista li { display: flex; align-items: flex-start; gap: 16px; padding: 20px 24px; background: var(--hf-karta); font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf.kt .kt-dok-info__lista .hf-ik { flex: none; margin-top: 0; color: var(--hf-ink); }
+@media (min-width: 37.5em) { .hf.kt .kt-dok-info__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── 20.10 (2010f) okno danych: siatka pól, mniej tekstów ── */
+/* Imię | Nazwisko i Data urodzenia | Miasto i kraj urodzenia w rzędach od 600 px (kt-para). W rzędzie z datą etykieta „Miasto i kraj
+   urodzenia” stoi w linii legendy „Data urodzenia”, a jej pole w linii pól daty: odstęp nad polem = wiersz etykiet Dzień / Miesiąc / Rok
+   (16 + 4) + odstęp legendy (8) — także przy komunikacie błędu. Pola daty węższe (2 × 56 + 80), żeby rząd mieścił się przy 600. */
+@media (min-width: 37.5em) { .hf.kt .kt-para--ur > .ck-pole:not(.hf-data-ur) > input { margin-top: 28px; } }   /* 20 + 8 (odstęp legendy od pól daty) */
+.hf.kt #okno-dane .hf-data-ur__pola { gap: 8px; }
+.hf.kt #okno-dane .hf-data-ur__p input { width: 3.5rem; }
+.hf.kt #okno-dane .hf-data-ur__p--rok input { width: 5rem; }
+.hf.kt #okno-dane .hf-okno__akcje { margin-top: 8px; }
+.hf.kt .kt-dane-nota { margin-top: 16px; }
+/* tryb „zmiana” (Zmień dane): tylko pola, przyciski i jedno zdanie — opis okna, podgląd i linia z ikonami zostają dla „Zanim zaczniesz” */
+.hf.kt #okno-dane[data-kt-tryb="zmiana"] :is(.hf-okno__opis, .kt-podglad, .kt-okno-fakty) { display: none; }
+
+/* ── 20.10 (2010g): hover „Zmień dane”, ikony w danych, okno z jednym polem imienia i kalendarzem, tabela dokumentów: ikony i daty ── */
+/* „Zmień dane” (segment w rogu ramki): hover / active / focus-visible jak przyciski obrysowe systemu (tło rgba(4,17,20,.06), fokus 2 px atrament);
+   bez scale(.97) z .hf-btn:active — segment stykający się z krawędziami ramki nie może się odsuwać; obrys fokusu do środka (offset −2 px). */
+.hf.kt .kt-dane__zmien.hf-btn { transition: background-color 150ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf.kt .kt-dane__zmien.hf-btn:hover { background: rgba(4, 17, 20, .06); } }
+.hf.kt .kt-dane__zmien.hf-btn:active { background: rgba(4, 17, 20, .1); transform: none; }
+.hf.kt .kt-dane__zmien.hf-btn:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: -2px; }
+/* Moje dane: ikona (kalendarz, pinezka, koperta) na osi treści, tekst za nią; ikona centrowana na pierwszej linii tekstu */
+.hf.kt .kt-dane-wart__ur dd { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.hf.kt .kt-dane-wart__p { display: inline-flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.hf.kt .kt-dane-wart__p > .hf-ik { flex: none; width: 20px; height: 20px; margin-top: calc((1lh - 20px) / 2); color: var(--hf-ink); }
+.hf.kt .kt-dane-wart__kr { display: none; }
+/* okno: etykieta daty z formatem, przycisk kalendarza w polu */
+.hf.kt .kt-fmt { font-weight: 400; color: var(--hf-on-light-2); }
+.hf.kt .kt-data__rz input { padding-right: 52px; }
+.hf.kt .kt-data__btn { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--hf-ink); cursor: pointer; transition: background-color 150ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf.kt .kt-data__btn:hover { background: rgba(4, 17, 20, .06); } }
+.hf.kt .kt-data__btn:active { background: rgba(4, 17, 20, .1); }
+.hf.kt .kt-data__btn:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: -4px; }
+.hf.kt #okno-dane .kt-para { margin-bottom: 0; }
+/* tabela dokumentów: przycisk ikonowy „Pobierz PDF” (kwadrat 44 px z obrysem, jak .ck-ikbtn systemu) i ikona przy „Do odnowienia” */
+.hf.kt .kt-ikbtn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--hf-ctl-line-light); border-radius: 2px; background: transparent; color: var(--hf-ink); text-decoration: none; cursor: pointer; transition: background-color 150ms var(--hf-ease), border-color 150ms var(--hf-ease), transform 100ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf.kt .kt-ikbtn:hover { background: rgba(4, 17, 20, .06); border-color: var(--hf-ink); } }
+.hf.kt .kt-ikbtn:active { transform: scale(.97); background: rgba(4, 17, 20, .1); }
+.hf.kt .kt-ikbtn:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+@media (width >= 40em) and (pointer: fine) { .hf.kt .hf-tabela .kt-ikbtn { width: var(--hf-btn-tab-h); height: var(--hf-btn-tab-h); } }   /* 28.10 d: kwadrat PDF w tabeli = wysokość przycisku w tabeli (32 px; było 44) */
+.hf.kt .kt-dok-gr__ik { flex: none; color: var(--hf-ink); }
+.hf.kt .kt-tab--dok time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) { .hf.kt .kt-dok-gr a.kt-odnow.hf-btn { min-height: 44px; } }
+/* lista krajów w oknie: pole na dole okna, więc panel otwiera się do góry (w dół obcinałaby go ramka okna); niższa lista, żeby mieściła się nad polem */
+.hf.kt #okno-dane .kt-kraj .ck-lista__panel { top: auto; bottom: calc(100% - 1px); }
+.hf.kt #okno-dane .kt-kraj .ck-lista__lb { max-height: min(184px, 30vh); }
+
+/* 2010h-2: notka o wersjach dokumentu pod ramką „Moje dane” (przeniesiona z #dokumenty) — UI 14, ikona informacji na pierwszej linii */
+.hf.kt .kt-dane__nota { display: flex; align-items: flex-start; gap: 8px; max-width: 640px; margin: 16px 0 0; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-2); }
+.hf.kt .kt-dane__nota > .hf-ik { flex: none; margin-top: calc((var(--hf-lh-ui) - 16px) / 2); color: var(--hf-ink); }
+
+/* ── K11 (23.10.2026, konto organizacji): dane do faktury · Zespół w trzech częściach · dokumenty do audytu · administratorzy ──
+   Te same klocki co reszta konta: hf-pan, hf.odcinek, hf.chipy, kt-tbtn / kt-link, kt-status, tabela dokumentów (kt-tab--dok), okna hf-okno,
+   „Zmień dane” jako segment w rogu ramki (jak Moje dane). Nagłówek części: H3 w stopniu nagłówka grupy (kt-grupa__t). */
+.hf.kt [data-kt-podwidok][hidden], .hf.kt .kt-fv [hidden], .hf.kt .kt-audyt [hidden], .hf.kt .kt-admini__ok[hidden], .hf.kt [data-kt-admini-ostatni][hidden],
+.hf.kt [data-kt-admini-jeden][hidden], .hf.kt .kt-tab--audyt tr[hidden], .hf.kt .kt-fv-stan-us[hidden], .hf.kt [data-kt-odb-tryb][hidden] { display: none; }
+.hf.kt .kt-pod-nav { margin: 0 0 32px; }
+.hf.kt .kt-sek-glowa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin: 0 0 24px; }
+.hf.kt .kt-sek-glowa__l { min-width: 0; max-width: 760px; }
+.hf.kt .kt-sek-h { margin: 0; font: 400 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); text-wrap: balance; }
+.hf.kt .kt-sek-h:focus { outline: none; }
+.hf.kt .kt-sek-h:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 4px; }
+.hf.kt .kt-sek-lead { margin: 8px 0 0; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); text-wrap: pretty; }
+
+/* dane do faktury: pod tabelą zamówień; ramka z odcinkiem (etykieta | wartość) + „Zmień dane” w prawym dolnym rogu, obok zasady (lista z checkami) */
+.hf.kt .kt-fv { margin-top: clamp(48px, 4.4444vw, 64px); scroll-margin-top: calc(var(--hf-nav-h, 64px) + var(--hf-pasek-h, 56px) + 16px); }
+.hf.kt .kt-fv__siatka { --kt-dane-px: 32px; display: grid; gap: 32px; align-items: start; }
+@media (min-width: 56.25em) { .hf.kt .kt-fv__siatka { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; } }
+.hf.kt .kt-fv__pan { padding: 8px var(--kt-dane-px) 0; }
+/* 23.10 (uwaga Damiana „ogarnij lepiej layout”): dane do faktury jako wizytówka — nazwa firmy 20 px jak nagłówek karty, plakietka VAT
+   po prawej, numer w jednej linii (etykieta 14 px w szarości), adres z pinezką; „Zmień dane” zostaje zakładką w prawym dolnym rogu panelu (jak Moje dane). */
+.hf.kt .kt-fv-karta { display: grid; gap: 16px; margin: 0; padding: 24px 0 16px; }
+.hf.kt .kt-fv-karta :is(dt, dd) { margin: 0; }
+.hf.kt .kt-fv-karta__gl { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.hf.kt .kt-fv-karta__firma { min-width: 0; flex: 1 1 16em; }
+.hf.kt .kt-fv-karta__firma dd { font: 500 var(--hf-fs-h4)/1.3 var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); overflow-wrap: anywhere; }
+.hf.kt .kt-fv-karta__vat { flex: none; }
+.hf.kt .kt-fv-karta__nr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); }
+.hf.kt .kt-fv-karta__nr dt { font-size: var(--hf-fs-ui); color: var(--hf-on-light-3); }
+.hf.kt .kt-fv-karta__nr dd { color: var(--hf-on-light-1); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.hf.kt .kt-fv-karta__adres { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start;
+  font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); color: var(--hf-on-light-2); }
+.hf.kt .kt-fv-karta__adres dt { display: flex; padding-top: 3px; color: var(--hf-on-light-3); }   /* pinezka na osi pierwszej linii adresu */
+.hf.kt .kt-fv__zmien.hf-btn { margin-top: 8px; }
+.hf.kt .kt-fv__r .hf-lista { margin-top: 4px; }
+.hf.kt .kt-fv .kt-pusty { max-width: none; }
+@media (max-width: 37.4375em) { .hf.kt .kt-fv__siatka { --kt-dane-px: 16px; } }
+
+/* stan pola numeru (rejestr / VIES) — kopia .ck-stan-pola z hf-checkout.css (arkusz kasy nie jest ładowany w koncie) */
+.hf.kt .ck-stan-pola { display: flex; align-items: flex-start; gap: 6px; max-width: 560px; margin: 0 0 8px; font-size: var(--hf-fs-ui); line-height: var(--hf-lh-ui); color: var(--hf-ink); }
+.hf.kt .ck-stan-pola[hidden] { display: none; }
+.hf.kt .ck-stan-pola .hf-ik { flex: none; margin-top: 2px; }
+.hf.kt .ck-stan-pola.is-ok > .hf-ik { color: var(--hf-ok); }
+.hf.kt .ck-stan-pola__dod { display: block; margin-top: 4px; font-size: var(--hf-fs-ui); line-height: 1rem; color: var(--hf-on-light-3); }
+.hf.kt .ck-stan-pola button { min-height: 24px; margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--hf-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hf.kt #okno-faktura .ck-pole .hint[hidden] { display: none; }
+.hf.kt #okno-faktura .kt-para--kod { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); }
+@media (max-width: 37.4375em) { .hf.kt #okno-faktura .kt-para--kod { grid-template-columns: minmax(0, 1fr); } }
+
+/* dokumenty do audytu: filtry (1 → 2 → 4 kolumny), pasek z liczbą i „Pobierz dokumenty (N)”, tabela jak dokumenty ukończenia */
+.hf.kt .kt-audyt__filtry { display: grid; gap: 0 16px; }
+@media (min-width: 37.5em) { .hf.kt .kt-audyt__filtry { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 75em) { .hf.kt .kt-audyt__filtry { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); } }
+.hf.kt .kt-audyt__filtry > .field { margin-bottom: 16px; }
+.hf.kt .kt-szukaj__rz input { padding-right: 48px; }
+.hf.kt .kt-szukaj__ik { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 48px; height: 48px; color: var(--hf-on-light-2); pointer-events: none; }
+.hf.kt .kt-szukaj__rz input::-webkit-search-cancel-button { display: none; }
+.hf.kt .kt-audyt__pasek { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 8px 0 0; padding: 16px 0 0; border-top: 1px solid var(--hf-line-light); }
+.hf.kt .kt-audyt__n { margin: 0; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-2); font-variant-numeric: tabular-nums; }
+.hf.kt .kt-audyt__pasek .hf-btn { margin: 0; }
+.hf.kt .kt-audyt__pasek .hf-btn[hidden] { display: none; }
+.hf.kt .kt-audyt__ok, .hf.kt .kt-admini__ok { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid rgba(29, 107, 71, .32);
+  background: rgba(29, 107, 71, .06); font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf.kt .kt-audyt__ok > .hf-ik, .hf.kt .kt-admini__ok > .hf-ik { flex: none; margin-top: calc((var(--hf-lh-tekst) - 20px) / 2); color: var(--hf-ok); }
+.hf.kt .kt-audyt__ok p { margin: 0; }
+.hf.kt .kt-audyt__ok p:focus, .hf.kt .kt-admini__ok:focus { outline: none; }
+.hf.kt .kt-admini__ok { margin: 0 0 16px; }
+.hf.kt .kt-audyt__nota { margin: 12px 0 0; }
+.hf.kt .kt-audyt__tab { margin-top: 24px; }
+.hf.kt .kt-audyt__brak { margin-top: 24px; max-width: none; }
+.hf.kt .kt-tab--audyt .hf-tabela__t tbody th { font-weight: 400; }
+.hf.kt .kt-tab--audyt .hf-tabela__t tbody th .kt-osoba { font-weight: 500; }
+.hf.kt .kt-tab--audyt .kt-status { white-space: normal; }
+@container hf-tabela (max-width: 47.4375rem) {
+  .hf.kt .kt-tab--audyt .hf-tabela__t tbody th[scope="row"] { font-size: var(--hf-fs-tekst); line-height: var(--hf-lh-tekst); }
+  .hf.kt .kt-tab--audyt .hf-tabela__t tbody tr > td:nth-child(2) { grid-column: 1 / -1; }   /* dokument przez całą kartę, pod nim Ważny do | Stan */
+}
+
+/* administratorzy: ramka z tabelą; e-mail zawsze pod nazwiskiem; „(Ty)”; nota o ostatnim administratorze (jak notka w Moich danych) */
+.hf.kt .kt-admini { padding: 8px 32px; }
+.hf.kt .kt-email-pod--zawsze { display: block; }
+.hf.kt .kt-ty { font-weight: 400; color: var(--hf-on-light-2); }
+.hf.kt .kt-tab--admini .hf-tabela__t tbody tr:last-child > :is(th, td) { border-bottom: 0; }
+.hf.kt .kt-tab--admini tr.is-nowy > * { animation: kt-podswietl 1.6s var(--hf-ease); }
+@media (prefers-reduced-motion: reduce) { .hf.kt .kt-tab--admini tr.is-nowy > * { animation: none; } }
+.hf.kt .kt-admini__nota > .hf-ik { color: var(--hf-on-light-2); }
+.hf.kt .kt-admini__jeden { margin-top: 16px; max-width: none; }
+@media (max-width: 37.4375em) { .hf.kt .kt-admini { padding: 4px 16px; } }
+.hf.kt .kt-odb__t { margin: 0 0 8px; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf.kt .kt-odb__t b { font-weight: 500; }
+.hf.kt .kt-tab--audyt .hf-tabela__t td .kt-pod time { display: inline; }   /* „wydany 14 wrz 2026” w jednej linii */
+
+/* ── 28.10 f: pole „Pracownik” / „Administrator” — combobox z podpowiedziami osób z zespołu (konto_hf.kombo_osoba, hf-konto.js sekcja 11) ──
+   Uwaga usera: „Przypisz dostęp pracownikowi powinniśmy mieć dropdown z możliwością wpisania nowego pracownika (… podpowiadać poprzednie maile)”.
+   Skórka jak lista wyboru serwisu (hf-pola.css blok 19, ck-lista.js — wspólnych plików nie ruszamy): pole 48 px / 16 px z obrysem --hf-ctl-line-light,
+   chevron ⌄ po prawej, panel listy z obrysem atramentu, biały, opcja aktywna tłem rgba(4,17,20,.05), wejście 160 ms. Opcja = inicjały 32 px +
+   imię i nazwisko (500) + e-mail + stanowisko · liczba aktywnych kursów; dopasowanie pogrubione (bez koloru — żółty tylko CTA). Lista w toku treści
+   okna, tuż pod polem (28.10 g: ZAMIENIONE na nakładkę, zob. blok „28.10 g” niżej), przewijana; na telefonie okno = arkusz pełnoekranowy.
+   Cele ≥ 44 px (opcje 56, < 600 px 60). */
+.hf.kt .kt-kombo[hidden], .hf.kt .kt-kombo [hidden], .hf.kt .kt-kombo-nowa[hidden] { display: none; }
+.hf.kt .kt-kombo__rz { position: relative; }
+.hf.kt .kt-kombo .kt-kombo__rz input { padding-right: 48px; }
+.hf.kt .kt-kombo .kt-kombo__rz input[aria-invalid="true"] { padding-right: 47px; }
+.hf.kt .kt-kombo__btn { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--hf-ink); cursor: pointer; }
+.hf.kt .kt-kombo.is-otwarta .kt-kombo__rz input { border-color: var(--hf-ink); }
+.hf.kt .kt-kombo.is-otwarta .kt-kombo__rz input:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--hf-ink); }   /* otwarta: pole i lista jednym obrysem (2 px pole, 1 px lista) */
+@media (forced-colors: active) { .hf.kt .kt-kombo.is-otwarta .kt-kombo__rz input:focus-visible { outline: 2px solid CanvasText; outline-offset: -3px; } }
+.hf.kt .kt-kombo.is-otwarta .ck-lista__chev { transform: rotate(180deg); }
+.hf.kt .kt-kombo__lb { position: fixed; z-index: 30; top: 0; left: 0; box-sizing: border-box; width: 100%; max-height: calc(5.5 * 56px + 8px); margin: 0; padding: 4px 0; overflow-y: auto;
+  overscroll-behavior: contain; list-style: none; border: 1px solid var(--hf-ink); background: #FFF; }   /* 28.10 g: nakładka, położenie i wysokość — hf-konto.js ulozLB() */
+.hf.kt .kt-kombo__o { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; cursor: pointer; }
+.hf.kt .kt-kombo__o.is-aktywna { background: rgba(4, 17, 20, .05); }
+.hf.kt .kt-kombo__o.is-wyl { cursor: not-allowed; }
+.hf.kt .kt-kombo__o.is-wyl :is(.kt-kombo__n, .kt-kombo__e) { color: var(--hf-on-light-3); }
+.hf.kt .kt-kombo__o.is-wyl .kt-kombo__av { background: transparent; box-shadow: inset 0 0 0 1px var(--hf-line-light); color: var(--hf-on-light-3); }
+.hf.kt .kt-kombo__o--nowa { border-top: 1px solid var(--hf-line-light); margin-top: 4px; min-height: 52px; }
+.hf.kt .kt-kombo__lb > .kt-kombo__o--nowa:first-child { margin-top: 0; border-top: 0; }
+.hf.kt .kt-kombo__brak { padding: 12px 14px 10px; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); color: var(--hf-on-light-3); overflow-wrap: anywhere; }
+.hf.kt .kt-kombo__brak + .kt-kombo__o--nowa { margin-top: 0; }
+.hf.kt .kt-kombo__av { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #EAEDED; color: var(--hf-ink);
+  font: 600 .75rem/1 var(--hf-font); letter-spacing: .02em; }
+.hf.kt .kt-kombo__av--nowa { background: transparent; box-shadow: inset 0 0 0 1px var(--hf-ctl-line-light); }
+.hf.kt .kt-kombo__av--nowa .hf-ik { width: 16px; height: 16px; }
+.hf.kt .kt-kombo__t { display: flex; flex-direction: column; min-width: 0; }
+.hf.kt .kt-kombo__n { font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); overflow-wrap: anywhere; }
+.hf.kt .kt-kombo__e, .hf.kt .kt-kombo__m { font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); color: var(--hf-on-light-2); overflow-wrap: anywhere; }
+.hf.kt .kt-kombo__m { color: var(--hf-on-light-3); }
+.hf.kt .kt-kombo__m--wyl { font-style: normal; }
+.hf.kt .kt-kombo__ty { font-weight: 400; color: var(--hf-on-light-3); }
+.hf.kt .kt-kombo__hl { padding: 0; background: none; color: inherit; font-weight: 700; }
+.hf.kt .kt-kombo__e .kt-kombo__hl { font-weight: 600; color: var(--hf-on-light-1); }
+/* wybrana osoba: chip w miejscu pola + „Zmień” obok — ten sam układ co linia dostępu (.kt-dostep-ro / .kt-dostep-chip); podpowiedź pola tylko przy szukaniu */
+/* (28.10 g: podpowiedź zwija hf-konto.js rozwin() — hidden po animacji; odstęp etykiety zmienia się płynnie razem z nią) */
+.hf.kt .kt-kombo:not([data-kt-kombo-tryb="szukaj"]) > label { margin-bottom: var(--hf-et-odstep); }
+.hf.kt .kt-kombo__wyb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.hf.kt .kt-kombo__chip { display: inline-flex; align-items: center; gap: 12px; min-width: 0; max-width: 100%; min-height: 48px; padding: 7px 16px 7px 8px;
+  border: 1px solid var(--hf-line-light); background: #F7F8F8; }
+.hf.kt .kt-kombo__chip .kt-kombo__av { background: #FFF; box-shadow: inset 0 0 0 1px var(--hf-line-light); }
+.hf.kt .kt-kombo__chip .kt-kombo__av--nowa { box-shadow: inset 0 0 0 1px var(--hf-ctl-line-light); }
+.hf.kt .kt-kombo__zmien { flex: none; }
+/* akcja przy duplikacie: pod polem e-mail, jak „Dodaj stanowisko” */
+.hf.kt .kt-kombo__dup { margin-top: 4px; font: 500 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(0em + var(--hf-ls) + var(--hf-ls-label)); }
+.hf.kt .kt-kombo__dup > span:not(.visually-hidden) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.hf.kt .kt-kombo__dup .hf-ik { width: 14px; height: 14px; }
+/* pola nowej osoby pod polem: odstęp jak między polami. 28.10 g: flow-root — marginesy pól zostają w bloku, więc animacja wysokości (hf-konto.js rozwin) kończy się
+   bez skoku; wejście animuje wysokość + przezroczystość, nie keyframes translateY */
+.hf.kt .kt-kombo-nowa { display: flow-root; }
+.hf.kt .kt-kombo-nowa > .field:first-child { margin-top: 0; }
+@media (max-width: 37.4375em) { .hf.kt .kt-kombo__o { min-height: 60px; } .hf.kt .kt-kombo__lb { max-height: calc(5.5 * 60px + 8px); } }
+@media (forced-colors: active) {
+  .hf.kt .kt-kombo__o.is-aktywna { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hf.kt .kt-kombo__hl { text-decoration: underline; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes kt-kombo-wejscie-nad { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .hf.kt .kt-kombo__lb:not([hidden]) { animation: hf-pola-wejscie 160ms var(--hf-ease); }
+  .hf.kt .kt-kombo__lb.is-nad:not([hidden]) { animation-name: kt-kombo-wejscie-nad; }   /* lista nad polem wjeżdża od dołu (od pola) */
+  .hf.kt .kt-kombo__wyb:not([hidden]) { animation: hf-pola-wejscie 160ms var(--hf-ease); }
+  .hf.kt .kt-kombo:not([data-kt-kombo-tryb="szukaj"]) > label { transition: margin-bottom 200ms var(--hf-ease); }
+}
+
+/* ── 28.10 g (uwaga usera: „Przypisz dostęp pracownikowi — klikając drop-down… modal zmienia wysokość… drop-down pojawia się w innym miejscu… nagle rozwija się modal”) ──
+   1) Lista osób to nakładka (.kt-kombo__lb: position fixed, położenie z JS) — okno NIE zmienia wysokości przy otwarciu ani filtrowaniu; lista stoi pod polem tak
+      jak panel ck-lista (odstęp −1 px, szerokość pola, obrys atramentu), nad polem — gdy pod nim brakuje miejsca.
+   2) Okna „Przypisz dostęp pracownikowi” i „Dodaj administratora” zmieniają treść (pola nowej osoby, „Dodaj stanowisko”, chip), a wyśrodkowane okno przy każdej
+      zmianie wysokości przesuwa górną krawędź (pole, w które klika użytkownik, ucieka spod kursora). Od 600 px okno jest więc WYRÓWNANE DO GÓRY ze stałym
+      marginesem (8vh, 16–72 px): górna krawędź i pola stoją w miejscu, rośnie i maleje tylko dół. Telefon: arkusz pełnoekranowy — bez zmian. */
+@media (min-width: 37.5em) {
+  .hf.kt :is(#okno-przypisz, #okno-admin) { --kt-okno-gora: clamp(16px, 8vh, 72px); margin: var(--kt-okno-gora) auto auto;
+    max-height: calc(100% - var(--kt-okno-gora) - 16px); min-height: min(32.5rem, calc(100% - var(--kt-okno-gora) - 16px)); }
+}
+/* 3) Minimalna wysokość okna 520 px: pole „Pracownik” stoi ok. 175 px od góry, pełna lista (5,5 pozycji ≈ 316 px) kończy się ok. 491 px — mieści się w oknie,
+   nie wystaje poza jego dolną krawędź na tło (bez minimum puste okno miało 468 px i lista wystawała o ok. 22 px). Pod krótkim oknem przeglądarki
+   (max-height) minimum ustępuje i lista wychodzi poza okno albo — gdy pod polem brakuje miejsca w widoku — otwiera się nad polem (hf-konto.js ulozLB). */
+
+/* 10.11 (audyt kompaktowości skilla responsive) — telefon < 768 px:
+   zasada 4: podsumowanie konta 2 + 1 — „kursy w toku” i „certyfikaty” obok siebie (ikona i liczba w wierszu, tytuł pod nimi), termin odnowienia
+   na cały wiersz jak dotąd; ikony zostają (zasada 4: „ikony zostają”). Przy 320 px i większym tekście kafel < 13,5 rem chowa ikonę jak dotąd (R2 26.10).
+   zasada 5: karta kursu bez min-height 360 px — przy jednej kolumnie nie ma sąsiada do wyrównania, a min-height dawał pusty pas 70–86 px nad
+   „Continue learning” (akcje z margin-top: auto). Od 768 px (2–3 kolumny) min-height zostaje. */
+/* 2 + 1 tylko, gdy pas podsumowania ma ≥ 20rem (przy 390 px ~22rem; przy tekście 200 % ~11rem → jedna kolumna jak dotąd — zasada 15) */
+@media (width < 48em) {
+  .hf.kt [data-kt-fakty] { container: kt-fakty / inline-size; }
+  .hf.kt .kt-kurs { min-height: 0; }
+}
+@container kt-fakty (width >= 20rem) {
+  .hf.kt .kt-podsum--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hf.kt .kt-podsum--3 > li:nth-child(3) { grid-column: 1 / -1; }
+  .hf.kt .kt-podsum--3 > li:nth-child(-n + 2) .hf-kafel-link { grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "ik w" "t t"; column-gap: 12px; row-gap: 8px; align-content: start; }
+  .hf.kt .kt-podsum--3 > li:nth-child(-n + 2) .hf-kafel-link__ik { display: inline-flex; align-self: center; }   /* wygrywa z R2 (< 13,5 rem chowa ikonę) — w tym układzie ikona ma swój wiersz z liczbą */
+}
+
+/* 27.11 c: ostatnio używany kurs – karta na całą szerokość z podglądem miejsca, w którym kursant skończył (konto_hf.karta_kursu) */
+.hf.kt .kt-kurs--ostatni { grid-column: 1 / -1; display: grid; gap: 24px; min-height: 0; }
+@media (min-width: 48em) { .hf.kt .kt-kurs--ostatni { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 40px; } }
+.hf.kt .kt-kurs__tresc { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.hf.kt .kt-kurs__podglad { display: grid; gap: 10px; color: var(--hf-ink); text-decoration: none; }
+.hf.kt .kt-kurs__slajd { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px solid var(--hf-line-light); background: repeating-linear-gradient(135deg, #EEF1F2 0 12px, #E6EAEB 12px 24px); }
+.hf.kt .kt-kurs__slajd-t { position: absolute; left: 12px; top: 12px; }
+.hf.kt .kt-kurs__play { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--hf-petrol); color: #FFF; transition: background-color 160ms ease; }
+.hf.kt .kt-kurs__play-ik { margin-left: 3px; }   /* optyczny środek trójkąta */
+.hf.kt .kt-kurs__tor { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(4, 17, 20, .1); }
+.hf.kt .kt-kurs__tor span { display: block; height: 100%; background: var(--hf-yellow); }
+.hf.kt .kt-kurs__gdzie { display: grid; gap: 2px; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); color: var(--hf-on-light-3); }
+.hf.kt .kt-kurs__gdzie b { font-weight: 500; color: var(--hf-ink); }
+@media (hover: hover) and (pointer: fine) { .hf.kt .kt-kurs__podglad:hover .kt-kurs__play { background: var(--hf-petrol); } }   /* 27.11 d: bez skalowania (user: „dziwny hover”) */
+@media (prefers-reduced-motion: reduce) { .hf.kt .kt-kurs__play { transition: none; } }

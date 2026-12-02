@@ -1,0 +1,120 @@
+/* =====================================================================
+   os-czasu.css — statystyki jako oś czasu 2013–2026 (os-czasu.js)
+   Wspólne: suwak (.os-slider), przycisk „Odtwórz”, linia kamienia milowego.
+   Odsłony: .os--a paski, .os--b wykresy z kursorem, .os--c liczniki i kamienie milowe.
+   Słownik K1: przyszłość = przerywana linia szkicu, stan = atrament, akcent = żółte wypełnienie.
+   --------------------------------------------------------------------- */
+.os { --os-rail: 40px; }
+.os [data-os-val] { font-variant-numeric: tabular-nums; }
+
+/* ── suwak ─────────────────────────────────────────────────────────── */
+.os-ctl { margin-top: 8px; }
+
+.os-slider { position: relative; height: calc(var(--os-rail) + 38px); margin-inline: 18px 18px; cursor: pointer; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+/* przyszłość: przerywana linia szkicu; przebyta droga: gruba linia atramentu */
+.os-slider__rail { position: absolute; left: 0; right: 0; top: var(--os-rail); height: 2px; margin-top: -1px;
+  background: repeating-linear-gradient(90deg, var(--v2-draft) 0 6px, transparent 6px 10px); }
+.os-slider__done { position: absolute; left: 0; top: -1px; height: 4px; width: 100%; background: var(--k4-ink); border-radius: 2px; }
+.os-tick { position: absolute; top: var(--os-rail); width: 0; }
+.os-tick i { position: absolute; left: -.5px; top: 6px; width: 1px; height: 7px; background: var(--v2-aux); }
+.os-tick--ms i { top: -12px; height: 25px; }
+/* kamień milowy: kółko nad podziałką — puste przed, pełne po */
+.os-tick--ms::before { content: ""; position: absolute; left: -4px; top: -21px; width: 8px; height: 8px; border: 1px solid var(--k4-ink); border-radius: 50%; background: var(--k4-page); }
+.os-tick--ms.is-past::before { background: var(--k4-ink); }
+.os-tick b { position: absolute; top: 18px; left: 0; transform: translateX(-50%); font: 500 11px/1 var(--v2-mono); letter-spacing: .02em; color: var(--k4-ink-3); white-space: nowrap; transition: color 150ms; }
+.os-tick.is-past i { background: var(--k4-ink); }
+.os-tick.is-now b { color: var(--k4-ink-strong); font-weight: 600; }
+.os-slider__thumb { position: absolute; top: var(--os-rail); left: 100%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 2px solid var(--k4-ink); border-radius: 50%;
+  background: var(--k4-cta); box-shadow: 0 0 0 4px var(--k4-page); transition: transform 150ms cubic-bezier(.2, 0, 0, 1); }
+.os-slider__tag { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); padding: 5px 8px; border-radius: 3px;
+  background: var(--k4-ink); color: var(--k4-page); font: 500 13px/1 var(--v2-mono); letter-spacing: .02em; white-space: nowrap; }
+.os-slider__tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 8px; background: var(--k4-ink); }
+.os-slider:hover .os-slider__thumb, .os-slider.is-drag .os-slider__thumb { transform: scale(1.12); }
+.os-slider.is-drag { cursor: grabbing; }
+.os-slider:focus-visible .os-slider__thumb { box-shadow: 0 0 0 3px var(--k4-page), 0 0 0 5px var(--k4-ink); }
+
+.os-ms { display: flex; align-items: baseline; gap: 14px; min-height: 24px; margin: 30px 0 14px; font-size: 17px; color: var(--k4-ink-strong); }
+.os-ms__slot { position: relative; display: inline-block; flex: 1; }
+.os-ms__t { display: inline-block; }
+.os-ms__ghost { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; }
+.os-ms__k { flex: none; font: 500 11px/1 var(--v2-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--k4-ink-3); }
+.os-note { margin: 22px 0 0; font: 500 10.5px/1.4 var(--v2-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--k4-ink-3); }
+.os-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px; max-width: 1100px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.45; color: var(--k4-ink-2); }
+.os-info b { color: var(--k4-ink); font-weight: var(--fw-medium); }
+
+/* ── O-A paski na liniach wymiarowych ──────────────────────────────── */
+.os-a { display: grid; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--k4-section-line); }
+.os-a__row { display: grid; grid-template-columns: 230px 1fr 190px; gap: 32px; align-items: center; padding: 20px 0; border-top: 1px solid var(--k4-section-line); }
+.os-a__name { font-size: 16px; color: var(--k4-ink); }
+.os-a__name small { display: block; margin-top: 5px; font: 500 10.5px/1 var(--v2-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--k4-ink-3); }
+.os-a__track { position: relative; height: 20px; }
+.os-a__track::before, .os-a__track::after { content: ""; position: absolute; top: -7px; width: 1px; height: 34px; background: var(--v2-aux); }
+.os-a__track::before { left: 0; } .os-a__track::after { right: 0; }
+.os-a__ghost { position: absolute; inset: 0; border: 1px dashed var(--v2-draft); border-radius: 2px; }
+.os-a__fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--k4-ink); border-radius: 2px; }
+.os-a__fill--hi { background: var(--k4-cta); box-shadow: inset 0 0 0 1px var(--k4-cta-edge, #D99A12); }
+.os-a__val { text-align: right; }
+.os-a__val b { display: block; font: var(--fw-regular) 40px/1 var(--font-sans); letter-spacing: -.05em; color: var(--k4-ink-strong); }
+.os-a__val small { display: block; margin-top: 6px; font: 500 10.5px/1 var(--v2-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--k4-ink-3); }
+.os--a .os-ms { margin-top: 26px; }
+
+/* ── O-B cztery wykresy z kursorem ─────────────────────────────────── */
+.os-b { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none;
+  border-top: 1px solid var(--k4-btn2-edge); border-left: 1px solid var(--k4-btn2-edge); border-radius: 9px; overflow: hidden; }
+.os-b__panel { display: flex; flex-direction: column; padding: 22px 22px 16px; border-right: 1px solid var(--k4-btn2-edge); border-bottom: 1px solid var(--k4-btn2-edge); }
+.os-b__panel:nth-child(even) { background: var(--k4-tile-b); }
+.os-b__name { margin: 0; font-size: 15px; color: var(--k4-ink-2); }
+.os-b__val { margin-top: 6px; font: var(--fw-regular) 46px/1 var(--font-sans); letter-spacing: -.055em; color: var(--k4-ink-strong); }
+.os-b__chart { display: block; width: 100%; height: auto; margin-top: 18px; overflow: visible; }
+.os-b__chart * { vector-effect: non-scaling-stroke; }
+.os-b__grid { stroke: var(--k4-section-line); stroke-width: 1; }
+.os-b__base { stroke: var(--k4-ink); stroke-width: 1; }
+.os-b__area { fill: rgba(4, 17, 20, .07); }
+.os-b__area--hi { fill: rgba(250, 183, 44, .45); }
+.os-b__draft { fill: none; stroke: var(--v2-draft); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.os-b__line { fill: none; stroke: var(--k4-ink); stroke-width: 2; stroke-linejoin: round; }
+.os-b__cursor { stroke: var(--k4-ink); stroke-width: 1; stroke-dasharray: 2 2; }
+.os-b__dot { fill: var(--k4-cta); stroke: var(--k4-ink); stroke-width: 1.5; }
+.os-b__axis { display: flex; justify-content: space-between; margin-top: 8px; padding-inline: 2px; font: 500 10.5px/1 var(--v2-mono); color: var(--k4-ink-3); }
+.os-b__axis i { font-style: normal; }
+
+/* ── O-C liczniki i kamienie milowe ────────────────────────────────── */
+.os-c__nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 44px; padding: 0; list-style: none; }
+.os-c__nums li { display: flex; flex-direction: column; gap: 8px; padding: 0 24px; border-left: 1px solid var(--k4-btn2-edge); }
+.os-c__nums li:first-child { padding-left: 0; border-left: 0; }
+.os-c__nums b { font: var(--fw-regular) 64px/1 var(--font-sans); letter-spacing: -.06em; color: var(--k4-ink-strong); }
+.os-c__nums span { font-size: 15px; color: var(--k4-ink-2); }
+.os-c__axis { position: relative; padding-top: 176px; }
+.os-c__axis .os-slider { margin-inline: 0; }
+.os-c__ms { position: absolute; left: 0; right: 0; top: 0; height: 176px; margin: 0; padding: 0; list-style: none; }
+.os-c__card { --os-h: 58px; position: absolute; display: flex; align-items: flex-start; gap: 10px; width: 270px; transform: translateX(-15px); }
+.os-c__card--a { top: 0; --os-lead: calc(176px + var(--os-rail) - 30px - 15px); }
+.os-c__card--b { top: 84px; --os-lead: calc(176px - 84px + var(--os-rail) - 30px - 15px); }
+/* linia odniesienia od balonu do podziałki */
+.os-c__card::before { content: ""; position: absolute; left: 15px; top: 30px; width: 1px; height: var(--os-lead); background: var(--v2-draft); }
+.os-c__card--end { flex-direction: row-reverse; text-align: right; transform: translateX(calc(-100% + 15px)); }
+.os-c__card--end::before { left: auto; right: 15px; }
+.os-c__card .v2-balloon { position: relative; z-index: 1; border-style: dashed; border-color: var(--v2-draft); color: var(--k4-ink-3); transition: background 200ms, border-color 200ms; }
+.os-c__txt { display: flex; flex-direction: column; gap: 3px; padding-top: 2px; font-size: 14.5px; line-height: 1.3; color: var(--k4-ink-3); transition: color 200ms; }
+.os-c__txt b { font: 500 12px/1.2 var(--v2-mono); letter-spacing: .04em; color: var(--k4-ink-3); }
+.os-c__card.is-past::before { background: var(--k4-ink); }
+.os-c__card.is-past .v2-balloon { border-style: solid; border-color: var(--k4-ink); color: var(--k4-ink); }
+.os-c__card.is-past .os-c__txt, .os-c__card.is-past .os-c__txt b { color: var(--k4-ink); }
+.os-c__card.is-now .v2-balloon { background: var(--k4-cta); border-color: var(--k4-cta-edge, #D99A12); }
+.os-c__card.is-now .os-c__txt { color: var(--k4-ink-strong); font-weight: var(--fw-medium); }
+
+@media (max-width: 900px) {
+  .os-a__row { grid-template-columns: 1fr auto; gap: 10px 16px; }
+  .os-a__track { grid-column: 1 / -1; grid-row: 2; }
+  .os-b, .os-c__nums { grid-template-columns: 1fr 1fr; }
+  .os-c__nums { row-gap: 24px; }
+  .os-c__nums li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .os-tick:nth-child(even) b { display: none; }
+  .os-c__axis { padding-top: 0; }
+  .os-c__ms { position: static; height: auto; display: grid; gap: 12px; margin-bottom: 20px; }
+  .os-c__card, .os-c__card--end { position: static; transform: none; flex-direction: row; text-align: left; width: auto; }
+  .os-c__card::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .os-slider__thumb, .os-c__card .v2-balloon, .os-c__txt, .os-tick b { transition: none; }
+}

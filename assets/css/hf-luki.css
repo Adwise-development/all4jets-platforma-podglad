@@ -1,0 +1,21 @@
+/* =====================================================================
+   hf-luki.css — 30.11.2026 (polecenie usera: „Tam, gdzie klient ma coś do uzupełnienia, dajmy jaskrawy kolor, żeby rzucało się w oczy
+   (np. numer AOG do uzupełnienia)”). JEDEN wspólny styl wszystkich luk do uzupełnienia przez klienta w całym serwisie:
+     .hf-luka-w (hf.luka_w / hf.luki_w, też z JS: hf-dk.js, hf-konto.js), .hf-luka (luka blokowa), span.is-placeholder (numer AOG
+     „+48 000 000 000” w top barze, menu, stopce, sekcjach AOG; [data], [key figure…]), [data-hf-luka] (luki koszyka / zamówienia .ck-luka
+     w nawiasach — znacznik dopisuje hf.luki_jaskrawe). Gołe „[…]” w treści owija w .hf-luka-w hf.luki_jaskrawe (hf.zapisz → _potok).
+   Token: --hf-luka (tło) + --hf-luka-tekst / --hf-luka-obrys. Neonowa magenta #FF3D9A z ciemnym tekstem #041114: tekst 5,8 : 1 (AA),
+   tło do strony #F4F6F6 3,0 : 1 i do granatu #032A34 4,6 : 1 — widać na jasnym i na granatowym; obrys 1 px (box-shadow — bez zmiany
+   układu), inline z box-decoration-break: clone. Kolor nie jest żółty (żółty = tylko CTA, W11). Treść i układ bez zmian.
+   WYŁĄCZENIE przed produkcją — jedno miejsce: hf.LUKI_JASKRAWE = False (_narzedzia/hf.py) i przebudowa → strony bez tego arkusza
+   (luki wracają do szarego tła z hf-sekcje.css). Zmiana koloru: tylko token --hf-luka niżej. !important — nadpisuje lokalne tła luk
+   (liczby, granat, kontakt, AOG …), żeby styl był jeden.
+   --------------------------------------------------------------------- */
+:root { --hf-luka: #FF3D9A; --hf-luka-tekst: #041114; --hf-luka-obrys: rgba(4, 17, 20, .45); }
+.hf-luka-w, span.is-placeholder, [data-hf-luka] {
+  background: var(--hf-luka) !important; color: var(--hf-luka-tekst) !important; box-shadow: 0 0 0 1px var(--hf-luka-obrys);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+:is(.hf-luka-w, span.is-placeholder, [data-hf-luka]) * { color: inherit !important; }
+.hf-luka { background: var(--hf-luka) !important; color: var(--hf-luka-tekst) !important; border-color: var(--hf-luka-obrys) !important; }
+.hf-luka .hf-luka-w { box-shadow: none; }
+@media (forced-colors: active) { .hf-luka-w, span.is-placeholder, [data-hf-luka], .hf-luka { outline: 2px solid Highlight; } }

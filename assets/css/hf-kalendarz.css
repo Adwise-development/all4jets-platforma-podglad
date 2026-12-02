@@ -1,0 +1,86 @@
+/* hf-kalendarz.css — kalendarz hf (hf-kalendarz.js, 20.10.2026, 2010h). Język systemu: linie 1 px, tło karty, typografia --hf-fs-*,
+   zaznaczony dzień petrol #032A34 (bez żółtego), kwadratowe komórki w arkuszu z liniami 1 px (jak .kt-dok-info__lista).
+   Od 600 px popover pod polem (wyrównany do lewej krawędzi pola), < 600 px na środku ekranu z tłem jak okno (.hf-okno::backdrop).
+   Ruch (skill animate): popover — rzadko otwierany → zwykła animacja wejścia; opacity + scale(.96) od przycisku (--hf-kal-origin), 160 ms --hf-ease,
+   wyjście tą samą drogą (transition + @starting-style, przerywalne). prefers-reduced-motion: reduce → bez ruchu (sama zmiana przezroczystości 120 ms). */
+.hf .hf-kal {
+  --hf-kal-k: 40px;
+  position: fixed; inset: auto; z-index: 60; box-sizing: border-box; width: calc(7 * var(--hf-kal-k) + 8px + 2 * 12px + 2px); max-width: calc(100vw - 16px); height: auto; margin: 0; padding: 12px;
+  overflow: visible; border: 1px solid var(--hf-ink); border-radius: 0; background: var(--hf-karta); color: var(--hf-on-light-1);
+  font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: var(--hf-ls);
+  box-shadow: 0 12px 32px -12px rgba(4, 17, 20, .24);
+  transform-origin: var(--hf-kal-origin, top right);
+}
+.hf .hf-kal[hidden] { display: none; }
+.hf .hf-kal::backdrop { background: transparent; }
+.hf .hf-kal--srodek { --hf-kal-k: 44px; inset: 0; width: min(calc(7 * var(--hf-kal-k) + 8px + 2 * 16px + 2px), calc(100vw - 32px)); height: fit-content; margin: auto; padding: 16px; transform-origin: center; box-shadow: none; }
+.hf .hf-kal--srodek::backdrop { background: rgba(4, 17, 20, .48); }
+
+/* nagłówek: ‹ | „marzec 1994 ▾” (szybki wybór roku i miesiąca) | › */
+.hf .hf-kal__glowa { display: grid; grid-template-columns: var(--hf-kal-k) minmax(0, 1fr) var(--hf-kal-k); align-items: center; gap: 4px; margin: 0 0 12px; }
+.hf .hf-kal__nav, .hf .hf-kal__tyt { display: inline-flex; align-items: center; justify-content: center; height: var(--hf-kal-k); margin: 0; padding: 0; border: 1px solid transparent; border-radius: 0;
+  background: transparent; color: var(--hf-ink); font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); cursor: pointer;
+  transition: background-color 150ms var(--hf-ease), border-color 150ms var(--hf-ease); }
+.hf .hf-kal__nav { width: var(--hf-kal-k); border-color: var(--hf-line-light); }
+.hf .hf-kal__tyt { gap: 6px; }
+.hf .hf-kal__tyt::first-letter { text-transform: uppercase; }
+.hf .hf-kal__tyt > span::first-letter { text-transform: uppercase; }
+.hf .hf-kal__tyt .hf-ik { transition: transform 160ms var(--hf-ease); }
+.hf .hf-kal__tyt[aria-expanded="true"] .hf-ik { transform: rotate(180deg); }
+.hf .hf-kal__nav:disabled { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .hf .hf-kal__nav:hover, .hf .hf-kal__tyt:hover { background: rgba(4, 17, 20, .06); }
+  .hf .hf-kal__nav:hover { border-color: var(--hf-ink); }
+}
+.hf .hf-kal__nav:active, .hf .hf-kal__tyt:active { background: rgba(4, 17, 20, .1); }
+
+/* ciało: siatka dni (zawsze 6 tygodni) wyznacza wysokość, lata i miesiące leżą w tym samym polu — przełączanie widoków nie zmienia rozmiaru */
+.hf .hf-kal__cialo { display: grid; }
+.hf .hf-kal__cialo > * { grid-area: 1 / 1; }
+.hf .hf-kal:is([data-widok="rok"], [data-widok="miesiac"]) .hf-kal__siatka { visibility: hidden; }
+.hf .hf-kal__siatka { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.hf .hf-kal__siatka thead tr, .hf .hf-kal__siatka tbody tr { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; }
+.hf .hf-kal__siatka tbody { display: grid; gap: 1px; padding: 1px; background: var(--hf-line-light); }
+.hf .hf-kal__siatka thead { display: block; }
+.hf .hf-kal__siatka th { display: grid; place-items: center; height: var(--hf-kal-k); padding: 0; font: 400 var(--hf-fs-ui)/1 var(--hf-font); color: var(--hf-on-light-3); text-transform: none; }
+.hf .hf-kal__siatka td { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0; background: var(--hf-karta); font: 400 var(--hf-fs-tekst)/1 var(--hf-font); font-variant-numeric: tabular-nums; color: var(--hf-on-light-1); }
+.hf .hf-kal__siatka td.hf-kal__pusty { background: var(--hf-page); }
+.hf .hf-kal__d { position: relative; cursor: pointer; transition: background-color 120ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-kal__d:not([aria-disabled="true"]):not([aria-selected="true"]):hover { background: rgba(4, 17, 20, .06); } }
+.hf .hf-kal__d:not([aria-selected="true"]):active { background: rgba(4, 17, 20, .1); }
+.hf .hf-kal__d[aria-selected="true"] { background: var(--hf-petrol); color: #FFF; font-weight: 500; }
+.hf .hf-kal__d[aria-current="date"]::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 4px; height: 4px; margin-left: -2px; background: currentColor; }
+.hf .hf-kal__d[aria-disabled="true"] { cursor: default; color: var(--hf-on-light-4); text-decoration: line-through; text-decoration-thickness: 1px; }
+.hf .hf-kal__d:focus { outline: none; }
+.hf .hf-kal__d:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: -2px; z-index: 1; }
+.hf .hf-kal__d[aria-selected="true"]:focus-visible { outline-color: #FFF; outline-offset: -4px; box-shadow: 0 0 0 2px var(--hf-ink); }
+
+/* lata (szybki wybór roku: 4 kolumny, przewijana lista 100 lat) i miesiące (3 × 4) — ten sam arkusz z liniami 1 px */
+.hf .hf-kal__lata, .hf .hf-kal__mies { display: grid; gap: 1px; padding: 1px; background: var(--hf-line-light); }
+.hf .hf-kal__lata[hidden], .hf .hf-kal__mies[hidden] { display: none; }
+.hf .hf-kal__lata { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--hf-kal-k); align-self: stretch; height: 0; min-height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.hf .hf-kal__mies { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); align-self: stretch; height: 0; min-height: 100%; box-sizing: border-box; }
+.hf .hf-kal__k { display: grid; place-items: center; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--hf-karta); color: var(--hf-on-light-1);
+  font: 400 var(--hf-fs-tekst)/1 var(--hf-font); font-variant-numeric: tabular-nums; letter-spacing: var(--hf-ls); cursor: pointer; transition: background-color 120ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-kal__k:not([aria-current="true"]):not(:disabled):hover { background: rgba(4, 17, 20, .06); } }
+.hf .hf-kal__k[aria-current="true"] { background: var(--hf-petrol); color: #FFF; font-weight: 500; }
+.hf .hf-kal__k:disabled { cursor: default; color: var(--hf-on-light-4); text-decoration: line-through; }
+.hf .hf-kal__k:focus { outline: none; }
+.hf .hf-kal__k:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: -2px; position: relative; z-index: 1; }
+.hf .hf-kal__k[aria-current="true"]:focus-visible { outline-color: #FFF; outline-offset: -4px; }
+.hf .hf-kal :is(.hf-kal__nav, .hf-kal__tyt):focus-visible { outline: 2px solid var(--hf-ink); outline-offset: -2px; }
+@media (pointer: coarse) { .hf .hf-kal { --hf-kal-k: 44px; } }
+
+/* ruch */
+@media (prefers-reduced-motion: no-preference) {
+  .hf .hf-kal { transition: opacity 160ms var(--hf-ease), transform 160ms var(--hf-ease), display 160ms allow-discrete, overlay 160ms allow-discrete; }
+  .hf .hf-kal:not(.is-otwarty) { opacity: 0; transform: scale(.96); }
+  @starting-style { .hf .hf-kal.is-otwarty { opacity: 0; transform: scale(.96); } }
+  .hf .hf-kal--srodek::backdrop { transition: opacity 160ms var(--hf-ease), display 160ms allow-discrete, overlay 160ms allow-discrete; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hf .hf-kal { transform: none; transition: opacity 120ms ease, display 120ms allow-discrete, overlay 120ms allow-discrete; }
+  .hf .hf-kal:not(.is-otwarty) { opacity: 0; }
+  @starting-style { .hf .hf-kal.is-otwarty { opacity: 0; } }
+  .hf .hf-kal__tyt .hf-ik { transition: none; }
+}

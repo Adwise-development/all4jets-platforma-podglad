@@ -1,0 +1,1465 @@
+/* =====================================================================
+   hf-sekcje.css — sekcje pod hero w języku hf, wspólne dla strony głównej v2 (.g2) i landingu v3 (.v3).
+   Decyzja 8.10: wszystko pod hero jasne (bez ciemnych scen). Z hero przenosimy:
+   nadtytuł z żółtym kwadratem + lekki H2 w jednym kolorze (bez szarego wyróżnienia v1), lead i link ↗ z prawej,
+   panele z zakładką na górnej krawędzi (ciepła = organizacje, chłodna = szkolenia), checki zamiast kropek i numerów,
+   celowniki „+” na liniach ramy na styku sekcji (bez poziomej linii — D24), pas logo jako stopa, stopka w tej samej ramie.
+   Ładowany po hf-motyw.css, przed glowna-v2.css / v3-motyw.css. Markup: hf.glowa(), hf.celowniki(), klasy hf-pan / hf-zak.
+   --------------------------------------------------------------------- */
+
+:root.hf {
+  --hf-gap-panel: 24px;                                   /* odstęp między panelami (karty hero: 26) */
+  --hf-tab-out: 17px;                                     /* o tyle zakładka wystaje nad panel */
+  --hf-crosshair-light: var(--hf-celownik-kolor);        /* 13.10: .56 → token ozdobników (hf-motyw.css) */
+  /* --hf-fs-h3 (było clamp 20–24) → skala w hf-motyw.css */
+  --hf-sek-pad: clamp(88px, 6.6667vw, 128px);
+  --hf-tab-warm-l: var(--hf-karta); --hf-tab-cold-l: #E3EAEC;   /* zakładki kryjące, bez żółtego (8.10: żółty tylko w CTA) */
+}
+
+/* ── rama przez całą stronę: linie nad tłem sekcji, celowniki na styku sekcji ── */
+.hf .hf-main { position: relative; }
+.hf .hf-main::before, .hf .hf-main::after { z-index: 1; }
+.hf .hf-main > section:not(.hf-hero) { position: relative; background: transparent; }
+.hf .hf-sek-celowniki { position: absolute; top: 0; left: var(--hf-inset); right: var(--hf-inset); height: 0; z-index: 2; pointer-events: none; }
+.hf .hf-sek-celowniki .hf-celownik { --hf-crosshair: var(--hf-crosshair-light); top: -6.5px; }
+.hf .hf-sek-celowniki .hf-celownik:first-child { left: -6px; } .hf .hf-sek-celowniki .hf-celownik:last-child { right: -6px; }   /* 13.10: było -7px (1 px obok linii ramy) */
+.hf .hf-hero + section .hf-sek-celowniki { display: none; }      /* styk z hero zamyka pas logo */
+
+/* ── nagłówek sekcji ────────────────────────────────────────────────── */
+.hf .hf-glowa { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px clamp(48px, 5vw, 96px); margin: 0 0 clamp(40px, 3.3333vw, 64px); }
+.hf .hf-glowa__l { flex: 0 1 auto; max-width: min(960px, 100%); }
+.hf .hf-glowa__r { flex: 0 1 400px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding-bottom: 6px; }
+.hf .hf-eyebrow--sek { display: flex; margin: 0 0 var(--hf-stack); font-size: var(--hf-fs-ui); color: var(--hf-on-light-2); }   /* 8.10: 2 px mniej niż nadtytuł hero (16) */
+.hf .hf-h2 { margin: 0; font: 400 var(--hf-fs-h2)/var(--hf-lh-h2) var(--hf-font); letter-spacing: calc(-.05em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); text-wrap: balance; }
+.hf .hf-h2 .is-placeholder { color: inherit; }
+.hf .hf-glowa__l > .hf-glowa__lead { max-width: 760px; margin-top: var(--hf-stack); }
+.hf .hf-glowa__lead { margin: 0; font: 400 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.035em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }
+.hf .hf-glowa .hf-link { white-space: nowrap; font-size: var(--hf-fs-tekst); line-height: 1.25rem; color: var(--hf-on-light-1); }
+
+/* ── panel z zakładką (forma kart hero na jasnym: biel + linia 1 px, bez szkła) ── */
+.hf .hf-pan { position: relative; border: 1px solid var(--hf-line-light); border-radius: 0; background: var(--hf-karta); }   /* 14.10: było #FFF (token hf-motyw.css) */
+.hf .hf-zak {
+  position: absolute; top: calc(-1 * var(--hf-tab-out)); left: 16px; z-index: 1; display: inline-flex; align-items: center; gap: 4px;
+  width: auto; height: 32px; margin: 0; padding: 8px; border: 1px solid var(--hf-line-light); border-radius: 2px; background: var(--hf-tab-warm-l);
+  font: 500 var(--hf-fs-ui)/1.15 var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); text-transform: none; white-space: nowrap; color: var(--hf-on-light-1);
+}
+.hf .hf-zak::before, .hf .hf-zak::after { content: none; }
+.hf .hf-zak--chlodna { background: var(--hf-tab-cold-l); }
+.hf .hf-pan.is-wyrozniony { box-shadow: inset 0 0 0 999px rgba(4, 17, 20, .03); }
+.hf .hf-pan--tint { background: var(--hf-karta); }   /* panel „w tincie” (karta boczna FAQ s3) — 14.10 (W4, Z6): #EEF1F1 był ciemniejszy od tła → karta jak ramki hf-tresc */
+.hf .hf-panele { display: grid; gap: calc(var(--hf-gap-panel) + var(--hf-tab-out)) var(--hf-gap-panel); margin: 0; padding: var(--hf-tab-out) 0 0; list-style: none; }
+
+/* lista z checkami (jak w kartach hero) — markup v1 z kropkami / numerami */
+.hf .hf-check { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+.hf .hf-check::before {
+  content: ""; width: 16px; height: 16px; margin-top: .15em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 16px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+/* meta 13 px zamiast wersalików mono v1 (podpisy, notki, nagłówki tabel) */
+.hf .hf-main :is(.os-note, .gl-map__note, .os-ms__k, .tb__cap, .v2-ask__head, .ap-a__head > span:first-child) {
+  font: 400 var(--hf-fs-ui)/1rem var(--hf-font); letter-spacing: var(--hf-ls); text-transform: none; color: var(--hf-on-light-3);
+}
+
+/* ściana logo w ramie: kafle bez naprzemiennego tła, krawędzie na liniach ramy (v1: pełny spad okna) */
+.hf .hf-main .clients { margin-inline: 0; padding-top: 0; border-bottom: 0; background: transparent; }
+.hf .hf-main .logo-wall { margin-inline: calc(var(--hf-inset) - var(--hf-margin)); }
+.hf .hf-main .logo-tile, .hf .hf-main .logo-tile--b, .hf .hf-main .logo-tile--a { border-color: var(--hf-linia-ozd); background: transparent; }   /* siatka ściany logo = ozdobnik (13.10) */
+/* „Pauza” zostaje przyklejona do prawego dolnego rogu ściany (7.10) — forma przycisku obrysowanego hf */
+.hf .hf-main .marquee__toggle {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px;
+  border: 1px solid var(--hf-ctl-line-light); border-radius: 2px; background: var(--hf-page); color: var(--hf-on-light-1); font: 500 var(--hf-fs-ui)/1 var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls));
+}
+@media (hover: hover) and (pointer: fine) { .hf .hf-main .marquee__toggle:hover { background: rgba(4, 17, 20, .05); } }
+
+/* ── stopka: ta sama rama, jasna, układ jak hero (od lewej), zatwierdzenia jako pas ── */
+.hf .site-footer { position: relative; padding-top: 0; border-top: 0; background: transparent; }
+.hf .site-footer > .container { max-width: none; padding-inline: var(--hf-margin); }
+.hf .site-footer::before, .hf .site-footer::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 1px; background: var(--hf-linia-ozd); pointer-events: none; }
+.hf .site-footer::before { left: var(--hf-inset); } .hf .site-footer::after { right: var(--hf-inset); }
+.hf .footer-radar { padding: var(--hf-sek-pad) 0 clamp(48px, 4.1667vw, 80px); }
+.hf .footer-radar__bg { display: none; }
+.hf .footer-short { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--hf-stack) clamp(48px, 5vw, 96px); text-align: left; }
+.hf .footer-short > .footer__logo { grid-column: 1 / -1; margin: 0; }
+.hf .site-footer--radar .footer-short .footer__claim {
+  grid-column: 1; max-width: 900px; margin: 0; font: 400 var(--hf-fs-h2)/var(--hf-lh-h2) var(--hf-font); letter-spacing: calc(-.05em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); text-align: left;
+}
+.hf .footer-radar .footer__claim .is-second { color: inherit; }
+.hf .footer-radar .footer-short__contact { grid-column: 2; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding-bottom: 6px; }
+.hf .footer-radar .footer__phone, .hf .footer-radar .footer__mail { font: 400 var(--hf-fs-h4)/1.2 var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .footer-radar .footer__phone::after { content: none; }
+.hf .site-footer--radar .footer-short .footer__offer { grid-column: 2; margin: 0; }
+.hf .site-footer--radar .approvals-panel { margin: 0; padding: 0; }
+.hf .site-footer--radar .approvals-panel__title { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 0; text-align: left;
+  font: 400 var(--hf-fs-ui)/1.12 var(--hf-font); letter-spacing: calc(.05em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-on-light-2); }
+.hf .site-footer--radar .approvals-panel__title::before { content: ""; width: 6px; height: 6px; background: currentColor; flex: none; }
+.hf .site-footer .v2-appr { border-top: 1px solid var(--hf-line-light); border-bottom: 1px solid var(--hf-line-light); }
+.hf .site-footer .v2-appr__group { padding: 36px 24px 28px; border-left-color: var(--hf-line-light); }
+.hf .site-footer .v2-appr__group:first-child { padding-left: 0; }
+.hf .site-footer .v2-appr__head { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; font: 400 var(--hf-fs-ui)/1.2 var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); text-transform: none; color: var(--hf-on-light-3); }
+.hf .site-footer .v2-appr__head b {
+  display: inline-flex; align-items: center; height: 28px; margin: 0; padding: 0 8px; border: 1px solid var(--hf-line-light); border-radius: 2px;
+  background: var(--hf-tab-warm-l); font: 500 var(--hf-fs-ui)/1 var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); white-space: nowrap; color: var(--hf-on-light-1);
+}
+.hf .site-footer .v2-appr__group:last-child .v2-appr__head b { background: var(--hf-tab-cold-l); }
+.hf .site-footer .v2-appr__no { font: 400 var(--hf-fs-ui)/1 var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-3); font-variant-numeric: tabular-nums; }
+/* 13.10 (PLAN N): pas z dane_hf.ZATWIERDZENIA (glowna_v2.pas_stopki) — numery = linki do wierszy certyfikaty-hf.html#zat-…; Part-145 ma 6 pozycji */
+@media (min-width: 56.25em) { .hf .site-footer .v2-appr--hf { grid-template-columns: 6fr 5fr 1.4fr; } }
+.hf .site-footer a.v2-appr__no { position: relative; color: var(--hf-on-light-2); text-decoration: none; }   /* 27.10 c (kierunek A): bez podkreślenia — ton (blok „Mikrointerakcje 27.10 c” na końcu pliku) */
+.hf .site-footer a.v2-appr__no::after { content: ""; position: absolute; inset: -8px -4px; }   /* cel dotyku ≥ 24 px (WCAG 2.5.8) */
+@media (hover: hover) and (pointer: fine) { .hf .site-footer a.v2-appr__no:hover { color: var(--hf-on-light-1); } }
+.hf .site-footer a.v2-appr__no:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 3px; }
+.hf .site-footer .legal { margin-top: 40px; }
+.hf .site-footer :is(.legal__tab, .footer__meta) { font-family: var(--hf-font); }
+.hf .site-footer .legal__tab { border-radius: 2px; }
+@media (hover: hover) and (pointer: fine) { .hf .site-footer .legal__tab:not([aria-selected="true"]):hover { background: var(--hf-ton); color: var(--hf-on-light-1); } }   /* 27.10 c: ton 6 % (było 5 %) */   /* 13.10: hover zakładek spółek (v1 zmieniał kolor na ten sam) */
+.hf .site-footer .legal__tab:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+/* 13.10 (Q, uwaga usera „niepotrzebnie linie nad danymi spółek”): bez kreski nad zakładkami spółek i danymi rejestrowymi (v1 .site-footer--short
+   .legal: border-top). Nie była separatorem kolumn — tylko poziomy podział; pas zatwierdzeń i tak zamyka własna dolna linia tabeli (.v2-appr),
+   więc 57 px niżej szła druga, równoległa kreska. Odstęp bez zmian (margin 40 + padding 16 z v1). */
+.hf .site-footer--short .legal { border-top: 0; }
+/* 13.10 (Q): stopka hf i landingu — stany linków (dawniej tylko .v3 footer w v3-motyw.css; przeniesione tu, żeby obie stopki miały to samo) */
+.hf .site-footer :is(.footer__link, .footer__meta a, .legal__tab) { text-underline-offset: 4px; }
+.hf .site-footer :is(.footer__link, .footer__meta a):focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+/* 27.10 c (kierunek A): hover linków stopki i wybranej zakładki spółki — ton zamiast podkreślenia (blok „Mikrointerakcje 27.10 c”) */
+/* 13.10 (Q): ikony serwisów (hf.ikona_social — MingCute line, Apache 2.0) — cel dotyku 44 × 44 (było 40), hover tło 5 %, active 8 % + scale,
+   fokus obrys atramentem; bez strzałki ↗. Hover v1 (--c-surface-700) wyłączony, także „lepki” hover na dotyku. */
+.hf .site-footer .social { gap: 4px; }
+.hf .site-footer .social__link { width: 44px; height: 44px; border-radius: 2px; color: var(--hf-on-light-1);
+  transition: background-color 150ms var(--hf-ease), transform 100ms var(--hf-ease); }
+.hf .site-footer .social__link:hover { background: none; }
+@media (hover: hover) and (pointer: fine) { .hf .site-footer .social__link:hover { background: rgba(4, 17, 20, .05); } }
+.hf .site-footer .social__link:active { background: rgba(4, 17, 20, .08); transform: scale(.97); }
+.hf .site-footer .social__link:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+@media (forced-colors: active) { .hf .site-footer .social__link { color: LinkText; } }
+/* 23.10 (uwaga usera #13 „W stopce brakuje linków do przejścia na inne strony. Na landingu tego nie potrzeba, na innych stronach tak.”):
+   rząd kolumn linków (hf.stopka_linki ← dane_hf.STOPKA_LINKI) między hasłem/kontaktem a pasem zatwierdzeń — bez linii (D24), odstęp do
+   „Zatwierdzenia” = dolny odstęp pasa hasła. Siatka 12 kolumn treści: ≥ 1200 Usługi 6 kol. (lista w 2 kolumnach) + Dla kogo / Szkolenia /
+   Firma po 2; 600–1199 Usługi przez całą szerokość (lista w 3 / 2 kolumnach), reszta po 4; < 600 Usługi i Firma na całą szerokość w 2 kolumnach,
+   Dla kogo i Szkolenia obok siebie. Nagłówek kolumny 14 / 500 atrament, linki 14 / 20 kolor 2 — w stopce bez podkreślenia (wyjątek kodeksu),
+   hover: podkreślenie + atrament; bieżąca strona podkreślona. Cel dotyku ≥ 24 px (wiersz 28 px). */
+.hf .footer-nav { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px var(--hf-gap-panel); padding-bottom: clamp(48px, 4.1667vw, 80px); }
+.hf .footer-nav__kol { grid-column: span 2; min-width: 0; }
+.hf .footer-nav__kol--0 { grid-column: span 6; }
+.hf .footer-nav__h { margin: 0 0 12px; font: 500 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .footer-nav__lista { margin: 0; padding: 0; list-style: none; column-gap: var(--hf-gap-panel); }
+.hf .footer-nav__kol--0 .footer-nav__lista { columns: 2; }
+.hf .footer-nav__lista li { break-inside: avoid; }
+.hf .footer-nav__a { display: inline-block; padding: 4px 0; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls));
+  color: var(--hf-on-light-2); text-decoration: none; text-underline-offset: 4px; }
+.hf .footer-nav__a[aria-current="page"] { color: var(--hf-on-light-1); }   /* 27.10 c (kierunek A): bieżąca = węzeł 4 px przed etykietą, nie podkreślenie */
+@media (hover: hover) and (pointer: fine) { .hf .footer-nav__a:hover { color: var(--hf-on-light-1); } }   /* + ton z boków (blok „Mikrointerakcje 27.10 c”) */
+.hf .footer-nav__a:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+@media (max-width: 74.9375em) {
+  .hf .footer-nav__kol, .hf .footer-nav__kol--0 { grid-column: span 4; }
+  .hf .footer-nav__kol--0 { grid-column: 1 / -1; }
+  .hf .footer-nav__kol--0 .footer-nav__lista { columns: 3; }
+}
+@media (max-width: 56.1875em) { .hf .footer-nav__kol--0 .footer-nav__lista { columns: 2; } }
+/* 26.10 (etap W — wspolne-do-zrobienia.md R2 pkt 4, R3 pkt 1): < 600 kolumny linków od szerokości, nie na sztywno po 2 — przy 320–420 kolumna
+   miała ~136 px i „Parking i przechowanie samolotów” / „Consulting i reprezentacja techniczna” łamały się po 11–13 znaków w 2–3 wierszach.
+   Teraz Dla kogo i Szkolenia stoją obok siebie, gdy każda ma ≥ 10rem (od ~370 px okna: 171 px ≈ 23 zn. w wierszu), lista usług ma 2 kolumny
+   ≥ 10rem (inaczej 1); Firma (krótkie nazwy) zostaje w 2 kolumnach. 10rem rośnie z czcionką użytkownika (przy 24 px — 1 kolumna). */
+@media (max-width: 37.4375em) {
+  .hf .footer-nav { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 32px 16px; }
+  .hf .footer-nav__kol { grid-column: auto; }
+  .hf .footer-nav__kol--0, .hf .footer-nav__kol--3 { grid-column: 1 / -1; }
+  .hf .footer-nav__kol--3 .footer-nav__lista { columns: 2; column-gap: 16px; }
+  .hf .footer-nav__kol--0 .footer-nav__lista { columns: 10rem 2; column-gap: 16px; }
+}
+
+/* ── widżet „Tło strony” (hf-tlo.js) — narzędzie projektowe, lewy dolny róg ── */
+.hf .hf-tlo { position: fixed; left: 16px; bottom: 16px; z-index: 60; font: 400 13px/1.3 var(--hf-font); color: var(--hf-on-light-1); }
+.hf .hf-tlo button { font: inherit; color: inherit; cursor: pointer; }
+.hf .hf-tlo :focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-tlo__btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px; border: 1px solid var(--hf-ctl-line-light); border-radius: 2px;
+  background: #FFF; box-shadow: 0 8px 24px rgba(4, 17, 20, .12); font-weight: 500; letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls));
+}
+.hf .hf-tlo__probka { width: 18px; height: 18px; border: 1px solid var(--hf-line-light); background: var(--hf-page); }
+.hf .hf-tlo__panel {
+  position: absolute; left: 0; bottom: 48px; width: 300px; padding: 16px; border: 1px solid var(--hf-line-light); border-radius: 0;
+  background: #FFF; box-shadow: 0 16px 40px rgba(4, 17, 20, .16);
+}
+.hf .hf-tlo__panel[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hf-tlo-wejscie { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .hf .hf-tlo__panel:not([hidden]) { animation: hf-tlo-wejscie 160ms var(--hf-ease); }
+}
+.hf .hf-tlo__tytul { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 12px; letter-spacing: calc(.05em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-on-light-2); }
+.hf .hf-tlo__tytul::before { content: ""; width: 6px; height: 6px; background: currentColor; }
+.hf .hf-tlo__pole { display: grid; gap: 6px; margin-bottom: 12px; }
+.hf .hf-tlo__pole > span { display: flex; justify-content: space-between; color: var(--hf-on-light-3); }
+.hf .hf-tlo__pole output { font-variant-numeric: tabular-nums; color: var(--hf-on-light-1); }
+.hf .hf-tlo__pole input { width: 100%; margin: 0; accent-color: var(--hf-ink); }
+.hf .hf-tlo__pole input[data-s="h"] {
+  -webkit-appearance: none; appearance: none; height: 12px; border: 1px solid var(--hf-line-light);
+  background: linear-gradient(90deg, oklch(.8 .12 0), oklch(.8 .12 60), oklch(.8 .12 120), oklch(.8 .12 180), oklch(.8 .12 240), oklch(.8 .12 300), oklch(.8 .12 360));
+}
+.hf .hf-tlo__pole input[data-s="h"]::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 18px; border: 2px solid #FFF; background: var(--hf-ink); box-shadow: 0 0 0 1px var(--hf-ink); }
+.hf .hf-tlo__pole input[data-s="h"]::-moz-range-thumb { width: 8px; height: 18px; border: 2px solid #FFF; border-radius: 0; background: var(--hf-ink); }
+.hf .hf-tlo__wzory { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.hf .hf-tlo__wzory button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid var(--hf-line-light); border-radius: 2px; background: #FFF; }
+.hf .hf-tlo__wzory button span { width: 12px; height: 12px; border: 1px solid var(--hf-line-light); background: var(--p); }
+.hf .hf-tlo__wzory button[aria-pressed="true"] { border-color: var(--hf-ink); box-shadow: inset 0 0 0 1px var(--hf-ink); }
+.hf .hf-tlo__info { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 12px; padding-top: 12px; border-top: 1px solid var(--hf-line-light); color: var(--hf-on-light-3); }
+.hf .hf-tlo__info code { font: 500 13px/1.3 var(--hf-font); color: var(--hf-on-light-1); }
+.hf .hf-tlo__info .is-zle { color: #B42D2D; }
+.hf .hf-tlo__akcje { display: flex; gap: 6px; }
+.hf .hf-tlo__akcje button { flex: 1; height: 32px; padding: 0 6px; border: 1px solid var(--hf-ctl-line-light); border-radius: 2px; background: #FFF; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .hf .hf-tlo button:hover { background: rgba(4, 17, 20, .05); } }
+.hf .hf-tlo__stan { min-height: 16px; margin: 8px 0 0; font-size: 12px; color: var(--hf-on-light-3); }
+@media print { .hf .hf-tlo { display: none; } }
+
+/* celowniki na przecięciach linii ściany logo (hf-krzyze.js) */
+.hf .hf-main .clients { overflow: clip; overflow-clip-margin: 8px; }
+.hf .hf-krzyze { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hf .hf-krzyze .hf-celownik { --hf-crosshair: var(--hf-crosshair-light); margin: -6.5px 0 0 -6.5px; }
+/* 14.10 (Z2, „+ tylko na przecięciach na środku, u góry i na dole nie dawajmy”; mechanizm z v3-hero.js przeniesiony do hf-krzyze.js):
+   górny i dolny rząd przecięć ma klasę is-kraniec i znika; < 600 px ściana bez „+” (siatka kart na telefonie). Ściana z
+   data-krzyze="wszystkie" zostaje z pełną siatką. */
+.hf .hf-krzyze .hf-celownik.is-kraniec { display: none; }
+@media (width < 37.5em) { .hf .hf-main .logo-wall:not([data-krzyze="wszystkie"]) .hf-krzyze { display: none; } }
+
+/* listy wyboru (combo landingu, dd strony głównej): białe, podświetlenie neutralne — bez kremowego/żółtego (8.10) */
+.hf .combo__list, .hf .dd__list { border: 1px solid var(--hf-line-light); border-radius: 0; background: #FFF; box-shadow: 0 12px 32px rgba(4, 17, 20, .12); }
+.hf .combo__option, .hf .dd__list [role=option] { border-radius: 0; }
+.hf .combo__option.is-active, .hf .dd__list [role=option].is-active { background: rgba(4, 17, 20, .05); }
+
+/* ── mapa stron projektu (hf-mapa.js; wireframe.md §2.6 pkt 6 „Sitemap-FAB”): lewy dolny róg, prawy zostaje dla Simple Commentera ── */
+.hf .hf-mapa { position: fixed; left: 20px; bottom: calc(20px + var(--ck-pasek-h, 0px)); z-index: 61; font: 400 14px/1.3 var(--hf-font); color: var(--hf-on-light-1); }
+/* 26.10 (etap W — wspolne-do-zrobienia.md R3 pkt 2, R1 pkt 7): przy końcu strony (wartownik .hf-mapa__koniec w oknie, hf-mapa.js) przycisk
+   się chowa — nie zasłania ostatniego linku stopki przy 320–599; telefon poziomo (wysokość < 30em): narzędzie przeglądu nie zasłania początku
+   tekstu przy lewej krawędzi — ukryte (makieta w pionie i na desktopie bez zmian; przy wdrożeniu widżet znika). */
+.hf .hf-mapa__koniec { height: 0; }   /* pusty blok bez wysokości — nie zmienia układu; IO zgłasza przecięcie także dla pola 0 px */
+.hf .hf-mapa.is-koniec:not(.is-open) { visibility: hidden; }
+.hf .hf-mapa.is-omin:not(.is-open) { visibility: hidden; }   /* 28.10 e (Responsywność C): nad kontrolką [data-mapa-omin] (▶ odtwarzacza e-learningu) — hf-mapa.js */
+@media (height < 30em) { .hf .hf-mapa:not(.is-open) { display: none; } }
+.hf .hf-mapa__btn {
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--hf-ink); color: #FFF;
+  box-shadow: 0 8px 24px rgba(4, 17, 20, .24); cursor: pointer; transition: transform 100ms var(--hf-ease);
+}
+.hf .hf-mapa__btn:active { transform: scale(.96); }
+.hf .hf-mapa__btn:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 3px; }
+.hf .hf-mapa__btn > span { display: grid; grid-area: 1 / 1; }
+.hf .hf-mapa__btn > .hf-mapa__ik-z, .hf .hf-mapa.is-open .hf-mapa__btn > .hf-mapa__ik-o { display: none; }
+.hf .hf-mapa.is-open .hf-mapa__btn > .hf-mapa__ik-z { display: grid; }
+.hf .hf-mapa__panel {
+  position: absolute; left: 0; bottom: 60px; display: flex; flex-direction: column; width: 320px; padding: 16px;
+  border: 1px solid var(--hf-line-light); border-radius: 0; background: #FFF; box-shadow: 0 16px 40px rgba(4, 17, 20, .16);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hf-mapa-wejscie { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .hf .hf-mapa { transition: bottom 200ms var(--hf-ease); }   /* unosi się razem z paskiem dolnym karty kursu i koszyka */
+  .hf .hf-mapa__panel:not([hidden]) { animation: hf-mapa-wejscie 160ms var(--hf-ease); }
+}
+.hf .hf-mapa__panel[hidden], .hf .hf-mapa__poz[hidden], .hf .hf-mapa__grupa[hidden], .hf .hf-mapa__pusto[hidden] { display: none; }
+.hf .hf-mapa__tytul { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 12px; letter-spacing: calc(.05em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-on-light-2); }
+.hf .hf-mapa__tytul::before { content: ""; width: 6px; height: 6px; background: currentColor; }
+.hf .hf-mapa__szukaj { display: flex; align-items: center; gap: 8px; height: 40px; margin: 0 0 12px; padding: 0 12px; border: 1px solid var(--hf-ctl-line-light); color: var(--hf-on-light-3); }
+.hf .hf-mapa__szukaj:focus-within { outline: 2px solid var(--hf-ink); outline-offset: -1px; }
+.hf .hf-mapa__szukaj input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--hf-on-light-1); }
+.hf .hf-mapa__lista { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; }
+.hf .hf-mapa__grupa { margin: 12px 10px 4px; font-size: 12px; line-height: 16px; letter-spacing: calc(.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }
+.hf .hf-mapa__lista > .hf-mapa__grupa:first-child { margin-top: 0; }
+.hf .hf-mapa__poz { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 2px; color: var(--hf-on-light-1); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .hf .hf-mapa__poz:hover { background: rgba(4, 17, 20, .05); } }
+.hf .hf-mapa__poz[aria-current="page"] { font-weight: 500; }   /* 14.10 (W9, Z17): 600 renderuje się jako 700 */
+.hf .hf-mapa__poz.is-zazn { background: var(--hf-ink); color: #FFF; }
+.hf .hf-mapa__poz:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: -2px; }
+.hf .hf-mapa__nowe { flex: none; padding: 2px 6px; border-radius: 2px; background: #E3EAEC; font-size: 10px; font-weight: 500; letter-spacing: calc(.06em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-on-light-1); }
+.hf .hf-mapa__poz.is-zazn .hf-mapa__nowe { background: #FFF; }
+.hf .hf-mapa__pusto { margin: 8px 10px; font-size: 13px; color: var(--hf-on-light-3); }
+/* 16.10 (uwaga usera): strony z makiet bez hi-fi — wyszarzone, bez linku i bez hovera; licznik „N z M w hi-fi” w tytule panelu */
+.hf .hf-mapa__poz.is-brak { color: rgba(4, 17, 20, .38); cursor: default; }   /* nieaktywne — poza wymogiem kontrastu (WCAG 1.4.3), dopisek dla czytnika w znaczniku */
+@media (hover: hover) and (pointer: fine) { .hf .hf-mapa__poz.is-brak:hover { background: none; } }
+.hf .hf-mapa__licznik { margin-left: auto; text-transform: none; letter-spacing: var(--hf-ls); color: var(--hf-on-light-3); }
+/* widżet „Tło” stoi obok mapy (oba w lewym dolnym rogu) */
+.hf .hf-tlo { left: 80px; bottom: 24px; }
+
+/* =====================================================================
+   Runda M (12.10, PLAN M rozdz. 2, krok 2) — wspólne klocki podstron. Markup: hf.py (sekcja „runda M”), wzornik:
+   _koncepcje/M-piec-podstron/klocki.html (_narzedzia/klocki_hf.py). Kolory z tokenów --hf-on-light-* (w .hf-ciemny na biel).
+   --------------------------------------------------------------------- */
+
+/* ── szkielet podstrony (hf.podstrona): rama na --hf-inset, sekcje w --hf-margin, stopka z celownikami bez border-top ── */
+.hf .hf-podstrona { position: relative; overflow: clip; }
+.hf .hf-podstrona::before, .hf .hf-podstrona::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 1px; background: var(--hf-linia-ozd); pointer-events: none; }
+.hf .hf-podstrona::before { left: var(--hf-inset); } .hf .hf-podstrona::after { right: var(--hf-inset); }
+.hf .hf-podstrona > :is(section, header, article, aside, div) { position: relative; padding-inline: var(--hf-margin); }
+.hf .hf-sek { padding-block: var(--hf-sek-pad); }
+.hf .hf-sek--start { padding-top: clamp(56px, 6.1111vw, 112px); padding-bottom: clamp(32px, 3.3333vw, 64px); }
+
+/* ── okruszki (hf.okruszki, 13.10): ścieżka u góry treści podstrony, nad nagłówkiem strony — 14 px, bieżąca bez linku.
+   N4 (13.10, uwagi usera): linki bez podkreślenia (podkreślenie dopiero na hover, fokus = obrys 2 px), rodzice ciemniejsi (atrament
+   --hf-on-light-1), bieżąca jaśniejsza (--hf-on-light-4 = 64 % atramentu: 5,64 : 1 na #F4F6F6, 5,82 : 1 na bieli), separator = ikona
+   nav-arrow-right 14 px (svg aria-hidden) zamiast „/”.
+   Odstęp nad treścią niesie pasek (--hf-okr-pod); pierwsza sekcja po nim zaczyna się bez własnego padding-top (rytm jak przed okruszkami).
+   < 600 px jedna linia bez przewijania strony: rodzice w całości, bieżąca (= H1 tuż pod) skracana wielokropkiem; gdyby i rodzice się
+   nie mieścili — przewijanie w poziomie w obrębie paska. ── */
+.hf .hf-okruszki { --hf-okr-pod: clamp(24px, 2.7778vw, 48px); position: relative; padding: clamp(16px, 1.6667vw, 32px) 0 var(--hf-okr-pod); }
+.hf .hf-podstrona > .hf-okruszki { padding-inline: var(--hf-margin); }
+:root.hf .hf-podstrona > .hf-okruszki + :is(section, div, article, header) { padding-top: 0; }
+.hf .hf-dok > .hf-okruszki { grid-column: 1 / -1; }
+.hf .hf-okruszki__lista { display: flex; align-items: center; min-width: 0; margin: 0; padding: 0; list-style: none;
+  font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); white-space: nowrap; }
+.hf .hf-okruszki__poz { display: flex; align-items: center; flex: none; }
+.hf .hf-okruszki__poz--biezaca { flex: 0 1 auto; min-width: 4em; overflow: hidden; text-overflow: ellipsis; color: var(--hf-on-light-4); }
+.hf .hf-okruszki__poz--biezaca > span { overflow: hidden; text-overflow: ellipsis; }
+.hf .hf-okruszki__a { position: relative; color: inherit; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.hf .hf-okruszki__a::after { content: ""; position: absolute; inset: -12px -4px; }   /* cel dotyku 44 px w pionie (WCAG 2.5.8 z zapasem) */
+/* 27.10 c (kierunek A): hover okruszków = ton pod etykietą (blok „Mikrointerakcje 27.10 c”), było podkreślenie */
+.hf .hf-okruszki__a:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-okruszki__sep { flex: none; margin-inline: 8px; color: var(--hf-on-light-4); }
+@media (max-width: 37.4375em) {
+  .hf .hf-okruszki__lista { overflow-x: auto; scrollbar-width: none; margin: -12px -4px; padding: 12px 4px; }   /* zapas: cel dotyku 44 px i obrys fokusu nie są ucinane */
+  .hf .hf-okruszki__lista::-webkit-scrollbar { display: none; }
+}
+
+/* ── luki: blok (przerywana ramka) i w wierszu (tło 6 % atramentu) — bez żółtego tintu na stronach jasnych ── */
+.hf .hf-luka { margin: 0; padding: 12px 16px; border: 1px dashed rgba(4, 17, 20, .32); font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }
+.hf .hf-luka-w { padding: 0 3px; background: rgba(4, 17, 20, .06); color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* ── plakietka 28 px (z .v2-appr__head b) ── */
+.hf .hf-plakietka {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid var(--hf-line-light); border-radius: 2px;
+  background: var(--hf-tab-warm-l); font: 500 var(--hf-fs-ui)/1 var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); white-space: nowrap; color: var(--hf-on-light-1); vertical-align: middle;
+}
+.hf .hf-plakietka--chlodna { background: var(--hf-tab-cold-l); }
+.hf .hf-plakietka--ok { border-color: rgba(29, 107, 71, .32); background: rgba(29, 107, 71, .08); color: var(--hf-ok); }
+.hf .hf-plakietka--blad { border-color: rgba(var(--hf-error-rgb), .32); background: rgba(var(--hf-error-rgb), .06); color: var(--hf-error); }
+
+/* ── linia faktów (z .ck-dz__meta): 14 lub 16 px, ikony 16/18, na telefonie pionowo ── */
+.hf .hf-fakty { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0; padding: 0; list-style: none; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf .hf-fakty--16 { gap: 12px 28px; font-size: var(--hf-fs-tekst); line-height: 1.375rem; }
+.hf .hf-fakty--pion { flex-direction: column; flex-wrap: nowrap; gap: 12px; }
+.hf .hf-fakty__poz { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.hf .hf-fakty__ik { display: inline-flex; flex: none; color: var(--hf-on-light-1); }
+.hf .hf-fakty__aw { display: inline-flex; flex: none; width: 2rem; height: 2rem; overflow: hidden; }   /* 26.10 (etap W): 32 px → 2rem — awatar z inicjałami rośnie z czcionką użytkownika (Firefox 24 px: „AS” ucięte o 2 px) */
+.hf .hf-fakty__aw > * { width: 100%; height: 100%; }
+.hf .hf-fakty__a { color: var(--hf-on-light-1); }   /* 27.10 c (kierunek A): styl linku w zdaniu (32 %, .25 em) — blok „Mikrointerakcje 27.10 c” */
+@media (max-width: 37.4375em) { .hf .hf-fakty--linia { flex-direction: column; flex-wrap: nowrap; gap: 10px; } }
+
+/* ── 28.10 e · ⓘ — WSPÓLNY komponent „więcej informacji pod ikoną” (markup hf.info(), skrypt assets/js/hf-info.js). Wygląd 1 : 1 z ⓘ cen
+      e-learningu (hf-ceny.css, 28.10 e): przycisk 40 × 40, ikona info-circle 20, kolor --hf-on-light-2 → hover ton 5 % + atrament, otwarty /
+      wciśnięty --hf-wcisk; dymek pod przyciskiem: granat tekstu (--hf-ink), biel 14 / 20, padding 10 / 14, promień 2, maks. 280 px, strzałka
+      10 px nad środkiem ikony (--x z JS). Do lewej krawędzi ⓘ (.hf-info--prawo — do prawej); gdy nie mieści się w kolumnie treści sekcji / oknie — JS przesuwa (--dx, translate).
+      Ruch (skill animate): 150 ms --hf-ease, opacity + translateY −4 px + scale .97 od strzałki (@starting-style), zamknięcie bez animacji;
+      reduced-motion — sama opacity. .hf-info--tekst: ⓘ w wierszu tekstu — margines −10 px w pionie (cel 40 px zostaje, wiersz nie rośnie). ── */
+.hf .hf-info { position: relative; display: inline-flex; flex: none; vertical-align: middle; }
+.hf .hf-info--tekst { margin-block: -4px; margin-left: 2px; }
+.hf .hf-info__i { position: relative; display: inline-grid; place-items: center; width: max(24px, 1.5em); height: max(24px, 1.5em); margin: 0; padding: 0; border: 0; border-radius: 2px;
+  background: transparent; color: var(--hf-on-light-2); font: inherit; cursor: pointer; transition: background-color 150ms var(--hf-ease), color 150ms var(--hf-ease); }
+/* 28.10 f (uwaga usera „Możliwe dofinansowanie -> Za duże (i), powinniśmy dopasowywać optycznie do wielkości tekstu obok”): ikona w em tekstu obok
+   (1,0625em — kółko optycznie jak wersaliki + wydłużenia; 14 px tekstu → 15 px, 16 → 17; było stałe 20 px), przycisk 1,5em (min. 24 px — WCAG 2.5.8),
+   pole trafienia 40 × 40 dalej przez ::before (wzorzec .hit-24, bez zmiany układu wiersza). Ten sam komponent: dofinansowanie (spec), ceny (e-learning, karta kursu). */
+.hf .hf-info__i > .hf-ik { width: 1.0625em; height: 1.0625em; }
+.hf .hf-info__i::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); translate: -50% -50%; }
+.hf .hf-info__i[aria-expanded="true"] { background: var(--hf-wcisk); color: var(--hf-on-light-1); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-info__i:hover { background: rgba(4, 17, 20, .05); color: var(--hf-on-light-1); } }
+.hf .hf-info__i:active { background: var(--hf-wcisk); }
+.hf .hf-info__i:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-info__pop { position: absolute; top: calc(100% + 10px); left: 0; z-index: 40;   /* nad przyklejonym paskiem list (z 30), pod nawigacją */
+  box-sizing: border-box; width: max-content; max-width: min(17.5rem, calc(100vw - 32px));
+  padding: 10px 14px; border-radius: 2px; background: var(--hf-ink); color: #FFF; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: var(--hf-ls);
+  text-align: left; white-space: normal; text-wrap: pretty; translate: var(--dx, 0) 0; transform-origin: var(--x, 20px) top; transition: opacity 150ms var(--hf-ease), transform 150ms var(--hf-ease); }
+.hf .hf-info--prawo > .hf-info__pop { left: auto; right: 0; }
+.hf .hf-info__pop[hidden] { display: none; }
+.hf .hf-info__pop::before { content: ""; position: absolute; top: -5px; left: calc(var(--x, 20px) - 5px); width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+.hf .hf-info__pop .hf-luka-w { background: rgba(255, 255, 255, .14); color: inherit; }   /* luka na ciemnym — jak w .hf-ciemny */
+/* 28.10 e (Responsywność C): brak miejsca pod ⓘ (dół okna) → dymek nad przyciskiem, strzałka na dole (klasę ustawia hf-info.js) */
+.hf .hf-info__pop--gora { top: auto; bottom: calc(100% + 10px); transform-origin: var(--x, 20px) bottom; }
+.hf .hf-info__pop--gora::before { top: auto; bottom: -5px; }
+@starting-style { .hf .hf-info__pop { opacity: 0; transform: translateY(-4px) scale(.97); } }
+@starting-style { .hf .hf-info__pop--gora { transform: translateY(4px) scale(.97); } }   /* nad przyciskiem — wejście od strzałki (z dołu) */
+@media (prefers-reduced-motion: reduce) {
+  .hf .hf-info__pop { transition: opacity 150ms ease; }
+  @starting-style { .hf .hf-info__pop, .hf .hf-info__pop--gora { transform: none; } }
+  .hf .hf-info__i { transition: none; }
+}
+@media (forced-colors: active) { .hf .hf-info__pop { border: 1px solid CanvasText; } .hf .hf-info__i { border: 1px solid ButtonText; } }
+
+/* ── obiekt specjalny w zakresie .hf-ciemny (wzór .e4-brama): tokeny, obrysy i fokus na biel; jeden na stronę ── */
+.hf .hf-ciemny {
+  --hf-t1: #FFF; --hf-t2: rgba(255, 255, 255, .80); --hf-t3: rgba(255, 255, 255, .72); --hf-t4: rgba(255, 255, 255, .65); --hf-t5: rgba(255, 255, 255, .64);
+  --hf-on-light-1: #FFF; --hf-on-light-2: rgba(255, 255, 255, .80); --hf-on-light-3: rgba(255, 255, 255, .72); --hf-on-light-4: rgba(255, 255, 255, .64);
+  --hf-line-light: rgba(255, 255, 255, .16); --hf-line: rgba(255, 255, 255, .16);
+  --hf-ctl-line-light: rgba(255, 255, 255, .40); --hf-ctl-line: rgba(255, 255, 255, .40);
+  --hf-focus: #FFF; --c-focus: #FFF; --hf-crosshair: var(--hf-celownik-kolor-ciemny); --hf-crosshair-light: var(--hf-celownik-kolor-ciemny);
+  --hf-linia-ozd: var(--hf-linia-ozd-ciemna);   /* 13.10 ozdobniki w obiekcie ciemnym: było „+” .56, rama wewnętrzna .12 */
+  --hf-wcisk: rgba(255, 255, 255, .12); --hf-luka-bg: rgba(255, 255, 255, .14);   /* 14.10 (W3, W11) */
+  background: var(--hf-petrol); color: #FFF;   /* 14.10 (W8, Z24): jeden granat marki #032A34 (było #0B2C35 — kolor zakładki hero) */
+}
+.hf .hf-ciemny :focus-visible { outline: 2px solid #FFF; outline-offset: 2px; }
+.hf .hf-ciemny .hf-btn--obrys { border-color: var(--hf-ctl-line-light); color: #FFF; background: transparent; }
+@media (hover: hover) and (pointer: fine) { .hf .hf-ciemny .hf-btn--obrys:hover { background: rgba(255, 255, 255, .08); } }
+.hf .hf-ciemny .hf-link { color: #FFF; }
+.hf .hf-ciemny .hf-luka-w { background: rgba(255, 255, 255, .14); }
+.hf .hf-ciemny .hf-luka { border-color: rgba(255, 255, 255, .40); }
+.hf .hf-ciemny :is(.hf-zak, .hf-plakietka:not(.hf-plakietka--ok):not(.hf-plakietka--blad)) { border-color: transparent; color: var(--hf-ink); }   /* zakładki kryjące, jasne */
+.hf .hf-obiekt { position: relative; padding: clamp(36px, 3.3333vw, 64px); }
+.hf .hf-obiekt::after { content: ""; position: absolute; inset: 10px; border: 1px solid var(--hf-linia-ozd-ciemna); pointer-events: none; }   /* rama wewnętrzna */
+.hf .hf-obiekt__celowniki { position: absolute; inset: 10px; z-index: 1; pointer-events: none; }
+.hf .hf-obiekt__celowniki .hf-celownik--bl, .hf .hf-obiekt__celowniki .hf-celownik--br { bottom: -6px; }
+/* 26.10 c (oferta pracy, uwaga usera o „+” przesuniętych o 1 px): rama wewnętrzna (::after) leży W polu warstwy celowników (górna linia 0–1 px,
+   dolna H−1…H, środki 0,5 i H−0,5), więc środek „+” = −6 px od krawędzi, jak z lewej i prawej. Było −6,5 px u góry i u dołu (pół piksela
+   poza środkiem linii — zależnie od pozycji na stronie rysowało się 1 px wyżej lub niżej). */
+.hf .hf-obiekt__celowniki .hf-celownik--tl, .hf .hf-obiekt__celowniki .hf-celownik--tr { top: -6px; }
+.hf .hf-obiekt > :not(.hf-obiekt__celowniki):not(.hf-zak) { position: relative; z-index: 2; }
+@media (max-width: 47.9375em) { .hf .hf-obiekt { padding: 32px 24px; } .hf .hf-obiekt::after, .hf .hf-obiekt__celowniki { inset: 8px; } }
+@media (forced-colors: active) { .hf .hf-obiekt { border: 1px solid CanvasText; } }
+
+/* ── kafel-link (z .e4-kafel) i siatka kafli ── */
+.hf .hf-kafle { display: grid; gap: var(--hf-gap-panel); margin: 0; padding: 0; list-style: none; }
+.hf .hf-kafle--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hf .hf-kafle--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hf .hf-kafle--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hf .hf-kafle--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.hf .hf-kafel-link {
+  display: flex; flex-direction: column; gap: 40px; height: 100%; min-height: 184px; padding: 24px; color: var(--hf-on-light-1); text-decoration: none;
+  transition: background-color 150ms var(--hf-ease);
+}
+.hf button.hf-kafel-link { width: 100%; margin: 0; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }   /* kafel-akcja (tag='button') */
+.hf .hf-kafel-link__ik { display: inline-flex; color: var(--hf-on-light-1); }
+.hf .hf-kafel-link.is-aog .hf-kafel-link__ik { color: var(--hf-error); }
+.hf .hf-kafel-link__t { display: grid; align-content: start; gap: 8px; margin-top: 0; padding-right: 8px; }   /* PLAN N 3.1 (13.10): tytuł w stałym odstępie pod ikoną (gap kafla), nadmiar wysokości pod opisem — tytuły w rzędzie na jednej linii (było margin-top: auto) */
+.hf .hf-kafel-link__t b { font: 500 var(--hf-fs-lead)/1.5rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-kafel-link__t > span { font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }   /* tylko opis: span w nazwie (<b>) dziedziczy */
+.hf .hf-kafel-link__t b .hf-luka-w { font-weight: 400; }
+/* 14.10 (D7 = rekomendacja, Z12 „ikonki bez obrysu matchując ich grubość do grubości fontu”): BEZ kwadratu z obrysem — sama strzałka
+   18 px, kreska 2,75 w siatce 24 (≈ 2 px = pień tytułu 18/500; hf.kafel_link). Hover: obrys kafla w atramencie, podkreślenie tytułu 1 px,
+   strzałka +2 px; :active — tło ciemniejsze.
+   17.10 (uwaga usera „strzałki w kafelkach zawsze przy tytule, nie osobno poniżej” — zasada dla wszystkich kafli-linków; wzór 404):
+   strzałka w wierszu tytułu, za ostatnim słowem (hf.strzalka_przy_tytule skleja ją z nim w .hf-nw), inline 18 × 24 = interlinia tytułu,
+   więc wiersz nie rośnie; 6 px + wcięcie ikony ≈ 8 px od słowa. Podkreślenie tytułu przy hoverze nie obejmuje strzałki (inline-grid).
+   Było (C3 R3, 13.10): pole 32 × 32 w prawym dolnym rogu kafla. */
+.hf .hf-kafel-link { --hf-kafel-gap: 40px; gap: var(--hf-kafel-gap); }
+.hf .hf-kafel-link__strz { display: inline-grid; place-items: center; vertical-align: top; width: 18px; height: 24px; margin-left: 6px; color: var(--hf-on-light-1); }
+/* 26.10 (etap W — wspolne-do-zrobienia.md R2 pkt 5): ostatnie słowo sklejone ze strzałką (.hf-nw) jako inline-block „do treści, najwyżej
+   wiersz” — gdy się mieści, wygląda i łamie się dokładnie jak dotąd (cała sklejka przechodzi do nowego wiersza); gdy samo słowo + strzałka są
+   szersze niż kafel (EN „completion→” w kaflu ~200 px), strzałka schodzi pod słowo zamiast wychodzić poza kafel. Kafle nie mają podkreślenia
+   tytułu (G4), więc inline-block niczego nie gubi. Lokalne obejście w Moim koncie (@container kt-kafel — ikona znika) zostaje: daje miejsce. */
+/* width: max-content = szerokość dawnej sklejki nowrap (łamanie wierszy tytułu bez zmian); max-width 100 % + 16 px: sklejka może jak dotąd wejść
+   do 16 px w padding kafla (≥ 16 px wszędzie; np. Moje konto 1024: „ukończenia→” +5 px) — strzałka schodzi dopiero, gdy wyszłaby dalej. */
+.hf :is(.hf-kafel-link__t, .hf-kafel-kadr__t, .hf-osoba__imie) .hf-nw { display: inline-block; width: max-content; max-width: calc(100% + 16px); white-space: normal; }
+.hf .hf-osoba__imie .hf-nw { max-width: 100%; }   /* imię na karcie osoby (O firmie 320: „Zawistowska-Kokocha→” +20 px) — łamie się po dywizie w polu imienia, bez wejścia w padding */
+/* 30.10 d (Przeglądarki, KONCEPCJA 630 — decyzja D10 B: oznaczenia typów, silników i nazwiska bez złamania na dywizie): w sklejce „ostatnie
+   słowo + strzałka” (white-space: normal wyżej) nazwa siedzi w wewnętrznym .hf-nw (hf.nierozdzielne) — nie łamie się, strzałka dalej może zejść
+   do nowego wiersza. !important na white-space: lokalne sklejki (np. .ul-ca__k w hf-uslugi-cykl.css) mają wyższą specyficzność. */
+:root.hf .hf-nw > .hf-nw { display: inline; width: auto; max-width: none; white-space: nowrap !important; }
+/* Karta osoby (O firmie) przy 320–341 px: pole imienia 174 px, „Zawistowska-Kokocha” 194 px przy 20 px — imiona o stopień mniejsze z szerokości
+   okna (≈ 9,8 × rozmiar na to nazwisko; pole = okno − 146 px), żeby nazwisko mieściło się bez dzielenia. Od 342 px bez zmian (20 px). */
+@media (max-width: 21.375em) {
+  .hf .hf-osoba--karta .hf-osoba__imie { font-size: min(var(--hf-fs-h4), calc((100vw - 146px) / 9.8)); }
+}
+.hf .hf-kafel-link { transition: background-color 150ms var(--hf-ease), border-color 150ms var(--hf-ease), box-shadow 150ms var(--hf-ease); }
+.hf .hf-kafel-link__strz .hf-ik { transition: transform 200ms var(--hf-ease); }
+/* 26.10 (audyt spójności G4, decyzja usera): hover kart-linków = tło karty ciemnieje o ok. 4 % (--hf-karta-hover nałożone na tło), strzałka +2 px;
+   bez zmiany obrysu i bez podkreślania tytułu (było: tło #F9FAFA, obrys w atramencie, podkreślenie tytułu 1 px) */
+@media (hover: hover) and (pointer: fine) { .hf .hf-kafel-link:hover { box-shadow: inset 0 0 0 100vmax var(--hf-karta-hover); } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .hf .hf-kafel-link:hover .hf-kafel-link__strz .hf-ik { transform: var(--hf-strz-ruch, translate(2px, -2px)); } }
+.hf .hf-kafel-link:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+@media (max-width: 79.9375em) { .hf .hf-kafle--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 63.9375em) { .hf :is(.hf-kafle--3, .hf-kafle--4, .hf-kafle--5) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 37.4375em) {
+  .hf .hf-kafle { grid-template-columns: minmax(0, 1fr); }
+  .hf .hf-kafel-link { min-height: 0; --hf-kafel-gap: 24px; }
+}
+/* PLAN N 3.4 (13.10): opcjonalny układ wiersza < 600 — hf.siatka_kafli(…, kl='hf-kafle--wiersz'): ikona z lewej, tytuł ze strzałką i opis
+   (17.10: strzałka przy tytule — było: z prawej, na środku wysokości, z polem 64 px na prawym marginesie) */
+@media (max-width: 37.4375em) {
+  .hf .hf-kafle--wiersz { gap: 8px; }
+  .hf .hf-kafle--wiersz .hf-kafel-link { flex-direction: row; align-items: flex-start; --hf-kafel-gap: 16px; min-height: 88px; padding: 20px; }
+  .hf .hf-kafle--wiersz .hf-kafel-link__t { gap: 4px; padding-right: 0; }
+}
+/* 26.10 (audyt spójności G10): kafle w połączonym rzędzie — hf.siatka_kafli(…, N, kl='hf-kafle--polaczone'); kopia wzoru AOG (.ao-kafle,
+   hf-aog.css): N równych kolumn bez odstępów od 768 px (także 768 – 1023), wspólne linie 1 px (obrys kafla: góra, dół, lewa; ostatni także
+   prawa), tło przezroczyste, hover = tło ciemnieje (G4, ten sam ton co AOG: atrament .04), obrys bez zmian; < 768 jedna kolumna (linie poziome).
+   Od ramy do ramy (margin-inline) ustawia strona, jeśli chce. */
+.hf .hf-kafle--polaczone { gap: 0; }
+.hf .hf-kafle--polaczone.hf-kafle--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hf .hf-kafle--polaczone.hf-kafle--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hf .hf-kafle--polaczone.hf-kafle--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hf .hf-kafle--polaczone .hf-kafel-link { height: 100%; box-sizing: border-box; border-width: 1px 0 1px 1px; border-color: var(--hf-line-light); background: transparent; padding: 24px 28px 28px; }
+.hf .hf-kafle--polaczone > li:last-child .hf-kafel-link { border-right-width: 1px; }
+.hf .hf-kafle--polaczone .hf-kafel-link:focus-visible { outline-offset: -2px; }
+@media (max-width: 47.9375em) {
+  .hf .hf-kafle--polaczone:is(.hf-kafle--2, .hf-kafle--3, .hf-kafle--4) { grid-template-columns: minmax(0, 1fr); }
+  .hf .hf-kafle--polaczone .hf-kafel-link { border-width: 0 1px 1px; padding: 20px; }
+  .hf .hf-kafle--polaczone > li:first-child .hf-kafel-link { border-top-width: 1px; }
+}
+
+/* ── kafel z kadrem (hf.kafel_kadr, 16.10 — propozycja 10 „Kadr nad tabliczką”): zdjęcie 216 px, kwadrat ikony 56 px na szwie,
+   tabliczka z nitami w 3 rogach, strzałka za tytułem. Siatka: hf.siatka_kafli (te same kolumny co kafel-link).
+   Ruch wg skilla animate: szyna clip-path 280 ms, zdjęcie scale 1,03, kolory 150 ms; tylko kursor; reduced motion bez ruchu. ── */
+.hf .hf-kafel-kadr { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; color: var(--hf-on-light-1); text-decoration: none; }
+.hf .hf-kafel-kadr__foto { position: relative; display: block; flex: none; height: 216px; background: #DDE3E4; border-bottom: 1px solid var(--hf-line-light); }
+.hf .hf-kafel-kadr__foto picture { display: block; height: 100%; overflow: hidden; }
+.hf .hf-kafel-kadr__foto img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 280ms var(--hf-ease); }
+.hf .hf-kafel-kadr__c { position: absolute; top: 10px; width: 13px; height: 13px;
+  background: linear-gradient(var(--hf-celownik-kolor-ciemny), var(--hf-celownik-kolor-ciemny)) center / var(--hf-celownik-grub) var(--hf-celownik-ramie) no-repeat,
+              linear-gradient(var(--hf-celownik-kolor-ciemny), var(--hf-celownik-kolor-ciemny)) center / var(--hf-celownik-ramie) var(--hf-celownik-grub) no-repeat; }
+.hf .hf-kafel-kadr__c--l { left: 10px; } .hf .hf-kafel-kadr__c--r { right: 10px; }
+.hf .hf-kafel-kadr__szyna { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 1; height: 1px; background: var(--hf-ink);
+  clip-path: inset(0 calc(100% - 80px) 0 24px); transition: clip-path 280ms var(--hf-ease); }
+.hf .hf-kafel-kadr.is-aog .hf-kafel-kadr__szyna { background: var(--hf-error); }
+.hf .hf-kafel-kadr__tab { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; gap: 8px; padding: 52px 24px 28px; }
+.hf .hf-kafel-kadr__ik { position: absolute; top: -28px; left: 24px; z-index: 2; display: grid; place-items: center; width: 56px; height: 56px;
+  border: 1px solid var(--hf-line-light); background: var(--hf-karta); color: var(--hf-on-light-1); transition: border-color 150ms var(--hf-ease), background-color 150ms var(--hf-ease); }
+.hf .hf-kafel-kadr.is-aog .hf-kafel-kadr__ik { color: var(--hf-error); }
+.hf .hf-kafel-kadr__t { font: 500 var(--hf-fs-lead)/1.5rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-kafel-kadr__o { font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }
+/* strzałka w wierszu tytułu (inline, wysokość = interlinia 24 px — wiersz nie rośnie), jak 404 */
+.hf .hf-kafel-kadr__strz { display: inline-grid; place-items: center; vertical-align: top; width: 18px; height: 24px; margin-left: 6px; }
+.hf .hf-kafel-kadr__strz .hf-ik { transition: transform 200ms var(--hf-ease); }
+.hf .hf-kafel-kadr__nit { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: rgba(4, 17, 20, .28); }
+.hf .hf-kafel-kadr__nit--tr { right: 7px; top: 7px; } .hf .hf-kafel-kadr__nit--bl { left: 7px; bottom: 7px; } .hf .hf-kafel-kadr__nit--br { right: 7px; bottom: 7px; }
+.hf .hf-kafel-kadr:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-kafel-kadr:focus-visible .hf-kafel-kadr__szyna { clip-path: inset(0 0 0 0); transition: none; }
+/* 26.10 (G4): hover = tło tabliczki i kwadratu ikony ciemnieje o ok. 4 %, zdjęcie 1,03, strzałka +2 px — bez obrysu w atramencie, bez szyny
+   i bez podkreślenia tytułu (szyna zostaje tylko przy fokusie z klawiatury) */
+.hf .hf-kafel-kadr, .hf .hf-kafel-kadr__ik { transition: box-shadow 150ms var(--hf-ease), border-color 150ms var(--hf-ease), background-color 150ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .hf .hf-kafel-kadr:hover, .hf .hf-kafel-kadr:hover .hf-kafel-kadr__ik { box-shadow: inset 0 0 0 100vmax var(--hf-karta-hover); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hf .hf-kafel-kadr:hover .hf-kafel-kadr__foto img { transform: scale(1.03); }
+  .hf .hf-kafel-kadr:hover .hf-kafel-kadr__strz .hf-ik { transform: var(--hf-strz-ruch, translate(2px, -2px)); }
+}
+@media (prefers-reduced-motion: reduce) { .hf .hf-kafel-kadr__szyna { transition: none; } }
+.hf .hf-kafel-kadr:active .hf-kafel-kadr__tab { background: #F1F3F3; }
+@media (max-width: 37.4375em) { .hf .hf-kafel-kadr__foto { height: 168px; } .hf .hf-kafel-kadr__tab { padding-bottom: 24px; } }
+@media (forced-colors: active) { .hf .hf-kafel-kadr__szyna, .hf .hf-kafel-kadr__nit { background: CanvasText; } }
+
+/* ── odcinek etykieta–wartość (z .e4-bilet / .ck-dz-dane); < 480 px kontenera etykieta nad wartością ── */
+.hf .hf-odcinek { container: hf-odcinek / inline-size; margin: 0; }
+.hf .hf-odcinek__w { display: grid; grid-template-columns: var(--hf-odcinek-et, 160px) minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 16px 0; border-top: 1px solid var(--hf-line-light); }
+.hf .hf-odcinek__w:first-child { border-top: 0; }
+.hf .hf-odcinek__w[hidden] { display: none; }
+.hf .hf-odcinek dt { font: 400 var(--hf-fs-etyk)/1.25rem var(--hf-font); letter-spacing: calc(.04em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-on-light-3); }
+.hf .hf-odcinek dd { min-width: 0; margin: 0; font: 400 var(--hf-fs-tekst)/1.375rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); overflow-wrap: anywhere; }
+@container hf-odcinek (max-width: 29.9375rem) {
+  .hf .hf-odcinek__w { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0; }
+}
+
+/* ── kroki (z .ck-os): <ol>, etykieta czasu, kwadrat 8 px, „teraz” wypełniony, „zrobione” z checkiem --hf-ok ── */
+.hf .hf-kroki { display: grid; margin: 0; padding: 0; list-style: none; }
+.hf .hf-kroki__k { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr); align-content: start; column-gap: 20px; }
+.hf .hf-kroki__m { grid-row: 1 / span 3; display: grid; place-items: center; width: 16px; height: 20px; color: var(--hf-ok); }
+.hf .hf-kroki__m i { display: block; width: 8px; height: 8px; border: 1px solid var(--hf-on-light-3); background: var(--hf-page); }
+.hf .hf-kroki__k.is-teraz .hf-kroki__m i { border-color: var(--hf-ink); background: var(--hf-ink); }
+.hf .hf-kroki__czas { margin: 0; font: 400 var(--hf-fs-etyk)/1.25rem var(--hf-font); letter-spacing: calc(.04em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-on-light-3); }
+.hf .hf-kroki__t { margin: 4px 0 0; font: 500 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .hf-kroki__o { margin: 6px 0 0; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }
+/* pion: linia między znacznikami po lewej */
+.hf .hf-kroki--pion { max-width: 640px; }
+.hf .hf-kroki--pion .hf-kroki__k { padding-bottom: 32px; }
+.hf .hf-kroki--pion .hf-kroki__k:not(:last-child)::before { content: ""; position: absolute; left: 7.5px; top: 24px; bottom: 4px; width: 1px; background: var(--hf-line-light); }
+/* poziom (≥ 768 px): kolumny, linia od znacznika do następnego */
+@media (min-width: 48em) {
+  .hf .hf-kroki--poziom { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--hf-gap-panel); }
+  .hf .hf-kroki--poziom .hf-kroki__k { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .hf .hf-kroki--poziom .hf-kroki__czas { margin-top: 16px; }
+  .hf .hf-kroki--poziom .hf-kroki__m { grid-row: auto; justify-items: start; width: auto; }
+  .hf .hf-kroki--poziom .hf-kroki__k:not(:last-child)::before { content: ""; position: absolute; top: 10px; left: 24px; right: calc(-1 * var(--hf-gap-panel) + 8px); height: 1px; background: var(--hf-line-light); }
+}
+@media (max-width: 47.9375em) {
+  .hf .hf-kroki--poziom .hf-kroki__k { padding-bottom: 28px; }
+  .hf .hf-kroki--poziom .hf-kroki__k:not(:last-child)::before { content: ""; position: absolute; left: 7.5px; top: 24px; bottom: 4px; width: 1px; background: var(--hf-line-light); }
+}
+
+/* ── AOG (hf.aog): zawsze jasny — czerwony tint i obrys (przeniesione z .g2 .ag-c w glowna-v2.css, 12.10) ── */
+.hf .hf-aog { display: flex; align-items: center; gap: 32px; padding: 24px; border: 1px solid rgba(220, 73, 73, .40); border-radius: 0; background: rgba(220, 73, 73, .06); color: var(--hf-on-light-1); }
+.hf .hf-aog__znak {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 7px 9px; border: 1px solid #DC4949; border-radius: 8px;
+  background: rgba(220, 73, 73, .10); color: var(--hf-on-light-1); font: 500 var(--hf-fs-ui)/1 var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls));
+}
+.hf .hf-aog__znak .hf-ik { color: #DC4949; }
+.hf .hf-aog__tekst { flex: 1; margin: 0; font-size: var(--hf-fs-tekst); line-height: var(--hf-lh-tekst); color: var(--hf-on-light-3); }
+.hf .hf-aog__tekst b { font-weight: 500; color: var(--hf-on-light-1); }
+.hf .hf-aog .hf-btn--obrys { flex: none; justify-content: center; border-color: var(--hf-ctl-line-light); color: var(--hf-on-light-1); background: transparent; }
+@media (hover: hover) and (pointer: fine) { .hf .hf-aog .hf-btn--obrys:hover { background: rgba(4, 17, 20, .06); border-color: var(--hf-ink); } }
+.hf .hf-aog :focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+/* telefon (hf.telefon_duzy): numer = treść linku, tabular-nums */
+.hf .hf-tel { display: inline-flex; align-items: center; gap: 10px; flex: none; color: var(--hf-on-light-1); text-decoration: none; font-variant-numeric: tabular-nums; }
+.hf .hf-tel .hf-ik { color: #DC4949; }
+.hf .hf-tel--pas { font: 400 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-tel--duzy { gap: 12px; font: 400 var(--hf-fs-h2s)/var(--hf-lh-h2s) var(--hf-font); letter-spacing: calc(-.03em * var(--hf-lsk) + var(--hf-ls)); min-height: 56px; }
+.hf .hf-tel--karta { gap: 12px; font: 400 var(--hf-fs-h2)/var(--hf-lh-h2) var(--hf-font); letter-spacing: calc(-.04em * var(--hf-lsk) + var(--hf-ls)); min-height: 56px; }
+/* 27.10 c (kierunek A): numer = link w stylu numeru z Kontaktu (1 px, 32 %, .25 em stale; hover pełny kolor) — blok „Mikrointerakcje 27.10 c” */
+/* pełny (Kontakt s2 — pas z tytułem; FAQ s5 — karta) */
+.hf .hf-aog--pelny { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); align-items: start; gap: 24px 32px; padding: 32px; }
+.hf .hf-aog__glowa { display: grid; justify-items: start; gap: 16px; }
+.hf .hf-aog__t { margin: 0; font: 400 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .hf-aog__tel { display: grid; gap: 6px; }
+.hf .hf-aog__opis-tel { margin: 0; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); color: var(--hf-on-light-2); }
+.hf .hf-aog--pelny .hf-aog__tekst { grid-column: 3; grid-row: 1; }
+.hf .hf-aog__akcje { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; grid-column: 1 / -1; }
+.hf .hf-aog__kopiuj { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer;
+  font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+/* 27.10 c (kierunek A): „Kopiuj numer” — ton pod etykietą zamiast podkreślenia */
+.hf .hf-aog__kopiuj.is-skopiowano .hf-ik { color: var(--hf-ok); }
+.hf .hf-aog--karta { grid-template-columns: minmax(0, 1fr); padding: 32px 28px; }
+.hf .hf-aog--karta .hf-aog__tekst { grid-column: auto; grid-row: auto; }
+.hf .hf-aog--karta .hf-aog__akcje { grid-column: auto; }
+@media (max-width: 63.9375em) {
+  .hf .hf-aog--pas:not(.hf-aog--pelny) { flex-wrap: wrap; gap: 16px 24px; }
+  .hf .hf-aog--pas:not(.hf-aog--pelny) .hf-aog__tekst { flex: 1 1 100%; order: 2; }
+  .hf .hf-aog--pas:not(.hf-aog--pelny) .hf-tel { order: 3; }
+  .hf .hf-aog--pas:not(.hf-aog--pelny) .hf-btn { order: 4; }
+  .hf .hf-aog--pelny { grid-template-columns: minmax(0, 1fr); }
+  .hf .hf-aog--pelny .hf-aog__tekst { grid-column: auto; grid-row: auto; }
+}
+@media (max-width: 37.4375em) {
+  .hf .hf-aog { padding: 20px; }
+  .hf .hf-aog .hf-btn--obrys { width: 100%; }
+}
+/* 10.11 (audyt kompaktowości, zasada 3: krótka akcja obok treści, nie pod nią na całą szerokość): pas AOG (BSI, NDT) na telefonie — „Zgłoś AOG”
+   w pierwszym wierszu, z prawej obok plakietki AOG; zdanie i numer pod nimi. Numer z przyciskiem w jednym wierszu nie mieści się przy 390
+   (317 px na 316 px). Było: przycisk na całą szerokość pod numerem. */
+@media (max-width: 37.4375em) {
+  :root.hf:not(.v3) .hf-aog--pas:not(.hf-aog--pelny) .hf-btn--obrys { order: 1; width: auto; margin-left: auto; padding-inline: 16px; }
+}
+@media (forced-colors: active) { .hf .hf-aog { border-color: CanvasText; } }
+
+/* ── stopka na telefonie (runda M, krok 3): kolumny jedna pod drugą, zatwierdzenia w pionie ── */
+@media (max-width: 56.1875em) {
+  .hf .footer-short { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .hf .footer-radar .footer-short__contact, .hf .site-footer--radar .footer-short .footer__offer { grid-column: 1; }
+  .hf .site-footer .v2-appr { grid-template-columns: minmax(0, 1fr); }
+  .hf .site-footer .v2-appr__group, .hf .site-footer .v2-appr__group:first-child { padding: 24px 0; border-left: 0; }
+  .hf .site-footer .v2-appr__group + .v2-appr__group { border-top: 1px solid var(--hf-line-light); }
+}
+
+/* ── 13.10 (Q2, uwagi usera do stopki): tło, linie do ramy, hasło w 2 wierszach — stopka stron hf i landingu (ten sam markup klas) ──
+   1) tło delikatnie ciemniejsze od strony: #EAEDED = #F4F6F6 + 4 % atramentu (≈ --k4-bar #E9EDEE). Kolor stały, nie color-mix:
+      Chrome zwraca color-mix jako color(srgb …), którego nie czytają audyt-kontrastu.js i testy (widżet „Tło strony” stopki nie zmienia).
+      Granica tła = górna krawędź stopki, na niej leżą „+” (hf-sek-celowniki). Kontrast: --hf-on-light-3/4 na #EAEDED ≥ 6:1.
+   2) pas zatwierdzeń od linii ramy do linii ramy (jak .logo-wall): poziome linie tabeli dochodzą do pionowych linii ramy (--hf-inset)
+      zamiast kończyć się 30 px przed nimi na --hf-margin; podziały kolumn idą od górnej do dolnej linii tabeli. Treść skrajnych kolumn
+      zostaje w --hf-margin (padding = margin − inset), więc tekst trzyma oś z resztą stopki.
+   3) hasło w dwóch wierszach: „We are ALL for you,” / „not only for jets.” (druga część to .is-second z v1 — blok). */
+/* 19.10: zmienna na korzeniu .hf (nie tylko w stopce) — korzysta z niej też pasek boczny realizacji (hf-realizacje.css: .rz-bilet), ten sam kolor co stopka */
+.hf { --hf-stopka-bg: #EAEDED; }
+.hf .site-footer { background: var(--hf-stopka-bg); }
+.hf .site-footer .v2-appr { margin-inline: calc(var(--hf-inset) - var(--hf-margin)); }
+.hf .site-footer .v2-appr__group:first-child { padding-left: calc(var(--hf-margin) - var(--hf-inset)); }
+.hf .site-footer .v2-appr__group:last-child { padding-right: calc(var(--hf-margin) - var(--hf-inset)); }
+@media (max-width: 56.1875em) {
+  .hf .site-footer .v2-appr__group, .hf .site-footer .v2-appr__group:first-child, .hf .site-footer .v2-appr__group:last-child { padding-inline: calc(var(--hf-margin) - var(--hf-inset)); }
+}
+.hf .footer-radar .footer__claim .is-second { display: block; }
+
+/* ── nagłówek sekcji na węższych ekranach (runda M krok 3; wcześniej tylko w .e4): lead i link pod H2 ── */
+@media (max-width: 63.9375em) {
+  .hf .hf-glowa { flex-direction: column; align-items: flex-start; }
+  .hf .hf-glowa__r { flex-basis: auto; }
+}
+@media (max-width: 37.4375em) { .hf .hf-glowa .hf-link { white-space: normal; } }
+
+/* =====================================================================
+   Runda M (12.10, PLAN M krok 4–5) — okno, akordeon, karta artykułu, osoba i portret, tabela, pasek pod nawigacją, chipy, widoki.
+   Markup: hf.okno / hf.akordeon / hf.karta_artykulu / hf.osoba / hf.portret / hf.tabela / hf.pasek_pod_nav / hf.chipy / hf.widoki (hf.py),
+   zachowanie: hf-okno.js, hf-akordeon.js, hf-naglowek.js (wartownik paska). Długi tekst (.hf-dok, spis, typografia, ramki): hf-tresc.css.
+   --------------------------------------------------------------------- */
+
+/* ── pasek pod nawigacją (chipy FAQ, widoki konta, spis artykułu < 1024): jedna wysokość, scroll-padding całej strony (WCAG 2.4.11) ── */
+:root.hf:has(.hf-pasek-pod-nav) { --hf-pasek-h: 56px; }
+@media (min-width: 64em) { :root.hf:not(:has(.hf-pasek-pod-nav:not(.hf-spis-pasek))) { --hf-pasek-h: 0px; } }   /* pasek spisu (hf-tresc.css) jest ukryty ≥ 1024 — scroll-padding bez niego */
+@media (max-width: 47.9375em) { :root.hf:has(.hf-pasek-pod-nav) { --hf-pasek-h: 48px; } }
+:root.hf:not(.ck) { scroll-padding-top: calc(var(--hf-nav-h) + var(--hf-pasek-h, 0px) + 16px); }
+.hf .hf-pasek-pod-nav { position: sticky; top: var(--hf-nav-h); z-index: 30; display: flex; align-items: center; min-height: var(--hf-pasek-h, 56px); }
+.hf .hf-pasek-pod-nav::before {   /* tło jak .hf-nav::before; linia dolna tylko po przyklejeniu (wartownik w hf-naglowek.js) — bez linii w spoczynku */
+  content: ""; position: absolute; inset: 0 calc(-1 * var(--hf-margin)); z-index: -1;
+  background: linear-gradient(var(--hf-linia-ozd), var(--hf-linia-ozd)) left var(--hf-inset) top / 1px 100% no-repeat,   /* linie ramy przechodzą przez pasek */
+              linear-gradient(var(--hf-linia-ozd), var(--hf-linia-ozd)) right var(--hf-inset) top / 1px 100% no-repeat, rgba(var(--hf-page-rgb), .92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color 150ms var(--hf-ease);
+}
+.hf .hf-pasek-pod-nav.is-przyklejony::before { border-bottom-color: var(--hf-line-light); }
+/* pasek pełnej szerokości (hf.pasek_pod_nav(pelny=True)): rodzic bez marginesu ramy — pasek sam niesie --hf-margin, tło od krawędzi do krawędzi */
+.hf .hf-pasek-pod-nav--pelny { padding-inline: var(--hf-margin); }
+.hf .hf-pasek-pod-nav--pelny::before { inset: 0; }
+.hf .hf-pasek-pod-nav__wartownik { display: block; grid-column: 1 / -1; height: 0; }   /* w siatce (.hf-dok--z-bokiem) zajmuje cały pusty wiersz */
+
+/* ── chipy (filtr treści: FAQ, Wiedza, realizacje) — z .ck-chip: 44 px, obrys, aktywny 2 px (obrys + inset) ── */
+.hf .hf-chipy { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hf .hf-chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1px solid var(--hf-ctl-line-light); border-radius: 2px; background: #FFF;
+  font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); white-space: nowrap; color: var(--hf-on-light-1); text-decoration: none; cursor: pointer;
+}
+.hf .hf-chip .hf-ik { flex: none; }
+.hf .hf-chip__n { font: 400 var(--hf-fs-etyk)/1rem var(--hf-font); letter-spacing: var(--hf-ls); font-variant-numeric: tabular-nums; color: var(--hf-on-light-3); }
+.hf .hf-chip:is([aria-current="true"], [aria-current="page"], [aria-pressed="true"]) { border-color: var(--hf-ink); box-shadow: inset 0 0 0 1px var(--hf-ink); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-chip:hover { background: rgba(4, 17, 20, .03); border-color: var(--hf-ink); } }
+.hf .hf-chip:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+@media (max-width: 47.9375em) {   /* przewijany pas ze scroll-snap i maską krawędzi */
+  .hf .hf-chipy--pas { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(-1 * var(--hf-margin)); padding: 4px var(--hf-margin);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 var(--hf-margin), #000 calc(100% - 32px), transparent); mask: linear-gradient(90deg, transparent, #000 var(--hf-margin), #000 calc(100% - 32px), transparent); }
+  .hf .hf-chipy--pas::-webkit-scrollbar { display: none; }
+  .hf .hf-chipy--pas > li { scroll-snap-align: start; scroll-margin-inline: var(--hf-margin); }
+}
+
+/* ── widoki (nawigacja po widokach konta) — linki 16/20 Medium, 48 px, bieżący w atramencie z podkreśleniem 2 px ── */
+.hf .hf-widoki { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }   /* więcej widoków niż miejsca: przewijanie, nie wystawanie; 27.10 e: bez przewijania w pionie — zakładki i wskaźnik zawsze na linii paska */
+.hf .hf-widoki::-webkit-scrollbar { display: none; }
+.hf .hf-widoki ul { width: max-content; }
+.hf .hf-widoki ul { display: flex; gap: 0 32px; margin: 0; padding: 0; list-style: none; }
+.hf .hf-widoki a {
+  display: inline-flex; align-items: center; height: 48px; font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); white-space: nowrap;
+  color: var(--hf-on-light-2); text-decoration: none; box-shadow: inset 0 -2px 0 transparent;
+}
+.hf .hf-widoki a[aria-current="page"] { color: var(--hf-on-light-1); box-shadow: inset 0 -2px 0 var(--hf-ink); }
+.hf .hf-widoki__ik { flex: none; margin-right: 8px; }   /* 18.10: ikona zakładki konta — 16 px, kolor tekstu (currentColor), przed napisem */
+@media (hover: hover) and (pointer: fine) { .hf .hf-widoki a:not([aria-current]):hover { color: var(--hf-on-light-1); } }   /* 27.10 c: ton zamiast linii 1 px pod zakładką; bieżąca — kreska 2 px na linii paska bez zmian */
+.hf .hf-widoki a:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: -2px; }
+@media (max-width: 63.9375em) {
+  .hf .hf-widoki { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(-1 * var(--hf-margin)); padding-inline: var(--hf-margin);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 var(--hf-margin), #000 calc(100% - 32px), transparent); mask: linear-gradient(90deg, transparent, #000 var(--hf-margin), #000 calc(100% - 32px), transparent); }
+  .hf .hf-widoki::-webkit-scrollbar { display: none; }
+  .hf .hf-widoki ul { gap: 0 24px; width: max-content; }
+  .hf .hf-widoki li { scroll-snap-align: center; }
+}
+
+/* ── okno (<dialog class="hf-okno">, hf-okno.js): 640 px, nagłówek z ×, treść przewijana; < 600 px arkusz pełnoekranowy ── */
+.hf .hf-okno {
+  width: min(var(--hf-okno-w, 640px), calc(100% - 32px)); max-width: none; max-height: min(88vh, calc(100% - 32px)); margin: auto; padding: 0;
+  border: 1px solid var(--hf-line-light); border-radius: 0; background: var(--hf-karta); color: var(--hf-ink); overflow: hidden; overscroll-behavior: contain;   /* 14.10 (W4): było #FFF */
+}
+.hf .hf-okno::backdrop { background: rgba(4, 17, 20, .48); }
+.hf .hf-okno[open] { display: flex; flex-direction: column; }
+.hf .hf-okno__glowa { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 24px 0 32px; }
+.hf .hf-okno__t { margin: 8px 0 0; font: 400 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .hf-okno__t:focus { outline: none; }
+.hf .hf-okno__x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -8px 0 0; padding: 0; border: 0; border-radius: 2px; background: none; color: var(--hf-ink); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .hf .hf-okno__x:hover { background: rgba(4, 17, 20, .05); } }
+.hf .hf-okno :focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-okno .hf-okno__t:focus-visible { outline: none; }   /* tytuł (tabindex=-1) dostaje fokus programowo, gdy w oknie nie ma pól — cel nawigacji, nie kontrolka */
+.hf .hf-okno__tresc { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 32px 32px; }
+.hf .hf-okno__opis { max-width: 60ch; margin: 0 0 24px; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf .hf-okno__akcje { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 8px; }
+.hf .hf-okno__ok { display: grid; justify-items: start; gap: 12px; }
+.hf .hf-okno__ok[hidden] { display: none; }
+.hf .hf-okno__ok > .hf-ik { color: var(--hf-ok); }
+.hf .hf-okno__ok p { margin: 0; font: 400 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+:root.hf.hf-okno-otwarte { overflow: hidden; }
+@media (max-width: 37.4375em) {
+  .hf .hf-okno { width: 100%; height: 100%; max-height: 100%; margin: 0; border: 0; }
+  .hf .hf-okno__glowa { padding: 12px 8px 0 16px; border-bottom: 1px solid var(--hf-line-light); padding-bottom: 8px; }
+  .hf .hf-okno__t { margin-top: 10px; }
+  .hf .hf-okno__tresc { padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hf-okno-wejscie { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes hf-okno-arkusz { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes hf-okno-tlo { from { opacity: 0; } to { opacity: 1; } }
+  .hf .hf-okno[open] { animation: hf-okno-wejscie 200ms var(--hf-ease); }
+  .hf .hf-okno[open]::backdrop { animation: hf-okno-tlo 200ms var(--hf-ease); }
+  @media (max-width: 37.4375em) { .hf .hf-okno[open] { animation-name: hf-okno-arkusz; } }
+}
+@media (forced-colors: active) { .hf .hf-okno { border: 1px solid CanvasText; } }
+
+/* ── akordeon (hf.akordeon, hf-akordeon.js): <h3><button aria-expanded aria-controls>, odpowiedź hidden="until-found", plus → × ── */
+.hf .hf-ak { position: relative; margin: 0; }
+.hf .hf-ak.hf-pan { margin-top: var(--hf-tab-out); padding: 8px 32px; }
+.hf .hf-ak__poz { position: relative; isolation: isolate; border-top: 1px solid var(--hf-line-light); }   /* odstęp pod nawigacją i paskiem daje scroll-padding-top :root.hf */
+.hf .hf-ak.hf-pan > .hf-ak__poz:first-of-type { border-top: 0; }
+.hf .hf-ak:not(.hf-pan) > .hf-ak__poz:last-of-type { border-bottom: 1px solid var(--hf-line-light); }
+.hf .hf-ak__poz::after { content: ""; position: absolute; inset: 0 -16px; z-index: -1; background: rgba(4, 17, 20, .05); opacity: 0; transition: opacity 1200ms var(--hf-ease); pointer-events: none; }
+.hf .hf-ak__poz.is-podswietlony::after { opacity: 1; transition: none; }
+.hf .hf-ak__h { margin: 0; font: inherit; }
+.hf .hf-ak__btn {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; width: 100%; min-height: 48px; margin: 0; padding: 22px 0;
+  border: 0; border-radius: 0; background: none; text-align: left; cursor: pointer;
+  font: 400 var(--hf-fs-h4)/var(--hf-lh-h4) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1);
+}
+/* 27.10 c (kierunek A): hover pytania = ton 4 % całego wiersza od linii do linii (blok „Mikrointerakcje 27.10 c”), było podkreślenie pytania 5 px */
+.hf .hf-ak__btn:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+/* 17.10 (uwaga usera „+ obraca się o 45°, od lewej pojawiająca się linia”; skill animate): ruch akordeonu = stan otwarcia,
+   CSS transitions (przerwanie w trakcie odwraca ruch od bieżącej wartości, bez keyframes), tylko transform / opacity + siatka 0fr ↔ 1fr
+   (wysokość: jedyny dozwolony wyjątek skilla dla akordeonu). Wejście 260 ms, wyjście 180 ms (krótsze), krzywa --hf-ease
+   (= --ease-out skilla: treść wchodzi / wychodzi, odpowiedź na kliknięcie od pierwszej klatki); UI < 300 ms.
+   • „+” → „×”: rotate(0 → 45deg), w rytmie wysokości (260 / 180 ms);
+   • linia pod pytaniem (::after przycisku, 1 px w kolorze tekstu): scaleX(0 → 1) od lewej (transform-origin: left), przy zamknięciu
+     zwija się z powrotem do lewej — wychodzi tą samą drogą; szara linia oddzielająca zjeżdża razem z odpowiedzią, akcent zostaje pod pytaniem;
+   • odpowiedź: wiersz siatki 0fr → 1fr + dopełnienie; treść opacity 0 → 1 (200 ms, opóźnienie 60 ms — najpierw miejsce, potem tekst)
+     i translateY(-6px → 0) (260 ms); zamknięcie: opacity 120 ms bez opóźnienia, wysokość 180 ms.
+   Klawiatura (Enter / Spacja), kotwica, Ctrl+F (beforematch), API bez opcji i prefers-reduced-motion — od razu stan końcowy:
+   hf-akordeon.js zakłada .is-bez-ruchu na panel i przycisk na jedną klatkę (ikona i linia bez rozjazdu ze stanem aria-expanded). */
+.hf .hf-ak__ik { position: relative; flex: none; width: 24px; height: 26px; color: var(--hf-on-light-1); transition: transform 180ms var(--hf-ease); }
+.hf .hf-ak__ik::before, .hf .hf-ak__ik::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.5px; margin: -.75px 0 0 -7px; background: currentColor; }
+.hf .hf-ak__ik::after { transform: rotate(90deg); }
+.hf .hf-ak__btn[aria-expanded="true"] .hf-ak__ik { transform: rotate(45deg); transition-duration: 260ms; }
+.hf .hf-ak__btn { position: relative; }
+.hf .hf-ak__btn::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--hf-on-light-1);
+  transform: scaleX(0); transform-origin: left center; transition: transform 180ms var(--hf-ease); pointer-events: none; }
+.hf .hf-ak__btn[aria-expanded="true"]::after { transform: scaleX(1); transition-duration: 260ms; }
+/* 26.10 (uwaga usera „Podkreślmy mocniej w akordeonach aktualnie rozwiniętą odpowiedź”): otwarta pozycja trybu pytań (każdy akordeon
+   hf.akordeon — FAQ, strony usług, szkolenia, wiedza …) leży na jaśniejszym tle karty z kreską 2 px w atramencie z lewej. Warstwa ::before
+   wystaje 16 px poza kolumnę (jak podświetlenie kotwicy ::after), więc tekst pytania i odpowiedzi nie przesuwa się przy otwarciu; linie
+   oddzielające zostają. Ruch: opacity w rytmie wysokości (wejście 260 ms, wyjście 180 ms, --hf-ease), reduced motion = od razu. */
+.hf .hf-ak--pytania > .hf-ak__poz::before { content: ""; position: absolute; inset: 0 -16px; z-index: -2; background: var(--hf-karta);
+  box-shadow: inset 2px 0 0 var(--hf-ink); opacity: 0; transition: opacity 180ms var(--hf-ease); pointer-events: none; }
+.hf .hf-ak--pytania > .hf-ak__poz:has(> .hf-ak__h > .hf-ak__btn[aria-expanded="true"])::before { opacity: 1; transition-duration: 260ms; }
+.hf .hf-ak--pytania > .hf-ak__poz:has(> .hf-ak__h > .hf-ak__btn.is-bez-ruchu)::before { transition: none; }
+.hf .hf-ak__odp { padding: 16px 0 28px; }   /* 16 px: odstęp treści od linii pod pytaniem */
+.hf .hf-ak__odp[hidden] { padding: 0; }   /* until-found = content-visibility: hidden — pudełko zostaje, więc bez dopełnienia */
+/* 14.10 (W7): odpowiedź = siatka z jednym wierszem (opakowanie .hf-ak__w z hf.akordeon); hf-akordeon.js zwija i rozwija przez
+   grid-template-rows 0fr ↔ 1fr (także dopełnienie panelu — reguła z :root wygrywa z odstępami stron). Overflow ucięty tylko w czasie
+   ruchu (.is-ruch), żeby obrys fokusu „Link do pytania” nie był przycinany. Czasy: stan docelowy niesie własne przejście
+   (otwarty 260 ms, .is-zwiniete 180 ms). */
+.hf .hf-ak__odp { display: grid; grid-template-rows: 1fr;
+  transition: grid-template-rows 260ms var(--hf-ease), padding-top 260ms var(--hf-ease), padding-bottom 260ms var(--hf-ease); }
+.hf .hf-ak__w { min-width: 0; min-height: 0; transition: opacity 200ms var(--hf-ease) 60ms, transform 260ms var(--hf-ease); }
+.hf .hf-ak__odp.is-ruch > .hf-ak__w { overflow: hidden; }
+:root.hf .hf-ak__odp.hf-ak__odp.is-zwiniete { grid-template-rows: 0fr; padding-top: 0; padding-bottom: 0; transition-duration: 180ms; }   /* także poza [data-hf-ak] (HfAkordeon.panel) */
+.hf .hf-ak__odp.is-zwiniete > .hf-ak__w { opacity: 0; transform: translateY(-6px); transition-duration: 120ms, 180ms; transition-delay: 0s; }   /* tylko czasy: właściwości z reguły bazowej (reduced motion / .is-bez-ruchu je zerują) */
+.hf .hf-ak__odp.is-bez-ruchu, .hf .hf-ak__odp.is-bez-ruchu > .hf-ak__w,
+.hf .hf-ak__btn.is-bez-ruchu::after, .hf .is-bez-ruchu .hf-ak__ik, .hf .hf-ak__wiecej.is-bez-ruchu .hf-ik { transition: none; }
+.hf .hf-ak [hidden]:not(.hf-ak__odp) { display: none; }
+.hf .hf-ak__tresc { max-width: 72ch; font: 400 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf .hf-ak__tresc > * { margin: 0; }
+.hf .hf-ak__tresc > * + * { margin-top: 14px; }
+.hf .hf-ak__tresc a { color: var(--hf-on-light-1); }   /* 27.10 c (kierunek A): link w zdaniu 32 % / .25 em — blok „Mikrointerakcje 27.10 c” */
+.hf .hf-ak__tresc ul { display: grid; gap: 8px; padding: 0; list-style: none; }
+.hf .hf-ak__tresc ul > li { position: relative; padding-left: 20px; }
+.hf .hf-ak__tresc ul > li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 6px; height: 6px; background: rgba(4, 17, 20, .56); }
+.hf .hf-ak__stopka { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+.hf .hf-ak__link {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: -4px; padding: 0 4px; border: 0; border-radius: 2px; background: none; cursor: pointer;
+  font: 500 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2);
+}
+/* 27.10 c: „Link do pytania” — ton pod etykietą (blok „Mikrointerakcje 27.10 c”) */
+.hf .hf-ak__link:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-ak__link.is-skopiowano { color: var(--hf-on-light-1); }
+.hf .hf-ak__link.is-skopiowano .hf-ik { color: var(--hf-ok); }
+/* tryb słownikowy: kolumna hasła 220 px, pierwsze zdanie zawsze widoczne, „Więcej o: …” rozwija resztę */
+.hf .hf-ak--slownik .hf-ak__poz { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 32px; padding: 28px 0; }
+.hf .hf-ak__haslo { margin: 4px 0 0; font: 500 var(--hf-fs-etyk)/1.25rem var(--hf-font); letter-spacing: calc(.04em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-on-light-1); }
+.hf .hf-ak__tytul { margin: 0; font: 400 var(--hf-fs-h4)/var(--hf-lh-h4) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .hf-ak__skrot { max-width: 72ch; margin: 10px 0 0; font: 400 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf .hf-ak__wiecej {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 0 0 -4px; padding: 0 4px; border: 0; border-radius: 2px; background: none; cursor: pointer;
+  font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); text-align: left;
+}
+.hf .hf-ak__wiecej .hf-ik { transition: transform 180ms var(--hf-ease); }
+.hf .hf-ak__wiecej[aria-expanded="true"] .hf-ik { transform: rotate(180deg); transition-duration: 260ms; }
+/* 27.10 c: „Więcej o: …” — ton pod etykietą (blok „Mikrointerakcje 27.10 c”) */
+.hf .hf-ak__wiecej:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-ak--slownik .hf-ak__odp { padding: 6px 0 0; }
+/* ── wspólny wygląd FAQ (hf.akordeon(faq=True) → .hf-ak--faq; 17.10, uwaga usera: „FAQ na innych stronach z takim layoutem jak
+   faq-hf.html”). Wzorzec = strona FAQ (do 17.10 w hf-faq.css jako .fq-ak): bez panelu i zakładki, bez „Link do pytania”; pytanie
+   18/26 px (< 768: 16 px), przycisk 16 px góra / dół (< 768: 14 px); linia 1 px POD każdą pozycją (nad pierwszą nie ma — wyżej jest
+   nagłówek grupy albo sekcji); odpowiedź 16 px, tekst do 72ch (tabele na całą kolumnę), 24 px pod odpowiedzią. Arkusze stron
+   dokładają tylko treść odpowiedzi (np. tabele i kroki w hf-faq.css). ── */
+.hf .hf-ak--faq > .hf-ak__poz { border-top: 0; border-bottom: 1px solid var(--hf-line-light); }
+.hf .hf-ak--faq .hf-ak__btn { padding: 16px 0; font-size: var(--hf-fs-lead); line-height: var(--hf-lh-lead); }
+.hf .hf-ak--faq .hf-ak__ik { height: var(--hf-lh-lead); }   /* 27.10: pudełko plusa = wysokość linii pytania (było 24 px, < 768 22 px — plus 1–2 px nad środkiem tekstu) */
+.hf .hf-ak--faq .hf-ak__odp { padding: 16px 0 24px; }
+.hf .hf-ak--faq .hf-ak__odp[hidden] { padding: 0; }
+.hf .hf-ak--faq .hf-ak__tresc { max-width: none; font-size: var(--hf-fs-tekst); }
+.hf .hf-ak--faq .hf-ak__tresc > :not(.hf-tabela) { max-width: 72ch; }
+@media (max-width: 47.9375em) {
+  .hf .hf-ak.hf-pan { padding: 4px 16px; }
+  .hf .hf-ak__btn { padding: 18px 0; font-size: var(--hf-fs-lead); line-height: var(--hf-lh-lead); }
+  .hf .hf-ak--slownik .hf-ak__poz { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 24px 0; }
+  .hf .hf-ak__haslo { margin: 0; }
+  .hf .hf-ak__poz::after, .hf .hf-ak--pytania > .hf-ak__poz::before { inset: 0 -8px; }   /* telefon: kreska 2 px nie wchodzi na ramę strony */
+  .hf .hf-ak--faq .hf-ak__btn { padding: 14px 0; font-size: var(--hf-fs-tekst); }
+  .hf .hf-ak--faq .hf-ak__odp { padding-top: 14px; }
+}
+/* reduced motion: tylko zmiana stanu (ikona, linia, wysokość, treść) — hf-akordeon.js i tak przełącza od razu */
+@media (prefers-reduced-motion: reduce) { .hf .hf-ak__ik, .hf .hf-ak__wiecej .hf-ik, .hf .hf-ak__btn::after, .hf .hf-ak__odp, .hf .hf-ak__w { transition: none; } .hf .hf-ak__poz::after, .hf .hf-ak__poz::before { transition: none; } }
+@media print {
+  .hf .hf-ak__odp[hidden] { display: block; content-visibility: visible; }
+  .hf .hf-ak__w { opacity: 1 !important; transform: none !important; }
+  .hf .hf-ak__stopka, .hf .hf-ak__ik, .hf .hf-ak__wiecej { display: none; }
+  .hf .hf-ak__btn::after, .hf .hf-ak__poz::before { content: none; }
+}
+
+/* ── karta artykułu (hf.karta_artykulu): panel z zakładką kategorii, H3 z linkiem na całą kartę, „Czytaj artykuł ↗” aria-hidden ── */
+.hf .hf-arty { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--hf-gap-panel) + var(--hf-tab-out)) var(--hf-gap-panel); margin: 0; padding: var(--hf-tab-out) 0 0; list-style: none; }
+.hf .hf-arty > li { min-width: 0; }
+.hf .hf-art { display: flex; flex-direction: column; height: 100%; }
+.hf .hf-art__foto { position: relative; aspect-ratio: 3 / 2; margin: 0; overflow: hidden; background: #E9EDEE; }   /* 14.10 (G7, Z2 „okładka do krawędzi kafla”): było passe-partout 8 px */
+.hf .hf-art__foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--x, 50%) var(--y, 50%); transition: transform 300ms var(--hf-ease); }
+.hf .hf-art__foto--motyw { display: grid; place-items: center; color: var(--hf-on-light-3); }   /* brak zdjęcia przy miniaturach = kafel motywu (#317): tint + ikona */
+.hf .hf-art__tresc { display: flex; flex-direction: column; flex: 1; gap: 12px; padding: 32px 24px 24px; }
+.hf .hf-art--foto .hf-art__tresc { padding-top: 24px; }
+.hf .hf-art__t { margin: 0; font: 400 var(--hf-fs-h4)/1.625rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); text-wrap: balance; }
+.hf .hf-art__a { color: inherit; text-decoration: none; }
+.hf .hf-art__a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.hf .hf-art__a:focus-visible { outline: none; }
+.hf .hf-art:focus-within { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-art__z { margin: 0; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }
+.hf .hf-art .hf-fakty { gap: 6px 16px; font-size: var(--hf-fs-ui); line-height: 1.125rem; color: var(--hf-on-light-3); }
+.hf .hf-art__cta { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .hf-art__cta .hf-ik { transition: transform var(--hf-t-strz) var(--hf-ease); }
+/* C3 R3: etykieta akcji na dole karty była podkreślona jak .hf-link — 27.10 c (kierunek A): bez linii, kartę niesie cała powierzchnia (G4) i strzałka */
+/* 26.10 (G4): hover karty artykułu = tło ciemnieje o ok. 4 % (było: jaśnienie do #F9FAFA, podkreślenie tytułu, offset podkreślenia „Czytaj”),
+   strzałka +2 px i zdjęcie 1,02 zostają; stałe podkreślenie akcji bez zmian */
+.hf .hf-art { transition: box-shadow 150ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-art:hover { box-shadow: inset 0 0 0 100vmax var(--hf-karta-hover); } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hf .hf-art:hover .hf-art__foto img { transform: scale(1.02); }
+  .hf .hf-art:hover .hf-art__cta .hf-ik { transform: var(--hf-strz-ruch, translate(2px, -2px)); }
+}
+@media (max-width: 63.9375em) { .hf .hf-arty { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 47.9375em) { .hf .hf-art__foto { aspect-ratio: 16 / 9; } }
+@media (max-width: 37.4375em) { .hf .hf-arty { grid-template-columns: minmax(0, 1fr); } }
+/* PLAN N 4.1 (13.10): opcjonalny układ wiersza < 600 — hf.siatka_artykulow(…, kl='hf-arty--wiersz'): miniatura 112 × 75 z lewej, kategoria
+   jako etykieta 13 px, tytuł 18/24, bez zajawki i „Czytaj artykuł” (szczegóły w artykule); cały wiersz klikalny (link H3 ::after) */
+@media (max-width: 37.4375em) {
+  .hf .hf-arty--wiersz { gap: 8px; padding-top: 0; }
+  .hf .hf-arty--wiersz .hf-art { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "foto zak" "foto tresc"; column-gap: 16px; height: auto; padding: 12px; }
+  .hf .hf-arty--wiersz .hf-zak { position: static; grid-area: zak; justify-self: start; height: auto; padding: 0; border: 0; background: none; font: 500 var(--hf-fs-ui)/1rem var(--hf-font); color: var(--hf-on-light-2); white-space: normal; }
+  .hf .hf-arty--wiersz .hf-art__foto { grid-area: foto; align-self: start; width: 112px; margin: 0; aspect-ratio: 3 / 2; }
+  .hf .hf-arty--wiersz .hf-art:not(.hf-art--foto) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "zak" "tresc"; }
+  .hf .hf-arty--wiersz .hf-art__tresc { grid-area: tresc; gap: 4px; padding: 4px 0 0; }
+  .hf .hf-arty--wiersz .hf-art__t { font-size: var(--hf-fs-lead); line-height: 1.5rem; }
+  .hf .hf-arty--wiersz :is(.hf-art__z, .hf-art__cta) { display: none; }
+}
+/* 26.10 (etap W — wspolne-do-zrobienia.md R1 pkt 2; wzór z pracownika R3): < 30em miniatura 80 px (było 112) i odstęp 12 — przy 320–390
+   kolumna tytułu miała 123–134 px i tytuł 18 px łamał się po 10–14 znaków w 3–4 wierszach („Co sprawdza / CAMO przed / zwrotem…”), z 80 px ma
+   ~170 px. Lokalne nadpisanie w hf-pracownik.css usunięte. */
+@media (width < 30em) {
+  .hf .hf-arty--wiersz .hf-art { grid-template-columns: 80px minmax(0, 1fr); column-gap: 12px; }
+  .hf .hf-arty--wiersz .hf-art__foto { width: 80px; }
+}
+
+/* ── portret (hf.portret; port .v2-ring z v3-motyw.css, 12.10): zawsze prostokąt/kwadrat, nigdy koło; kadr --x/--y/--z; brak zdjęcia = inicjały ── */
+.hf .hf-portret { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--hf-portret-tlo, #E9EDEE); }
+.hf .hf-portret--kwadrat { aspect-ratio: 1; }
+.hf .hf-portret picture, .hf .hf-portret__ini { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.hf .hf-portret__foto { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; border-radius: 0; object-fit: cover;
+  object-position: var(--x, 50%) var(--y, 30%); transform: scale(var(--z, 1)); transform-origin: var(--x, 50%) var(--y, 30%); }
+.hf .hf-portret--jasne { outline: 1px solid var(--hf-line-light); outline-offset: -1px; }   /* jasne tło zdjęcia (Nurzyńska): obrys 1 px */
+.hf .hf-portret--jasne picture { box-shadow: none; }
+.hf .hf-portret__ini { display: grid; place-items: center; background: var(--hf-portret-tlo, #E9EDEE); box-shadow: none;
+  font: 400 var(--hf-fs-display)/1 var(--hf-font); letter-spacing: calc(-.05em * var(--hf-lsk) + var(--hf-ls)); color: rgba(4, 17, 20, .56); }
+.hf .hf-portret--mini .hf-portret__ini { font-size: var(--hf-fs-h4); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf .hf-portret--awatar .hf-portret__ini { font: 500 var(--hf-fs-etyk)/1 var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-1); }
+.hf .hf-portret--mini { width: 64px; height: 64px; }
+.hf .hf-portret--awatar { width: 2rem; height: 2rem; }
+
+/* ── osoba (hf.osoba): hero (portret w panelu z passe-partout 8 px i celownikami w rogach), karta 320, mini (kwadrat 64), awatar 32 ── */
+.hf .hf-osoba { position: relative; margin: 0; min-width: 0; }
+.hf .hf-osoba--hero { padding: 8px; border: 1px solid var(--hf-line-light); background: var(--hf-karta); }   /* 14.10 (W4): było #FFF */
+.hf .hf-osoba--hero .hf-portret { max-height: calc(100svh - var(--hf-header-h) - 112px); margin-inline: auto; }
+.hf .hf-osoba__celowniki { position: absolute; inset: -1px; pointer-events: none; }
+.hf .hf-osoba__celowniki .hf-celownik { --hf-crosshair: var(--hf-crosshair-light); }
+.hf .hf-osoba__celowniki .hf-celownik--bl, .hf .hf-osoba__celowniki .hf-celownik--br { bottom: -6.5px; }
+.hf .hf-osoba--karta { display: flex; flex-direction: column; width: 100%; max-width: 320px; }
+.hf .hf-osoba--karta > .hf-portret { margin: 8px 8px 0; }
+.hf .hf-osoba__cialo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; padding: 20px 16px 24px 24px; }
+.hf .hf-osoba__imie { grid-column: 1; margin: 0; font: 400 var(--hf-fs-h4)/1.625rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .hf-osoba__imie a { color: inherit; }   /* 27.10 c: styl linku w zdaniu (blok „Mikrointerakcje 27.10 c”) */
+.hf .hf-osoba__rola { grid-column: 1; margin: 0; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); }
+.hf .hf-osoba__li { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 2px; color: var(--hf-on-light-1); text-decoration: none; }
+.hf .hf-osoba__li::before { content: ""; position: absolute; inset: -2px; }   /* cel dotyku 44 × 44 (WCAG 2.5.8 z zapasem) */
+.hf .hf-osoba--karta .hf-osoba__li { grid-column: 2; grid-row: 1 / span 2; margin: -8px -4px 0 0; }
+@media (hover: hover) and (pointer: fine) { .hf .hf-osoba__li:hover { background: rgba(4, 17, 20, .05); } }
+.hf .hf-osoba__li:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-osoba--mini { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; }
+.hf .hf-osoba--mini > .hf-portret { grid-row: 1 / span 3; }
+.hf .hf-osoba--mini .hf-osoba__imie { grid-column: 2; font: 500 var(--hf-fs-tekst)/1.375rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-osoba--mini .hf-osoba__rola { grid-column: 2; font-size: var(--hf-fs-ui); line-height: 1.25rem; }
+.hf .hf-osoba--mini .hf-osoba__li { grid-column: 3; grid-row: 1 / span 3; }
+.hf .hf-osoba--mini .hf-osoba__profil { grid-column: 2; justify-self: start; font-size: var(--hf-fs-ui); line-height: 1.25rem; }
+.hf .hf-osoba--karta .hf-osoba__profil { grid-column: 1 / -1; justify-self: start; margin-top: 12px; font-size: var(--hf-fs-tekst); }
+
+/* ── tabela (hf.tabela): z .pr-tabela; karty przez container query (< 600 px kontenera) z jawnymi rolami ARIA i data-et; przewijana w regionie ── */
+/* PLAN V (15.10): jeden token paddingu komórki dla tabel hf (V-10a: hf.tabela i sl-katalog); nagłówek przyklejony, wysokość nagłówka
+   tabeli do scroll-margin elementów w tabeli (V-06, WCAG 2.4.11); cyfry tabelaryczne tylko w kolumnach liczbowych (D-V1 — NHG nie ma tnum,
+   deklaracja zostaje na wypadek kroju z tnum po zakupie licencji web) */
+:root.hf { --hf-tabela-py: 14px; --hf-tabela-px: 16px; --hf-thead-h: 48px; }
+.hf .hf-tabela { container: hf-tabela / inline-size; min-width: 0; }
+.hf .hf-tabela__t { width: 100%; border-collapse: collapse; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf .hf-tabela__t--stala { table-layout: fixed; }   /* hf.tabela(szerokosci=…): <colgroup> + fixed — kolumny nie zależą od danych (V-03a) */
+.hf .hf-tabela__t caption { margin: 0 0 12px; text-align: left; font: 500 var(--hf-fs-tekst)/1.375rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .hf-tabela__t :is(th, td) { padding: var(--hf-tabela-py) var(--hf-tabela-px) var(--hf-tabela-py) 0; border-top: 1px solid var(--hf-line-light); text-align: left; vertical-align: top; }
+.hf .hf-tabela__t thead th { padding-top: 0; border-top: 0; font: 400 var(--hf-fs-ui)/1rem var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-3); vertical-align: bottom; }
+.hf .hf-tabela__t tbody th { font-weight: 500; color: var(--hf-on-light-1); }
+.hf .hf-tabela__t :is(th, td):last-child { padding-right: 0; }
+.hf .hf-tabela__t .is-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hf .hf-tabela__t .hf-tabela__akcje { width: 1%; text-align: right; white-space: nowrap; }
+/* 26.10 (etap W — wspolne-do-zrobienia.md R2 pkt 2 + R2 pkt 1): przycisk w komórce akcji łamie się tak jak komórka (.hf-btn ma teraz
+   white-space: normal) — w tabelach auto komórka zostaje nowrap (szerokość kolumny = etykieta, jak dotąd); w tabelach o stałych kolumnach
+   (hf.tabela(szerokosci=…) → --stala) komórka nie może urosnąć, więc dłuższa etykieta (EN „Change person until they start the course”) łamie się
+   w kolumnie zamiast wychodzić 60–95 px poza nią; ikony nie ściskają się. */
+.hf .hf-tabela__akcje .hf-btn { max-width: none; white-space: inherit; }
+.hf .hf-tabela__t--stala .hf-tabela__akcje { white-space: normal; text-wrap: balance; }
+.hf .hf-tabela__t--stala .hf-tabela__akcje .hf-btn { max-width: 100%; }
+.hf .hf-tabela__akcje :is(a, button) > svg { flex: none; }
+/* 28.10 d — „PRZYCISK W TABELI”: jeden mały rozmiar dla każdego przycisku w wierszu tabeli w całym serwisie (uwaga usera „mniejsze przyciski w tabelach
+   (wszystkich globalnie)”): wysokość 32 px (było 46), padding poziomy 14, stopień UI 14 / 20 (było 16 / 20), odstęp ikona–etykieta 6; cel dotyku ≥ 24 px
+   (WCAG 2.5.8) z zapasem. Dotyczy tabel list szkoleń (.sl-t: typ / specjalistyczne / e-learning), tabel hf.tabela (.hf-tabela__t: terminy kart, Moje konto —
+   zamówienia, odnowienia zespołu) i zatwierdzeń (.ce-tab__t); modyfikator .hf-btn--tab — to samo poza tabelą. Wyłączone: przycisk stanu pustego (.sl-pusty__btn).
+   Telefon i dotyk (< 40 em albo pointer: coarse; tryb kart) — BEZ ZMIAN: 46 px, 16 px (cel dotyku ≥ 44). Rozmiar sterują tokeny --hf-btn-tab-*.
+   Specyficzność celowo wyższa niż .hf-btn--obrys-kompakt / --kompakt (hf-motyw.css), niezależna od kolejności arkuszy. */
+:root.hf { --hf-btn-tab-h: 32px; --hf-btn-tab-px: 14px; --hf-btn-tab-py: 5px; }
+@media (width >= 40em) and (pointer: fine) {
+  .hf :is(.sl-t, .hf-tabela__t, .ce-tab__t) :is(a, button).hf-btn:not(.sl-pusty__btn), .hf :is(a, button).hf-btn.hf-btn--tab {
+    min-height: var(--hf-btn-tab-h); padding: var(--hf-btn-tab-py) var(--hf-btn-tab-px); gap: 6px; font-size: var(--hf-fs-ui); line-height: 1.25rem; }
+}
+/* 28.10 e — RÓWNA SZEROKOŚĆ przycisków w kolumnie akcji list szkoleń (uwaga usera: „Szkolenia specjalistyczne organizowane pod Twój zespół -> Dajmy
+   Zapisz się tej samej szerokości przycisk co Lista oczekujących”): przycisk = 100 % treści komórki akcji, etykieta wyśrodkowana. Katalogi na typ
+   i specjalistyczne (.sl-katalog--typ / --spec: kolumna 12 rem → 160 px treści — żółty „Zapisz się” i obrys „Lista oczekujących” po 160 px) oraz
+   terminy na kartach szkoleń (.sz-terminy__tab: kolumna auto = najdłuższa etykieta, „Lista oczekujących na ten termin”). Tryb kart: przycisk na całą
+   szerokość karty (jak karty katalogów). E-learning (jedna etykieta w kolumnie) i tabele Moje konto bez zmian. */
+.hf :is(.sl-katalog--typ, .sl-katalog--spec) .sl-t .sl-k--akcje .hf-btn,
+.hf .sz-terminy__tab .hf-tabela__t .hf-tabela__akcje > .hf-btn { box-sizing: border-box; width: 100%; justify-content: center; text-align: center; }
+.hf .hf-tabela__t tr.is-wyrozniony > * { background: rgba(4, 17, 20, .03); }
+.hf .hf-tabela__t tr.is-wyrozniony > :first-child { box-shadow: inset 2px 0 0 var(--hf-ink); padding-left: 12px; }
+:root.ck .hf-tabela__t tr[id] { scroll-margin-top: calc(var(--hf-nav-h) + var(--hf-pasek-h, 0px) + 16px); }   /* kasa nie ma scroll-padding-top; reszta stron hf — tak (bez sumowania) */
+@container hf-tabela (max-width: 37.4375rem) {
+  .hf .hf-tabela--karty .hf-tabela__t, .hf .hf-tabela--karty .hf-tabela__t :is(tbody, tr, th, td) { display: block; width: auto; }
+  .hf .hf-tabela--karty .hf-tabela__t caption { display: block; }
+  .hf .hf-tabela--karty .hf-tabela__t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hf .hf-tabela--karty .hf-tabela__t tbody tr { padding: 16px 0; border-top: 1px solid var(--hf-line-light); }
+  .hf .hf-tabela--karty .hf-tabela__t tbody tr:first-child { border-top: 0; padding-top: 4px; }
+  .hf .hf-tabela--karty .hf-tabela__t :is(th, td) { display: grid; grid-template-columns: minmax(88px, 38%) minmax(0, 1fr); gap: 12px; padding: 4px 0; border: 0; text-align: left; }
+  .hf .hf-tabela--karty .hf-tabela__t :is(th, td) > * { justify-self: start; }   /* plakietki, przyciski: szerokość treści, nie komórki */
+  .hf .hf-tabela--karty .hf-tabela__t :is(th, td)::before { content: attr(data-et); font: 400 var(--hf-fs-ui)/1.375rem var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-3); }
+  .hf .hf-tabela--karty .hf-tabela__t tbody th { grid-template-columns: minmax(0, 1fr); padding-bottom: 8px; font-size: var(--hf-fs-tekst); }
+  .hf .hf-tabela--karty .hf-tabela__t tbody th::before { content: none; }
+  .hf .hf-tabela--karty .hf-tabela__t .hf-tabela__akcje { display: flex; flex-wrap: wrap; gap: 8px 16px; width: auto; padding-top: 12px; text-align: left; white-space: normal; }
+  .hf .hf-tabela--karty .hf-tabela__t .hf-tabela__akcje::before { content: none; }
+  .hf .hf-tabela--karty .hf-tabela__t tr.is-wyrozniony { padding-inline: 12px; background: rgba(4, 17, 20, .03); box-shadow: inset 2px 0 0 var(--hf-ink); }
+  .hf .hf-tabela--karty .hf-tabela__t tr.is-wyrozniony > * { background: none; box-shadow: none; padding-left: 0; }
+}
+/* karty w siatce < 900 px kontenera (hf.tabela(prog=900); z konta 12.10): tabele z wieloma kolumnami — tytuł wiersza na całą szerokość,
+   komórki w 2 kolumnach z etykietą nad wartością (< 480 px w jednej). Po regułach 599 — ta sama specyficzność, wygrywa kolejność. */
+@container hf-tabela (max-width: 56.1875rem) {
+  .hf .hf-tabela--karty-900 .hf-tabela__t, .hf .hf-tabela--karty-900 .hf-tabela__t :is(tbody, tr, th, td) { display: block; width: auto; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t tbody { display: grid; gap: 0; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding: 20px 0; border-top: 1px solid var(--hf-line-light); }
+  .hf .hf-tabela--karty-900 .hf-tabela__t tbody tr:first-child { border-top: 0; padding-top: 4px; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t :is(th, td) { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 0; border: 0; text-align: left; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t :is(th, td) > * { justify-self: start; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t :is(th, td)::before { content: attr(data-et); font: 400 var(--hf-fs-ui)/1.125rem var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-3); }
+  .hf .hf-tabela--karty-900 .hf-tabela__t tbody th { grid-column: 1 / -1; font-size: var(--hf-fs-lead); line-height: var(--hf-lh-lead); }
+  .hf .hf-tabela--karty-900 .hf-tabela__t tbody th::before { content: none; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t .hf-tabela__akcje { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; width: auto; padding-top: 4px; white-space: normal; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t .hf-tabela__akcje::before { content: none; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t .is-num { text-align: left; }
+  .hf .hf-tabela--karty-900 .hf-tabela__t tr.is-wyrozniony { margin-inline: -12px; padding-inline: 12px; background: rgba(4, 17, 20, .03); box-shadow: inset 2px 0 0 var(--hf-ink); }
+  .hf .hf-tabela--karty-900 .hf-tabela__t tr.is-wyrozniony > * { background: none; box-shadow: none; padding-left: 0; }
+}
+@container hf-tabela (max-width: 29.9375rem) {
+  .hf .hf-tabela--karty-900 .hf-tabela__t tbody tr { grid-template-columns: minmax(0, 1fr); }
+  .hf .hf-tabela--karty-900 .hf-tabela__t tr.is-wyrozniony { margin-inline: 0; }
+}
+/* prog=760 (PLAN V, D-V3): te same karty co < 600, ale już < 760 px kontenera (terminy w kolumnie 8 : 4) */
+@container hf-tabela (min-width: 37.5rem) and (max-width: 47.4375rem) {
+  .hf .hf-tabela--karty-760 .hf-tabela__t, .hf .hf-tabela--karty-760 .hf-tabela__t :is(tbody, tr, th, td) { display: block; width: auto; }
+  .hf .hf-tabela--karty-760 .hf-tabela__t caption { display: block; }
+  .hf .hf-tabela--karty-760 .hf-tabela__t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hf .hf-tabela--karty-760 .hf-tabela__t tbody tr { padding: 16px 0; border-top: 1px solid var(--hf-line-light); }
+  .hf .hf-tabela--karty-760 .hf-tabela__t tbody tr:first-child { border-top: 0; padding-top: 4px; }
+  .hf .hf-tabela--karty-760 .hf-tabela__t :is(th, td) { display: grid; grid-template-columns: minmax(88px, 38%) minmax(0, 1fr); gap: 12px; padding: 4px 0; border: 0; text-align: left; }
+  .hf .hf-tabela--karty-760 .hf-tabela__t :is(th, td) > * { justify-self: start; }
+  .hf .hf-tabela--karty-760 .hf-tabela__t :is(th, td)::before { content: attr(data-et); font: 400 var(--hf-fs-ui)/1.375rem var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-3); }
+  .hf .hf-tabela--karty-760 .hf-tabela__t tbody th { grid-template-columns: minmax(0, 1fr); padding-bottom: 8px; font-size: var(--hf-fs-tekst); }
+  .hf .hf-tabela--karty-760 .hf-tabela__t tbody th::before { content: none; }
+  .hf .hf-tabela--karty-760 .hf-tabela__t .hf-tabela__akcje { display: flex; flex-wrap: wrap; gap: 8px 16px; width: auto; padding-top: 12px; text-align: left; white-space: normal; }
+  .hf .hf-tabela--karty-760 .hf-tabela__t .hf-tabela__akcje::before { content: none; }
+  .hf .hf-tabela--karty-760 .hf-tabela__t tr.is-wyrozniony { padding-inline: 12px; background: rgba(4, 17, 20, .03); box-shadow: inset 2px 0 0 var(--hf-ink); }
+  .hf .hf-tabela--karty-760 .hf-tabela__t tr.is-wyrozniony > * { background: none; box-shadow: none; padding-left: 0; }
+}
+/* przyklejony nagłówek (hf.tabela(przyklejony=True|'auto'), V-03a): pod nawigacją albo pod nawigacją i paskiem (komponent ustawia
+   --hf-tabela-top), tło --hf-karta (Z5); w kartach nagłówek jest ukryty. Elementy w tabeli przewijają się pod nagłówek (scroll-margin, V-06). */
+.hf .hf-tabela--przyklejony thead th { position: sticky; top: var(--hf-tabela-top, var(--hf-nav-h)); z-index: 3; background: var(--hf-karta); }
+.hf .hf-tabela--przyklejony tbody :is(a, button, input, select, summary, [tabindex]) { scroll-margin-top: var(--hf-thead-h); }
+/* pusta komórka (hf.pusta, D-V5): półpauza w tonie pomocniczym, powód dla czytnika w visually-hidden */
+.hf .hf-pusta { color: var(--hf-on-light-3); }
+.hf .hf-tabela--przewijana { overflow-x: auto; overscroll-behavior-x: contain; }
+.hf .hf-tabela--przewijana .hf-tabela__t { min-width: var(--hf-tabela-min, 640px); }
+.hf .hf-tabela--przewijana:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+@media (forced-colors: active) {   /* V-07b: wyróżnienie i przyklejony nagłówek bez tła i cieni — obramowanie CanvasText */
+  .hf .hf-tabela__t tr.is-wyrozniony > :first-child { border-left: 2px solid CanvasText; }
+  .hf .hf-tabela--karty .hf-tabela__t tr.is-wyrozniony { border-left: 2px solid CanvasText; }
+  .hf .hf-tabela--przyklejony thead th { border-bottom: 1px solid CanvasText; }
+}
+
+/* =====================================================================
+   13.10 — audyt stanów interakcji (uwaga usera „Download the brochure → brak hover; sprawdź hover globalnie”).
+   Zasady (tabela w raporcie Q / skala.html): hover tylko w @media (hover: hover) and (pointer: fine); focus-visible = obrys 2 px atramentu
+   (na ciemnym — biel) z odstępem 2 px; :active = naciśnięcie (także dotyk): przyciski 0,97 (.hf-btn, hf-motyw.css), kontrolki z obrysem
+   lub tłem — tło 8 % atramentu, linki tekstowe — 72 % krycia, kafel — tło ciemniejsze i kwadrat strzałki w atramencie.
+   --------------------------------------------------------------------- */
+.hf :is(.hf-chip, .ck-tbtn, .hf-aog__kopiuj, .hf-ak__link, .hf-ak__wiecej, .hf-okno__x, .hf-osoba__li, .marquee__toggle, .cl-wyslij):active { background: rgba(4, 17, 20, .08); }
+.hf .hf-kafel-link:active { background: #F2F4F4; }
+/* 14.10 (W3, Z13 „bez przezroczystości”; uwaga „taby stają się przeźroczyste — wygląda jak błąd”): linki i kontrolki tekstowe na :active
+   dostają tło --hf-wcisk (8 % atramentu, na ciemnym 12 % bieli) zamiast opacity .72; także te, które :active nie miały (spis, linki w treści,
+   zgody, RODO, stopka). */
+.hf :is(.hf-link, .hf-fakty__a, .hf-okruszki__a, .hf-tel, .hf-ak__btn, .hf-widoki a, .hf-nav__item > a, .hf-nav__link, .hf-spis a,
+  .hf-ak__tresc a, .hf-tresc a:not([class]), .hf-kf__rodo a, .ck-zgoda label a, .hf-topbar a, .site-footer :is(.footer__link, .footer__meta a, .legal__tab, .v2-appr__no)):active {
+  background-color: var(--hf-wcisk); }
+.hf .hf-art:has(.hf-art__a:active) { background-color: #F2F4F4; }   /* karta z linkiem rozciągniętym: wciśnięcie = tło karty (było opacity linku) */
+:root.hf:not([data-hf-ton="jasny"]) :is(.hf-hero, .hf-topbar, .hf-nav:not(.is-jasna)) { --hf-wcisk: rgba(255, 255, 255, .12); }
+.hf .hf-ciemny :is(.hf-chip, .hf-ak__link):active { background: rgba(255, 255, 255, .12); }
+
+/* =====================================================================
+   14.10 — liczby (hf.liczby; Power Numbers od ALL4JETS, dane_hf.LICZBY; ANALIZA R 3.3–3.4). <dl>: dt = podpis, dd = wartość,
+   wartość wizualnie nad podpisem (order). Krój NHG nie ma tnum — bez tabular-nums; liczby statyczne (bez odliczania), więc obrys stoi.
+   Światło cyfr −0,01 em (−.05 + --hf-ls; jak daty landingu po KONCEPCJA 158 — szersze niż nagłówki). Znaki ~ + × 0,6 em na wysokości
+   wersalików (aria-hidden; tekst dla czytnika w .visually-hidden). Wariant: pas | panele | linia.
+   --------------------------------------------------------------------- */
+.hf .hf-liczby { margin: 0; }
+.hf .hf-liczby__poz { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.hf .hf-liczby__podpis { order: 2; margin: 8px 0 0; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); text-wrap: pretty; }
+.hf .hf-liczby__od { white-space: nowrap; }
+.hf .hf-liczby__wart { order: 1; margin: 0; font: 400 var(--hf-liczba-fs)/var(--hf-liczba-lh) var(--hf-font); letter-spacing: var(--hf-liczba-ls); color: var(--hf-on-light-1); white-space: nowrap; }   /* 26.10 G3: token wzoru „pas w liczbach” */
+.hf .hf-liczby__znak { display: inline-block; margin-left: .04em; font-size: .6em; line-height: 0; vertical-align: .55em; letter-spacing: 0; color: var(--hf-on-light-3); }
+.hf .hf-liczby__znak:first-child { margin: 0 .04em 0 0; }
+.hf .hf-liczby__jedn { font-size: var(--hf-fs-h4); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-liczby__wart .hf-luka-w { padding: 0 .04em; background: rgba(4, 17, 20, .04); }   /* luka w dużej liczbie: lżejsze tło (nawiasy niosą znaczenie; jak .pw-przyrzad__n) */
+/* 26.10 (audyt spójności G3): duża liczba z podpisem w stopniu wzoru „pas w liczbach” (O firmie .of-lb) — hf.liczba_podpis(). Kontener zostaje strony. */
+.hf .hf-liczba-blok { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.hf .hf-liczba { font: 400 var(--hf-liczba-fs)/var(--hf-liczba-lh) var(--hf-font); letter-spacing: var(--hf-liczba-ls); color: var(--hf-on-light-1); font-variant-numeric: tabular-nums; }
+.hf .hf-liczba .hf-luka-w { padding: 0 .04em; background: rgba(4, 17, 20, .04); }
+.hf .hf-liczba__podpis { font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-3); text-wrap: pretty; }
+.hf .hf-liczby__stan { margin: 16px 0 0; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-4); }
+/* pas — hero usług, landing: kolumny z pionową linią 1 px, bez ramki; < 768 px 2 × 2 */
+.hf .hf-liczby--pas { display: grid; grid-template-columns: repeat(var(--hf-liczby-n, 4), minmax(0, 1fr)); row-gap: 24px; }
+.hf .hf-liczby--pas .hf-liczby__poz { padding: 0 24px; border-left: 1px solid var(--hf-line-light); }
+.hf .hf-liczby--pas .hf-liczby__poz:first-child { padding-left: 0; border-left: 0; }
+@media (max-width: 47.9375em) {
+  .hf .hf-liczby--pas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hf .hf-liczby--pas .hf-liczby__poz:nth-child(odd) { padding-left: 0; border-left: 0; }
+}
+/* panele — strona główna: hf-pan z zakładką (hf-zak w dt), 5 kolumn ≥ 1200; 3 + 2 do 600; potem 2 kolumny (ostatni nieparzysty na całą szer.) */
+.hf .hf-liczby--panele { grid-template-columns: repeat(var(--hf-liczby-n, 4), minmax(0, 1fr)); }
+.hf .hf-liczby--panele .hf-liczby__poz { padding: 40px 24px 20px; }
+.hf .hf-liczby--panele .hf-liczby__podpis { margin-top: 12px; }
+@media (max-width: 74.9375em) {
+  .hf .hf-liczby--panele.hf-liczby--5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .hf .hf-liczby--panele.hf-liczby--5 .hf-liczby__poz { grid-column: span 2; }
+  .hf .hf-liczby--panele.hf-liczby--5 .hf-liczby__poz:nth-child(-n+2) { grid-column: span 3; }
+  .hf .hf-liczby--panele.hf-liczby--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* 26.10 (etap W — wspolne-do-zrobienia.md R3 pkt 5; wzór z głównej R3): < 600 dwie kolumny paneli tylko, gdy panel ma ≥ 12,75rem (480–599 px
+   okna), węziej jedna (przy 320–479 podpis łamał się w 3–4 wierszach po 9–14 zn.); max(…, 40 %) = najwyżej 2 kolumny; przy czcionce 20–24 px
+   jedna. Lokalna reguła .g2-liczby (glowna-v2.css) usunięta. */
+@media (max-width: 37.4375em) {
+  .hf .hf-liczby--panele.hf-liczby--5, .hf .hf-liczby--panele.hf-liczby--4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(12.75rem, 40%)), 1fr)); }
+  .hf .hf-liczby--panele.hf-liczby--5 .hf-liczby__poz, .hf .hf-liczby--panele.hf-liczby--5 .hf-liczby__poz:nth-child(-n+2) { grid-column: auto; }
+  .hf .hf-liczby--panele .hf-liczby__poz:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .hf .hf-liczby--panele .hf-liczby__poz { padding: 36px 16px 16px; }
+}
+/* linia — liczba w zdaniu (karta osoby, treść usług): 16/24 Medium, podpis obok */
+.hf .hf-liczby--linia { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.hf .hf-liczby--linia .hf-liczby__poz { flex-direction: row; align-items: baseline; gap: 6px; }
+.hf .hf-liczby--linia .hf-liczby__wart { font: 500 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-liczby--linia .hf-liczby__podpis { margin: 0; font-size: var(--hf-fs-tekst); line-height: var(--hf-lh-tekst); }
+.hf .hf-liczby--linia .hf-liczby__jedn { font-size: inherit; }
+
+/* =====================================================================
+   14.10 — responsywność wspólnych elementów hf (stopka, rytm sekcji, mapa stron). Skill Wszystkie-pliki-md/responsive.md;
+   desktop ≥ 1200 bez zmian. Pasma „width <” z kanonu (37.5em / 56.25em) — arkusze hf są desktop-first (D6 = b).
+   --------------------------------------------------------------------- */
+/* rytm sekcji na telefonie: 88 + 88 px pustego pasa między sekcjami przy 375 (dwa ekrany pustki na stronie głównej) → 64 + 64.
+   Landing v3 (.v3) ma własny rytm i własny zakres prac — bez zmian. */
+@media (width < 37.5em) { :root.hf:not(.v3) { --hf-sek-pad: 64px; } }
+
+/* stopka < 600 px: zakładki spółek w jednym wierszu każda (plakietka nie łamie się na dwa wiersze — §9.3), pole dotyku 44 px;
+   linia „© · Polityka · Cookies · Deklaracja” jako lista bez kropek na końcach wierszy (kropki: .footer__kropka z glowna_v2.STOPKA) */
+@media (width < 37.5em) {
+  .hf .site-footer .legal__tabs { flex-wrap: wrap; }
+  .hf .site-footer .legal__tab { position: relative; max-width: 100%; white-space: normal; text-align: left; }
+  /* 28.10 g (przeniesione z arkuszy stron — agent „Porządki g”; koordynator): było nowrap — „ALL4JETS TECHNICS Sp. z o.o.” przy 320 i czcionce 24 px
+     (Firefox) miało 354 px → przewijanie całej strony. Zakładka nie szersza od paska; przy domyślnej czcionce i tak mieści się w jednym wierszu
+     (rząd zakładek się zawija, zanim zakładka zacznie łamać tekst). */
+  .hf .site-footer .legal__tab::after { content: ""; position: absolute; inset: -8px 0; }
+  .hf .site-footer .footer__meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; }
+  .hf .site-footer .footer__meta .footer__kropka { display: none; }
+  .hf .site-footer .footer__meta a { padding-block: 10px; }
+}
+
+/* mapa stron (hf-mapa.js — tylko wygląd): panel nie wychodzi poza okno przy 320 px (320 + 20 > 320) ani w poziomie telefonu
+   (812 × 375: lista 52 vh + nagłówek wyżej niż okno); przycisk i panel nad paskiem home (safe-area) */
+.hf .hf-mapa { bottom: calc(max(20px, env(safe-area-inset-bottom)) + var(--ck-pasek-h, 0px)); }
+.hf .hf-mapa__panel { width: min(320px, 100vw - 40px); max-height: calc(100dvh - 100px); box-sizing: border-box; }
+.hf .hf-mapa__lista { flex: 0 1 auto; min-height: 0; }
+@media (width < 64em) { .hf .hf-mapa__szukaj input { font-size: 16px; } }   /* < 16 px = auto-zoom iOS przy fokusie (pole dostaje fokus po otwarciu) */
+@media (width < 37.5em) { .hf .site-footer .legal__tabs { gap: 8px 4px; } }
+:root.hf.hf-menu-otwarte .hf-mapa { display: none; }   /* otwarta szuflada (< 1024): przycisk mapy zasłaniał „PL / EN” i „Zaloguj”, a i tak jest inert */
+
+/* ═══ arkusz schodkowy .hf-ark (17.10.2026) — hf.arkusz_schodek; O firmie #zespol (2 rzędy), karta na typ #powiazane (hug),
+   capability #uslugi-powiazane (1 rząd). Wzór: „O osobie” propozycja 3 (hf-pracownik-o.css, .pwo-ark — profil zostaje przy swoim arkuszu).
+   Siatka 12 kolumn bez odstępów; lista = subgrid (kolumny i rzędy rodzica), więc etykieta to zwykły element (nie ::before listy), dzieli
+   rzędy z komórkami i ma wysokość 2 rzędów | 1 rzędu | wg treści (hug). Linie 1 px --hf-linia-ozd: komórka rysuje prawą i dolną, 1. rząd
+   także górną, lewą tylko komórka bez sąsiada z lewej (pod etykietą = schodek, pierwsza w niepełnym rzędzie) — −1 px, na linii sąsiada
+   z góry. Etykieta rysuje 4 linie; hug bez prawej (linię daje komórka obok; etykieta o 1 px węższa, żeby rogi linii się nie dublowały).
+   „+” tylko w rogach ramy: lewy górny i lewy dolny w etykiecie (jej dolny róg = koniec lewej linii arkusza), prawe na ramie.
+   Progi z kanonu (responsive.md 0.1): < 37.5em jedna kolumna bez „+”; 37.5–75em etykieta na całą szerokość, komórki po dwie (ostatnia
+   nieparzysta na całą szerokość); ≥ 75em etykieta 1–3, komórki 4–6 · 7–9 · 10–12, niepełny ostatni rząd do prawej. Bez ruchu poza
+   hoverem kafla (tło 200 ms, jak dotychczasowy arkusz .sz-powiazane). */
+.hf .hf-ark { --hf-ark-pad: clamp(24px, 2.2222vw, 40px); --hf-ark-l: 1px solid var(--hf-linia-ozd);
+  position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; }
+.hf .hf-ark__et { position: relative; grid-column: 1 / -1; grid-row: 1; min-width: 0; padding: 20px var(--hf-ark-pad); border: var(--hf-ark-l); }
+.hf .hf-ark__t { margin: 0; font: 500 var(--hf-fs-h4)/1.625rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }   /* jak .pw-upr__t */
+.hf .hf-ark__o { max-width: 32ch; margin: 8px 0 0; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); color: var(--hf-on-light-3); }
+.hf .hf-ark__lista { grid-column: 1 / -1; grid-row: 2 / span 40; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid;
+  margin: 0; padding: 0; list-style: none; }   /* 40 rzędów rodzica: puste rzędy auto mają 0 px */
+.hf .hf-ark__k { grid-column: 1 / -1; min-width: 0; margin: 0; padding: var(--hf-ark-pad);
+  border-left: var(--hf-ark-l); border-right: var(--hf-ark-l); border-bottom: var(--hf-ark-l); }
+/* komórka-kafel: cały kafel to link (pole klikania = komórka), bez własnej ramki i tła; hover jak dotychczasowy arkusz .sz-powiazane */
+.hf .hf-ark__k:has(> .hf-kafel-link) { padding: 0; }
+.hf .hf-ark__k > .hf-kafel-link { height: 100%; padding: var(--hf-ark-pad); border: 0; border-radius: 0; background: transparent; transition: box-shadow 150ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-ark__k > .hf-kafel-link:hover { border-color: transparent; } }   /* 26.10 (G4): tło z reguły kafla (--hf-karta-hover; było .03) */
+.hf .hf-ark__k > .hf-kafel-link:focus-visible { outline-offset: -2px; }
+/* komórka-link (np. „Pracuj z nami”): treść u góry, link przy dolnej krawędzi, pole 44 px */
+.hf .hf-ark__k--link { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.hf .hf-ark__k--link .hf-link { align-self: flex-start; min-height: 44px; }
+.hf .hf-ark__rogi { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.hf .hf-ark .hf-celownik { --hf-crosshair: var(--hf-crosshair-light); display: none; }
+/* w etykiecie linia leży 1 px przed polem (ramka elementu) → −7 px; na ramie arkusza linia jest w polu komórki → −6 px */
+.hf .hf-ark__et .hf-ark__x--tl { left: -7px; top: -7px; } .hf .hf-ark__et .hf-ark__x--bl { left: -7px; bottom: -7px; }
+.hf .hf-ark__rogi--rama .hf-ark__x--tr { right: -6px; top: -6px; } .hf .hf-ark__rogi--rama .hf-ark__x--br { right: -6px; bottom: -6px; }
+.hf .hf-ark__rogi--rama .hf-ark__x--bl { left: -6px; bottom: -6px; }
+@media (width < 37.5em) { .hf .hf-ark { --hf-ark-pad: 16px; } .hf .hf-ark__et { padding-block: 14px; } }
+@media (37.5em <= width < 75em) {
+  .hf .hf-ark__k { grid-column: span 6; border-left: 0; }
+  .hf .hf-ark__k:nth-child(odd) { border-left: var(--hf-ark-l); }
+  .hf .hf-ark__k:nth-child(odd):last-child { grid-column: 1 / -1; }
+  .hf .hf-ark .hf-ark__et .hf-ark__x--tl, .hf .hf-ark .hf-ark__rogi--rama .hf-celownik { display: block; }
+}
+@media (width >= 75em) {
+  .hf .hf-ark__et { grid-column: 1 / 4; padding: var(--hf-ark-pad); }
+  .hf .hf-ark--2 > .hf-ark__et { grid-row: 1 / span 2; }
+  .hf .hf-ark--hug > .hf-ark__et { align-self: start; margin-right: 1px; border-right: 0; }
+  .hf .hf-ark__lista { grid-row: 1 / span 40; }
+  .hf .hf-ark__k { border-left: 0; }
+  .hf .hf-ark__k:nth-child(-n+3) { border-top: var(--hf-ark-l); }
+  .hf .hf-ark__k:nth-child(3n+1) { grid-column: 4 / span 3; }
+  .hf .hf-ark__k:nth-child(3n+2) { grid-column: 7 / span 3; }
+  .hf .hf-ark__k:nth-child(3n+3) { grid-column: 10 / span 3; }
+  .hf .hf-ark__k:nth-last-child(2):nth-child(3n+1) { grid-column: 7 / span 3; }   /* niepełny ostatni rząd do prawej: 2 → 7–12, 1 → 10–12 */
+  .hf .hf-ark__k:last-child:nth-child(3n+2), .hf .hf-ark__k:last-child:nth-child(3n+1) { grid-column: 10 / span 3; }
+  /* własna lewa linia: komórki pod etykietą (schodek) i pierwsza komórka niepełnego ostatniego rzędu */
+  .hf .hf-ark--2 .hf-ark__k:nth-child(3n+7), .hf .hf-ark--1 .hf-ark__k:nth-child(3n+4), .hf .hf-ark--hug .hf-ark__k:nth-child(3n+1),
+  .hf .hf-ark__k:nth-child(3n+1):nth-last-child(-n+2) { border-left: var(--hf-ark-l); margin-left: -1px; }
+  .hf .hf-ark .hf-ark__et .hf-celownik, .hf .hf-ark .hf-ark__rogi--rama .hf-ark__x--tr, .hf .hf-ark .hf-ark__rogi--rama .hf-ark__x--br { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .hf .hf-ark__k > .hf-kafel-link { transition: none; } }
+/* etykieta ciemniejsza (17.10, hf.arkusz_schodek(…, etykieta_ciemna=True) — capability „Usługi z tej listy”, karta na typ „Do tego szkolenia”;
+   uwaga usera „dajmy ciemniejszy kolor kafelka, kolor jak stopka”): tło jak stopka #EAEDED (--hf-stopka-bg w .site-footer), ciemniejsze od
+   tła strony #F4F6F6; tekst w rolach „na jasnym” (kontrast bez zmian); linie arkusza i „+” w rogach bez zmian. Pierwsza wersja z 17.10
+   (granat .hf-ciemny) zastąpiona. */
+.hf .hf-ark__et--ciemna { background: #EAEDED; }
+@media (forced-colors: active) { .hf .hf-ark__et--ciemna { background: Canvas; } }
+
+/* ══ K6 B (23.10.2026): tabele — linie wierszy od ramy do ramy, jednym ustawieniem w całym serwisie ══
+   Wzorzec: Certyfikaty (--ce-wyp) i Capability list. Tabela wychodzi poza kolumnę treści o --hf-do-ramy (margines treści − linia ramy:
+   1440: 66 − 36 = 30 · 1024: 21 · 768: 16 · 390: 10 · > 1920 maks. 40) po tej stronie, która stoi na marginesie treści; skrajne komórki
+   dostają tyle samo paddingu, więc tekst zostaje na osi H2, a linie biegną do ramy. W panelach (katalogi szkoleń) rama = obrys panelu,
+   więc tabela wychodzi o padding panelu (--sl-px), jak capability list. Nie ruszamy tabel w akordeonach (FAQ, zasady egzaminów — linie
+   akordeonu też kończą się na marginesie), w kolumnie tekstu artykułu i dokumentów prawnych ani arkuszy z własną ramą (typy MRO/CAMO,
+   zakres MRO). Objęte (8): macierz zatwierdzeń (O firmie, strona główna), scenariusze CAMO, wyniki BSI i warsztatu komponentów,
+   moduły Part-66, katalogi e-learning / szkolenia na typ / specjalistyczne. */
+:root.hf { --hf-do-ramy: clamp(0px, calc(var(--hf-margin) - var(--hf-inset)), 40px); }
+
+/* 1 · pełna szerokość treści — obie strony */
+.hf :is(.of-mac.hf-tabela, .rozw-s__tab > .hf-tabela) { margin-inline: calc(-1 * var(--hf-do-ramy)); }
+:root.hf :is(.of-mac.hf-tabela, .rozw-s__tab > .hf-tabela) .hf-tabela__t :is(th, td):first-child { padding-left: var(--hf-do-ramy); }
+:root.hf :is(.of-mac.hf-tabela, .rozw-s__tab > .hf-tabela) .hf-tabela__t :is(th, td):last-child { padding-right: var(--hf-do-ramy); }
+:root.hf:is(.of, .g2) .of-mac.hf-tabela .hf-tabela__t thead th:first-child { width: calc(var(--of-mac-u) + var(--hf-do-ramy)); }
+@container hf-tabela (max-width: 37.4375rem) {   /* karty: wiersz = blok z linią — padding na wierszu, komórki bez przesunięcia */
+  :root.hf .rozw-s__tab > .hf-tabela--karty .hf-tabela__t tbody tr { padding-inline: var(--hf-do-ramy); }
+  :root.hf .rozw-s__tab > .hf-tabela--karty .hf-tabela__t :is(th, td):is(:first-child, :last-child) { padding-left: 0; padding-right: 0; }
+}
+
+/* 2 · tabela w prawej kolumnie (≥ 1024 — tylko prawa strona; < 1024 kolumny się składają — obie) */
+@media (min-width: 64em) {
+  :root.hf.us .us-hs-t { width: calc(100% + var(--hf-do-ramy)); margin-right: calc(-1 * var(--hf-do-ramy)); }
+  :root.hf.us .us-hs-t tr > :last-child { padding-right: calc(12px + var(--hf-do-ramy)); }
+  .hf.wp .hf-wk-obok__tresc > .hf-tabela { margin-right: calc(-1 * var(--hf-do-ramy)); }
+  :root.hf.wp .hf-wk-obok__tresc > .hf-tabela .hf-tabela__t :is(th, td):last-child { padding-right: var(--hf-do-ramy); }
+}
+@media (min-width: 48em) and (max-width: 63.9375em) {
+  :root.hf.us .us-hs-t { width: calc(100% + 2 * var(--hf-do-ramy)); margin-inline: calc(-1 * var(--hf-do-ramy)); }
+  :root.hf.us .us-hs-t tr > :first-child { padding-left: calc(12px + var(--hf-do-ramy)); }
+  :root.hf.us .us-hs-t tr > :last-child { padding-right: calc(12px + var(--hf-do-ramy)); }
+}
+@media (max-width: 63.9375em) {
+  .hf.wp .hf-wk-obok__tresc > .hf-tabela { margin-inline: calc(-1 * var(--hf-do-ramy)); }
+  :root.hf.wp .hf-wk-obok__tresc > .hf-tabela .hf-tabela__t :is(th, td):first-child { padding-left: var(--hf-do-ramy); }
+  :root.hf.wp .hf-wk-obok__tresc > .hf-tabela .hf-tabela__t :is(th, td):last-child { padding-right: var(--hf-do-ramy); }
+}
+@container hf-tabela (max-width: 37.4375rem) {
+  :root.hf.wp .hf-wk-obok__tresc > .hf-tabela--karty .hf-tabela__t tbody tr { padding-inline: var(--hf-do-ramy); }
+  :root.hf.wp .hf-wk-obok__tresc > .hf-tabela--karty .hf-tabela__t :is(th, td):is(:first-child, :last-child) { padding-left: 0; padding-right: 0; }
+}
+@container hf-tabela (max-width: 47.4375rem) {   /* moduły Part-66 przechodzą w karty dopiero < 760 px kontenera (hf-tabela--karty-760) */
+  :root.hf.wp .hf-wk-obok__tresc > .hf-tabela--karty-760 .hf-tabela__t tbody tr { padding-inline: var(--hf-do-ramy); }
+  :root.hf.wp .hf-wk-obok__tresc > .hf-tabela--karty-760 .hf-tabela__t :is(th, td):is(:first-child, :last-child) { padding-left: 0; padding-right: 0; }
+}
+
+/* 3 · tabela w panelu katalogu — do obrysu panelu (padding .sl-pan: 32 · < 64em 24 · < 768 16) */
+.hf.sl .sl-pan { --sl-px: 32px; }
+@media (width < 64em) { .hf.sl .sl-pan { --sl-px: 24px; } }
+@media (max-width: 47.9375em) { .hf.sl .sl-pan { --sl-px: 16px; } }
+@media (min-width: 48em) {
+  .hf.sl .sl-pan .sl-tabela { margin-inline: calc(-1 * var(--sl-px)); }
+  :root.hf.sl .sl-pan .sl-t tr > :first-child { padding-left: var(--sl-px); }
+  :root.hf.sl .sl-pan .sl-t tr > :last-child:not(.sl-z1120, .sl-z1000, .sl-z760, .sl-tylko-wyn) { padding-right: var(--sl-px); }
+}
+
+/* =====================================================================
+   MIKROINTERAKCJE 27.10 c — KIERUNEK A „Linie są siatką, interakcja jest tonem” (wdrożenie propozycji z propozycje-2710b-mikrointerakcje.html#mi-kierunek;
+   uwaga usera 27.10 c „Wdróżmy kierunek A, ale zwróć uwagę, że nie mamy teraz żadnej animacji na Przycisk z obrysem”). Tokeny: hf-motyw.css (:root.hf).
+   Zasady: (1) linie rysuje tylko układ; (2) podkreślenie tylko przy linku w zdaniu — 1 px, 32 % (na ciemnym 40 % bieli), odstęp .25 em stały,
+   hover = kolor tekstu, bez ruchu linii; (3) reszta reaguje tonem: etykiety 6 % (na ciemnym 8 % bieli) w warstwie ::before wystającej 8 × 4 px
+   poza tekst (= też pole trafienia), powierzchnie 4 %; wciśnięcie 8 % (ciemne 12 %); (4) strzałka +2 px; (5) bieżące miejsce = węzeł 4 px;
+   (6) fokus = obrys 2 px; (8) ton i kolor 150 ms, strzałka 200 ms, wciśnięcie 100 ms, jedna krzywa --hf-ease, hover tylko przy myszy.
+   Przycisk z obrysem i żółty — hf-motyw.css (sekcja przycisków). Zasięg :root.hf:not(.v3): landing v3 (zaakceptowany 1 : 1) bez zmian; :not(.v3)
+   podnosi też specyficzność ponad lokalne reguły stron, które dokładały podkreślenia (warstwa przekrojowa — przy sprzątaniu arkuszy stron
+   te lokalne reguły można usunąć). Reguły rozpisane z prop-2710b-mikrointerakcje.css (zasięg [data-mi-zakres] → .hf).
+   --------------------------------------------------------------------- */
+/* konteksty ciemne: ton bieli; top bar i pasek nad hero idą za tonem strony (--hf-ton-hero) */
+:root.hf .hf-topbar, :root.hf .hf-nav:not(.is-jasna), :root.hf:not([data-hf-ton="jasny"]) .hf-hero { --hf-ton-e: var(--hf-ton-hero); --hf-wcisk-e: var(--hf-wcisk-hero); --hf-link-linia-e: var(--hf-link-linia-ciemna); }
+:root.hf :is(.hf-ciemny, .hf-granat) { --hf-ton-e: var(--hf-ton-ciemny); --hf-wcisk-e: var(--hf-wcisk-ciemny); --hf-link-linia-e: var(--hf-link-linia-ciemna); }
+@media (max-width: 63.9375em) { :root.hf .hf-nav .hf-nav__szuflada { --hf-ton-e: var(--hf-ton); --hf-wcisk-e: var(--hf-wcisk); } }   /* szuflada < 1024 jest zawsze jasna (≥ 1024 to display: contents — dziedziczy z paska) */
+
+/* (2) link w zdaniu (akapit, odpowiedź FAQ, dokument, fakty, imię osoby, telefon i e-mail) — styl numeru telefonu z Kontaktu */
+:root.hf:not(.v3) :is(.hf-tresc a:not([class]), .hf-ak__tresc a, .hf-fakty__a, .hf-osoba__imie a, .hf-tel .hf-tel__nr,
+  .ar-meta__a, .wi-autorzy__a, .fq-tel, .sl-nazwa, .sl-kt__a, .cl-opis__a, .us-ty-przyp, .ap-a__nr,
+  .hf-kf__rodo a, .ck-zgoda label a, .hf-wk-szukaj__przyklady a, .ck-poz__n a) {
+  text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: var(--hf-link-offset);
+  text-decoration-color: var(--hf-link-linia-e, var(--hf-link-linia)); text-decoration-skip-ink: auto; transition: text-decoration-color var(--hf-t-ton) var(--hf-ease);
+}
+:root.hf .hf-tel { --hf-link-offset: min(.25em, 6px); }   /* duże numery (24–40 px): .25 em dałoby 6–10 px — token nadpisany w zasięgu numeru */
+@media (hover: hover) and (pointer: fine) {
+  :root.hf:not(.v3) :is(.hf-tresc a:not([class]), .hf-ak__tresc a, .hf-fakty__a, .hf-osoba__imie a,
+    .ar-meta__a, .wi-autorzy__a, .fq-tel, .sl-nazwa, .sl-kt__a, .cl-opis__a, .us-ty-przyp, .ap-a__nr,
+    .hf-kf__rodo a, .ck-zgoda label a, .hf-wk-szukaj__przyklady a, .ck-poz__n a):hover,
+  :root.hf:not(.v3) .hf-tel:hover .hf-tel__nr { text-decoration-color: currentColor; text-underline-offset: var(--hf-link-offset); text-decoration-thickness: 1px; }
+}
+:root.hf:not(.v3).kn .kn-g .hf-link > span:not(.visually-hidden) {   /* Kontakt #lokalizacje (uwaga 27.10 b): „Otwórz w Mapach” / „Zobacz oferty pracy” w stylu numeru telefonu — jak link w zdaniu */
+  text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: var(--hf-link-offset); }
+:root.hf:not(.v3).kn .kn-g .hf-link::before { content: none; }   /* bez tonu — sygnałem jest cicha linia, jak przy numerze */
+
+/* (3) ton pod etykietą: linki ze strzałką, przyciski tekstowe, menu, top bar, okruszki, stopka, zakładki konta */
+.hf :where(.hf-link, .hf-nav__item > a, .hf-nav__btn, .hf-nav__link, .hf-nav__wyloguj, .hf-topbar__item, .hf-topbar__aog, .hf-topbar__lang a, .hf-nav__lang a,
+  .hf-okruszki__a, .hf-ak__link, .hf-ak__wiecej, .hf-aog__kopiuj, .footer-nav__a, .footer__link, .footer__meta a, .v2-appr__no, .hf-widoki a,
+  .hf-nav .hf-panel a > span:first-child, .ck-tbtn, .sl-gr__wiecej, .cl-gr__wiecej, .ck-wstecz, a.ck-krok__in, .ck-nav__zal, .ck-nav__pomoc, .wpk-pkt__a, .ul-pan__a, .ck-stopka__linki a, .pr-nav__lista > li > a) {
+  position: relative; isolation: isolate;   /* :where — specyficzność .hf (0,1,0): lokalne position (absolute, sticky) wygrywają */
+}
+/* uwaga: każda lista :is() ma tę samą specyficzność co jej najcięższy element — etykieta panelu (.hf-nav .hf-panel a > span) ma osobne reguły,
+   inaczej spoczynek (opacity 0) przeważyłby hover pozostałych etykiet */
+:root.hf:not(.v3) :is(.hf-link, .hf-nav__item > a, .hf-nav__btn, .hf-nav__link, .hf-nav__wyloguj, .hf-topbar__item, .hf-topbar__aog, .hf-topbar__lang a, .hf-nav__lang a,
+  .hf-okruszki__a, .hf-ak__link, .hf-ak__wiecej, .hf-aog__kopiuj, .footer-nav__a, .footer__link, .footer__meta a, .v2-appr__no, .hf-widoki a,
+  .ck-tbtn, .sl-gr__wiecej, .cl-gr__wiecej, .ck-wstecz, a.ck-krok__in, .ck-nav__zal, .ck-nav__pomoc, .wpk-pkt__a, .ul-pan__a, .ck-stopka__linki a, .pr-nav__lista > li > a)::before,
+:root.hf:not(.v3) .hf-nav .hf-panel a > span:first-child::before {
+  content: ""; position: absolute; inset: calc(-1 * var(--hf-pole-y)) calc(-1 * var(--hf-pole-x)); z-index: -1; border-radius: 2px;
+  background: var(--hf-ton-e, var(--hf-ton)); opacity: 0; transition: opacity var(--hf-t-ton) var(--hf-ease); pointer-events: none;
+}
+/* pozycje paska nawigacji mają 8 px dopełnienia w pionie — ton tylko pod napisem (jak przy linkach), nie na całą wysokość pola */
+:root.hf:not(.v3) :is(.hf-nav__item > a, .hf-nav__btn, .hf-nav__link)::before { inset: 4px -8px; }
+@media (max-width: 63.9375em) { :root.hf:not(.v3) :is(.hf-nav__item > a, .hf-nav__btn)::before { inset: 4px -8px; } }
+/* gęste listy (stopka, zakładki konta i panel konta) — ton tylko z boków, bez nachodzenia na sąsiednie wiersze.
+   27.10 e (uwaga usera „podkreślenie dolne nie matchuje się z linią” w #moje-szkolenia): ta reguła dotąd PRZEGRYWAŁA z regułą bazową wyżej
+   (lista :is() bazowej ma .pr-nav__lista > li > a = 0,1,2, ta miała 0,1,1) — ton zakładek wystawał 4 px pod pasek, pasek .hf-widoki (overflow-x: auto)
+   dostawał 4 px przewijania w pionie i kółko / gładzik nad zakładkami podnosiło je wraz ze wskaźnikiem 3–4 px nad linię paska. Jedna lista
+   z .pr-nav__lista > li > a = ta sama specyficzność co bazowa, później w pliku → wygrywa. */
+:root.hf:not(.v3) :is(.footer-nav__a, .footer__link, .footer__meta a, .hf-widoki a, .ck-stopka__linki a, .pr-nav__lista > li > a)::before { inset: 0 calc(-1 * var(--hf-pole-x)); }
+:root.hf:not(.v3) .v2-appr__no::before { inset: -2px -4px; }
+/* etykiety bez podkreśleń (dziś: stałe albo na hover) — także lokalne reguły stron */
+:root.hf:not(.v3) :is(.hf-link, .hf-nav__btn, .hf-topbar__item, .hf-topbar__aog, .footer__link, .hf-ak__link, .hf-ak__wiecej, .hf-aog__kopiuj, .ck-tbtn, .sl-gr__wiecej,
+  .cl-gr__wiecej, .ce-szcz-btn, .ck-wstecz, a.ck-krok__in, .ck-nav__zal, .ck-nav__pomoc, .wpk-pkt__a, .ul-pan__a, .rozw-pdf, .us-cta__pdf, .us-afra__pdf, .hf-zakladka) :is(span, b),
+:root.hf:not(.v3) :is(.hf-art__cta, .g2-syt__cta, .hf-nadzor__pdf-a, .hf-rk__cta, .g2-tab__l) > span,
+:root.hf:not(.v3) .sl-gr__wiecej [data-sl-gr-t], :root.hf:not(.v3) :is(.cl-gr__wiecej, .footer-nav__a, .footer__link, .footer__meta a, .v2-appr__no, .legal__tab, .hf-okruszki__a,
+  .ck-stopka__linki a, .pr-nav__lista > li > a) {
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root.hf:not(.v3) :is(.hf-link, .hf-nav__item > a, .hf-nav__btn, .hf-nav__link, .hf-nav__wyloguj, .hf-topbar__item, .hf-topbar__aog, .hf-topbar__lang a, .hf-nav__lang a,
+    .hf-okruszki__a, .hf-ak__link, .hf-ak__wiecej, .hf-aog__kopiuj, .footer-nav__a, .footer__link, .footer__meta a, .v2-appr__no, .hf-widoki a,
+    .ck-tbtn, .sl-gr__wiecej, .cl-gr__wiecej, .ck-wstecz, a.ck-krok__in, .ck-nav__zal, .ck-nav__pomoc, .wpk-pkt__a, .ul-pan__a, .ck-stopka__linki a, .pr-nav__lista > li > a):not(:disabled):hover::before,
+  :root.hf:not(.v3) .hf-nav .hf-panel a:hover > span:first-child::before { opacity: 1; }
+  :root.hf:not(.v3) :is(.hf-link, .hf-nav__item > a, .hf-nav__btn, .hf-nav__link, .hf-topbar__item, .hf-topbar__aog, .hf-okruszki__a, .footer-nav__a, .footer__link, .footer__meta a,
+    .v2-appr__no, .legal__tab, .hf-ak__link, .hf-ak__wiecej, .hf-aog__kopiuj, .ck-tbtn, .ce-szcz-btn, .ck-wstecz, a.ck-krok__in, .ck-nav__zal, .ck-nav__pomoc, .wpk-pkt__a, .ul-pan__a,
+    .rozw-pdf, .us-cta__pdf, .us-afra__pdf, .sl-gr__wiecej, .cl-gr__wiecej, .hf-zakladka):hover :is(span, b, .ck-krok__n),
+  :root.hf:not(.v3) :is(.hf-art, .hf-kafel-link, .g2-syt [data-seg], .g2-tab__a, .hf-nadzor__pdf, .hf-rk):hover :is(.hf-art__cta, .g2-syt__cta, .hf-nadzor__pdf-a, .hf-rk__cta, .g2-tab__l) > span,
+  :root.hf:not(.v3) :is(.cl-gr__wiecej, .hf-okruszki__a, .footer-nav__a, .footer__link, .footer__meta a, .v2-appr__no, .legal__tab, .ck-stopka__linki a, .pr-nav__lista > li > a,
+    .hf-spis a):hover,
+  :root.hf:not(.v3) :is(.of-kf__wiecej > summary, .dza-tel):hover :is(span, .dza-tel__nr) { text-decoration: none; }
+  /* spis treści ma własny wskaźnik (kreska ::before) — hover = kolor, bez linii; „Pokaż dane spółki” (O firmie) — ton powierzchni wiersza */
+  :root.hf:not(.v3) .of-kf__wiecej > summary { transition: background-color var(--hf-t-ton) var(--hf-ease); }
+  :root.hf:not(.v3) .of-kf__wiecej > summary:hover { background-color: var(--hf-karta-hover); }
+  :root.hf:not(.v3) .kr-btn--ciemny.hf-btn--obrys:hover { text-decoration: none; }   /* Kariera: ciemny przycisk — ton tła bez linii */
+  /* przycisk tekstowy z własnym ::before (certyfikaty: pole trafienia) — ton w tle elementu */
+  :root.hf:not(.v3) .ce-szcz-btn:hover { background-color: var(--hf-ton); }
+  /* pigułka AOG w top barze: ton nałożony na jej własne tło (obrys i promień bez zmian) */
+  :root.hf:not(.v3) .hf-pill-aog { transition: box-shadow var(--hf-t-ton) var(--hf-ease); }
+  :root.hf:not(.v3) .hf-pill-aog:hover { box-shadow: inset 0 0 0 100vmax var(--hf-ton-e, var(--hf-ton)); }
+  /* zakładki prawne w stopce mają własne tło — ton w tle (także wybrana) */
+  :root.hf:not(.v3) .site-footer .legal__tab[aria-selected="true"]:hover { background: var(--hf-ton); }
+}
+/* wciśnięcie: 8 % w tej samej warstwie (nie dwa tła naraz) */
+:root.hf:not(.v3) :is(.hf-link, .hf-nav__item > a, .hf-nav__btn, .hf-nav__link, .hf-nav__wyloguj, .hf-topbar__item, .hf-topbar__aog, .hf-topbar__lang a, .hf-nav__lang a,
+  .hf-okruszki__a, .hf-ak__link, .hf-ak__wiecej, .hf-aog__kopiuj, .footer-nav__a, .footer__link, .footer__meta a, .v2-appr__no, .hf-widoki a,
+  .ck-tbtn, .sl-gr__wiecej, .cl-gr__wiecej, .ck-wstecz, a.ck-krok__in, .ck-nav__zal, .ck-nav__pomoc, .wpk-pkt__a, .ul-pan__a):not(:disabled):active { background: none; }
+:root.hf:not(.v3) :is(.hf-link, .hf-nav__item > a, .hf-nav__btn, .hf-nav__link, .hf-nav__wyloguj, .hf-topbar__item, .hf-topbar__aog, .hf-topbar__lang a, .hf-nav__lang a,
+  .hf-okruszki__a, .hf-ak__link, .hf-ak__wiecej, .hf-aog__kopiuj, .footer-nav__a, .footer__link, .footer__meta a, .v2-appr__no, .hf-widoki a,
+  .ck-tbtn, .sl-gr__wiecej, .cl-gr__wiecej, .ck-wstecz, a.ck-krok__in, .ck-nav__zal, .ck-nav__pomoc, .wpk-pkt__a, .ul-pan__a):not(:disabled):active::before,
+:root.hf:not(.v3) .hf-nav .hf-panel a:active > span:first-child::before {
+  opacity: 1; background: var(--hf-wcisk-e, var(--hf-wcisk)); transition-duration: var(--hf-t-wcisk);
+}
+
+/* (3) akordeon: hover = ton 4 % całego wiersza pytania (od linii do linii, 16 px poza kolumnę jak podświetlenie kotwicy); otwarcie bez zmian */
+:root.hf:not(.v3) .hf-ak__btn::before {
+  content: ""; position: absolute; inset: 0 -16px; z-index: -1; background: var(--hf-karta-hover); opacity: 0; transition: opacity var(--hf-t-ton) var(--hf-ease); pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) { :root.hf:not(.v3) .hf-ak__btn:hover::before { opacity: 1; } }
+:root.hf:not(.v3) .hf-ak__btn:active::before { opacity: 1; background: var(--hf-wcisk); transition-duration: var(--hf-t-wcisk); }
+
+/* (5) bieżące miejsce w stopce: węzeł 4 × 4 px przed etykietą (pionowa lista) */
+:root.hf:not(.v3) .footer-nav__a[aria-current="page"]::after {
+  content: ""; position: absolute; left: -12px; top: 50%; width: var(--hf-wezel); height: var(--hf-wezel); margin-top: calc(var(--hf-wezel) / -2); background: currentColor;
+}
+
+/* (6) fokus: jeden obrys 2 px, odstęp 2 px (bez podkreślenia — żółte przyciski w hf-motyw.css) */
+:root.hf:not(.v3) :is(.hf-link, .ck-tbtn, .hf-okruszki__a, .footer-nav__a, .footer__link, .footer__meta a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* (8) ogranicz ruch: strzałki stoją; ton i kolor zostają (pomagają zrozumieć stan) */
+@media (prefers-reduced-motion: reduce) {
+  :root.hf:not(.v3) :is(.hf-link, .hf-btn, .hf-art, .hf-kafel-link, .hf-panel a) .hf-ik { transition: none; }
+  :root.hf:not(.v3) :is(.hf-link, .hf-btn, .hf-art, .hf-kafel-link, .hf-panel a):hover .hf-ik { transform: none; }
+}
+/* 27.10 (prośba usera): widżet „Strony projektu” — zielona kropka po lewej = strona wgrana dla klienta (U_KLIENTA w serwis_hf.py, tylko lokalnie) */
+.hf .hf-mapa__kl { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #1E9E5A; vertical-align: 1px; flex: none; }
+.hf .hf-mapa__poz.is-zazn .hf-mapa__kl { background: #5FD394; }
+
+/* ── 576 (29.10 a, uwaga usera „czy jak wybieramy w tabie dłuższą etykietę, to możemy smooth animować tabów?”): WSPÓLNY suwak zakładek ──
+   Zachowanie i rejestr grup: assets/js/hf-zakladki.js (stopka „Dane spółek”, ceny brutto / netto, kategoria licencji, chipy hf.chipy).
+   Suwak .hf-suwak = wygląd aktywnego elementu (styl inline z JS), aktywny element [data-hf-suwak-akt] = wygląd nieaktywnego (--hf-suwak-n-*);
+   !important tylko tu: wyłącza dekorację aktywnego, którą arkusze stron nadają selektorami 0,4–0,5 (bez dotykania arkuszy stron).
+   Ruch: transform 240 ms --hf-ease-ruch (WAAPI); kolor etykiet w tym czasie idzie tym samym czasem i krzywą ([data-hf-suwak-ruch]). */
+.hf [data-hf-suwak] > .hf-suwak { position: absolute; top: 0; left: 0; z-index: 0; box-sizing: border-box; margin: 0; padding: 0; border-style: solid; list-style: none;
+  pointer-events: none; transform-origin: 0 0; scroll-snap-align: none; }
+.hf .hf-suwak[hidden] { display: none; }
+.hf [data-hf-suwak-tryb="nad"] > .hf-suwak { z-index: 2; }   /* nieaktywne mają własne tło — suwak (sam obrys) nad nimi */
+.hf [data-hf-suwak-tryb="pod"][data-hf-suwak] [data-hf-suwak-el] { position: relative; z-index: 1; }   /* wypełnienie pod etykietami */
+.hf [data-hf-suwak][data-hf-suwak-tryb="pod"] [data-hf-suwak-akt] { background-color: var(--hf-suwak-n-bg) !important; }
+.hf [data-hf-suwak] [data-hf-suwak-akt] { border-color: var(--hf-suwak-n-obrys) !important; box-shadow: var(--hf-suwak-n-cien) !important; }
+.hf [data-hf-suwak-cisza] [data-hf-suwak-el] { transition: none !important; }
+.hf [data-hf-suwak-ruch]:not([data-hf-suwak-odb]) [data-hf-suwak-el] { transition: color 240ms var(--hf-ease-ruch) !important; }
+/* odbitka (ciemne wypełnienie, jasny tekst — kategoria licencji): kopia etykiet w kolorze aktywnym nad elementami, przycięta do suwaka (JS) */
+.hf [data-hf-suwak] > .hf-suwak-odb { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.hf .hf-suwak-odb[hidden], .hf :not([data-hf-suwak]) > .hf-suwak-odb { display: none; }
+.hf .hf-suwak-odb__e { position: absolute; top: 0; left: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  border-style: solid; border-color: transparent; white-space: nowrap; }
+.hf [data-hf-suwak][data-hf-suwak-odb] [data-hf-suwak-akt] { color: var(--hf-suwak-n-kolor) !important; }
+/* rezerwacja szerokości pogrubionej etykiety (aktywna 500, nieaktywna 400): niewidoczna kopia 500 w drugim wierszu siatki o wysokości 0 */
+.hf [data-hf-et] { display: inline-grid; grid-template-rows: auto 0; justify-items: center; }
+.hf [data-hf-et]::before { content: attr(data-hf-et); grid-row: 2; height: 0; overflow: hidden; visibility: hidden; font-weight: 500; white-space: nowrap; pointer-events: none; -webkit-user-select: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .hf [data-hf-suwak-ruch] [data-hf-suwak-el] { transition: none !important; } }
+
+/* 10.11 (uwaga usera): telefon i e-mail w stopce obok siebie na telefonie; przy 320 px zawijają się pod siebie. Landing (html.v3) bez zmian. */
+@media (max-width: 47.9375em) {
+  :root.hf:not(.v3) .footer-radar .footer-short__contact { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 24px; row-gap: 8px; }
+}

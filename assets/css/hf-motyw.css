@@ -1,0 +1,906 @@
+/* =====================================================================
+   hf-motyw.css — język „hf”: hero z Figmy 414:3910 „Poprawki po spotkaniu 1A” (8.10.2026)
+   Wspólny dla strony głównej v2 (.g2) i landingu v3 (.v3). Każdy selektor w zakresie :root.hf / .hf
+   (lint w _narzedzia/straznik-v1.py) — v1 i landing-v2 nie ładują tego pliku.
+   Plan: _koncepcje/I-figma-hf/PLAN.md; specyfikacja: SPECYFIKACJA-FIGMA.md.
+   Wartości 1920 → 1440 skalowane ×0,75 przez clamp(min, px/19,2 vw, max).
+   --------------------------------------------------------------------- */
+
+/* Neue Haas Grotesk Display Pro: 400 Roman, 500 Medium, 700 Bold (600 → 700) */
+@font-face { font-family: "A4J NHG Display"; src: url("../fonts/hf/nhg-display-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap;
+  size-adjust: 100%; ascent-override: 93%; descent-override: 20%; line-gap-override: 0%; }
+@font-face { font-family: "A4J NHG Display"; src: url("../fonts/hf/nhg-display-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap;
+  size-adjust: 100%; ascent-override: 93%; descent-override: 20%; line-gap-override: 0%; }
+@font-face { font-family: "A4J NHG Display"; src: url("../fonts/hf/nhg-display-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap;
+  size-adjust: 100%; ascent-override: 93%; descent-override: 20%; line-gap-override: 0%; }
+/* 21.10c (uwaga usera „Ogarnij lepsze spasowanie fontów przed załadowaniem”): font zastępczy dopasowany metrycznie do NHG — zanim przyjdzie
+   woff2 (font-display: swap), tekst stoi w Arialu przeskalowanym tak, żeby szerokość wierszy i pudełka linii były jak w NHG, więc podmiana
+   prawie nie przesuwa układu (CLS). Pomiar Playwright (21.10): 1) korpus ~15 tys. znaków (strona główna v2, Kontakt, Wiedza; 100 px, bez
+   światła) NHG / Arial = 400: 0,933 · 500: 0,968 (Arial nie ma Medium → Regular) · 700: 0,944 (Arial Bold); 2) korekta na stronach — ~1000
+   akapitów, nagłówków i linków 6 stron hf w jednym wierszu z ich stylem (światło, odstęp słów), suma szerokości fallback / NHG → 1:
+   400: 92,81 % · 500: 96,65 % · 700: 93,9 % (700 z proporcji 400; na stronach brak tekstu 700) — suma szerokości ±0,02 %. 3) 400 i 700 obniżone
+   o ~1 % do 91,8 / 92,9 % (tekst ciągły ~1 % węższy): wersaliki i cyfry NHG są względnie węższe niż w Arialu (BSI · NDT · CAMO: 0,90 vs 0,93), więc
+   przy optimum średnim H1 strony głównej przy 390 („obsługa, CAMO, BSI, NDT,”) łamał się o wiersz więcej (CLS podmiany 0,056); przy 91,8 %
+   nie (0,0002), a na Kontakcie i Wiedzy CLS bez zmian. Wcześniej (Inter / Inter Fallback) elementy różniły się średnio o 2,5 – 4,5 %.
+   Metryki pionowe = NHG (93 / 20 / 0 % stopnia), podzielone przez size-adjust (Chrome i Firefox mnożą override przez size-adjust).
+   local(): Arial (macOS, Windows), Liberation Sans / Arimo (Linux — metrycznie zgodne z Arialem, te same wartości). Android (Roboto) —
+   bez dopasowania (brak fontu do pomiaru), dalej stos Intera. Światło (--hf-ls …) jest w em/px stopnia, więc działa tak samo w obu krojach.
+   font-display zostaje swap (nie optional): optional przy pierwszej wizycie na wolnym łączu zostawia Arial na całą odsłonę — w projekcie,
+   którego charakter niesie krój, to gorsze niż podmiana, która przy dopasowanych metrykach prawie nic nie przesuwa; 400 i 500 mają preload
+   w <head> (hf.FONT_PRELOAD), więc zwykle zdążą przed pierwszym malowaniem. */
+@font-face { font-family: "A4J NHG Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"); font-weight: 400; font-style: normal;
+  size-adjust: 91.8%; ascent-override: 101.31%; descent-override: 21.79%; line-gap-override: 0%; }
+@font-face { font-family: "A4J NHG Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"); font-weight: 500; font-style: normal;
+  size-adjust: 96.65%; ascent-override: 96.22%; descent-override: 20.69%; line-gap-override: 0%; }
+@font-face { font-family: "A4J NHG Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"); font-weight: 600 700; font-style: normal;
+  size-adjust: 92.9%; ascent-override: 100.11%; descent-override: 21.53%; line-gap-override: 0%; }
+
+:root.hf {
+  /* krój (12.10): Neue Haas Grotesk Display Pro (lokalnie, licencja desktop — przed publikacją licencja web albo powrót do Intera: ?font=inter).
+     14.10 (uwaga usera „mam Inter — ogarnij NHG”): koniec upodabniania do Intera (było size-adjust 105 %, metryki 98/23/0, +0,04 em światła wszędzie,
+     +0,06 em spacji). Teraz NHG we własnym rozmiarze (size-adjust 100 %: x-height 0,517, wersaliki 0,715 — Inter 0,546 / 0,727) i własnym rysunku światła:
+     · metryki pionowe 93 / 20 / 0: asc − desc ≈ wersalik → wersaliki i cyfry na środku pudełka (pomiar: 14 px ±0, 16 px +0,3 px po zaokrągleniu Chrome);
+     · światło = X · --hf-lsk + --hf-ls: X to wartość z Figmy/Intera w regule, --hf-lsk .5 ściska rozrzut o połowę, --hf-ls = .33px − .0025em rośnie
+       w drobnych stopniach (13 px +0,023 em, 14 +0,021, 16 +0,018, 20 +0,014, 24 +0,011, 40 +0,006, 66 +0,0025) — Display jest ciasny w tekście;
+       wynik: H1 66 ≈ −0,025 em, H2 40 ≈ −0,019, H3 24 ≈ −0,004, tekst 16 ≈ +0,013, UI 14 ≈ +0,016–0,021, wersaliki 13–14 ≈ +0,043–0,046;
+     · tokeny v1 (--ls-text, --ls-ui …, Inter −0,02…−0,05 em) przez --hf-lsk-v1 .2 (v1 stroił je pod Inter w tekście);
+     · spacja --hf-ws = .02em + .4px (spacja NHG Display 0,159 em; w tekście ~+0,045 em, w H1 ~+0,026 em).
+     · --hf-ls-stare (.04em = dawne stałe światło) tylko w wartościach zatwierdzonych przez usera na starej bazie: data hero D (+0,02 em), tytuły wydarzeń (−0,03 em).
+     ?font=inter: --hf-ls 0, oba mnożniki 1, --hf-ws 0, --hf-ls-stare 0 → dokładnie dawne wartości Intera (interlinie też, blok [data-hf-font="inter"] niżej). */
+  --hf-font-inter: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --hf-font: 'A4J NHG Display', 'A4J NHG Fallback', var(--hf-font-inter); --font-sans: var(--hf-font); --hf-ls: calc(.33px - .0025em); --hf-lsk: .5; --hf-lsk-v1: .2; --hf-ws: calc(.02em + .4px); --hf-ls-stare: .04em;
+  --ls-display: calc(-.0625em * var(--hf-lsk) + var(--hf-ls)); --ls-40: calc(-.062em * var(--hf-lsk) + var(--hf-ls)); --ls-32: calc(-.055em * var(--hf-lsk) + var(--hf-ls)); --ls-24: calc(-.058em * var(--hf-lsk) + var(--hf-ls));   /* tokeny v1 — nagłówki */
+  --ls-text: calc(-.05em * var(--hf-lsk-v1) + var(--hf-ls)); --ls-ui: calc(-.045em * var(--hf-lsk-v1) + var(--hf-ls)); --ls-button: calc(-.03em * var(--hf-lsk-v1) + var(--hf-ls)); --ls-micro: calc(-.02em * var(--hf-lsk-v1) + var(--hf-ls)); --ls-reading: calc(-.05em * var(--hf-lsk-v1) + var(--hf-ls)); --ls-20m: calc(-.04em * var(--hf-lsk-v1) + var(--hf-ls)); --ls-20: calc(-.045em * var(--hf-lsk-v1) + var(--hf-ls)); --ls-16: calc(-.045em * var(--hf-lsk-v1) + var(--hf-ls)); --ls-14m: calc(-.04em * var(--hf-lsk-v1) + var(--hf-ls));   /* tokeny v1 — tekst */
+  --hf-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --hf-ease-ruch: cubic-bezier(0.77, 0, 0.175, 1);   /* 14.10: ruch na ekranie (wskaźniki zaznaczenia) — silny ease-in-out skilla animate; było tylko w v3-book-q.css */
+
+  /* kolory bazowe */
+  --hf-yellow: #FAB72C; --hf-yellow-hover: #FFCD5C; --hf-yellow-active: #E1A82C;   /* 27.10 c (kierunek A): hover #FBC045 → #FFCD5C (ΔL* +2,4 → +6,1; petrol 10,2 : 1) */
+  --hf-petrol: #032A34; --hf-night: 7, 13, 15; --hf-scene: #0A1215;
+  --hf-ink: #041114; --hf-page: #F4F6F6; --hf-page-rgb: 244, 246, 246;   /* tło jasnych sekcji: jasnoniebieskie #F4F6F6 (12.10: powrót z ciepłego #F6F5F0 z D-1 9.10; wcześniej #FFFEF8 jak v1); hf-tlo.js nadpisuje obie */
+  /* 14.10 (uwaga usera „delikatniejszy kolor niż biały na kartach”): tło kart, paneli hf-pan i białych zakładek. #FAFBFB = L* 98,5
+     (biel 100, tło strony 96,7): 1,5 % ciemniej od bieli w jasności percepcyjnej, ~45 % drogi do tła, ten sam chłodny odcień (R o 1 niżej
+     niż G/B jak w #F4F6F6). Karta zostaje jaśniejsza od tła (+1,8 L*); atrament 18,5 : 1, --hf-on-light-4 5,75 : 1. Pola formularzy zostają #FFF. */
+  --hf-karta: #FAFBFB;
+  /* 14.10 (W11, Z7: żółty tylko w CTA): tło luki danych „[…]” / .is-placeholder — szare jak .hf-luka-w, nigdy żółte. Na ciemnym (hero, top bar
+     nad zdjęciem, .hf-ciemny) 14 % bieli, na jasnym 6 % atramentu (blok tonu jasnego niżej). */
+  --hf-luka-bg: rgba(255, 255, 255, .14);
+  /* 14.10 (W3, Z13 „bez przezroczystości”): :active linków i kontrolek tekstowych = tło 8 % atramentu (na ciemnym 12 % bieli) zamiast opacity .72 */
+  --hf-wcisk: rgba(4, 17, 20, .08);
+  --hf-aog: #DC4949; --hf-aog-bg: rgba(220, 73, 73, .16); --hf-aog-line: rgba(221, 130, 130, .72);
+  --hf-line-light: rgba(4, 17, 20, .16); --hf-ctl-line-light: rgba(4, 17, 20, .56);
+  /* stany (9.10, checkout — PLAN J 3.3): błąd D-5 = #A3122A (≥ 7:1 na #F4F6F6), ok tylko jako ikona, wybór D-6 = atrament (?wybor=petrol w kasie) */
+  --hf-error: #A3122A; --hf-error-rgb: 163, 18, 42; --hf-ok: #1D6B47; --hf-wybor: var(--hf-ink); --hf-disabled: .48;
+  --hf-on-light-1: #041114; --hf-on-light-2: rgba(4, 17, 20, .80); --hf-on-light-3: rgba(4, 17, 20, .72); --hf-on-light-4: rgba(4, 17, 20, .64);
+
+  /* role tonu hero (ciemny = jak w Figmie; jasny pod [data-hf-ton="jasny"]) */
+  --hf-t1: #FFF; --hf-t2: rgba(255, 255, 255, .80); --hf-t3: rgba(255, 255, 255, .72); --hf-t4: rgba(255, 255, 255, .65); --hf-t5: rgba(255, 255, 255, .50);
+  --hf-line: rgba(255, 255, 255, .16); --hf-sep: rgba(255, 255, 255, .22); --hf-sep-2: rgba(255, 255, 255, .32);
+  --hf-ctl-line: rgba(255, 255, 255, .40);      /* Figma .24 = 2,16:1 — podniesione do AA (D8) */
+  --hf-glass-1: rgba(255, 255, 255, .16); --hf-glass-2: rgba(255, 255, 255, .02); --hf-glass-line: rgba(255, 255, 255, .28);
+  --hf-tab-warm: #2E393B; --hf-tab-cold: #0B2C35; --hf-tab-text: #FFF;   /* zakładki kryjące (8.10: bez przezroczystości i bez żółtego) */
+  --hf-bar-bg: rgba(0, 0, 0, .04); --hf-focus: #FFF;
+  --hf-crosshair: rgba(255, 255, 255, .64);   /* 13.10 ozdobniki: „+” na zdjęciu hero (było #FFF) */
+
+  /* typografia — skala 9 stopni + display (13.10, Q-feedback C2: _koncepcje/Q-feedback-moodboard/czytelnosc.md, skala.html).
+     Każdy font-size w arkuszach hf = jeden z tych tokenów; wyjątki tylko grafika (flagi, podgląd karty, klapki 404, kartka kalendarza).
+     ≥ 768 px wartości 1440 (bez wzrostu do 1920), < 768 px wartości 375 (blok @media niżej). Grubości 400 / 500 (300 tylko cyfry display). */
+  /* interlinie 14.10 (NHG Display: mniejsza x-height niż Inter → ten sam odstęp wygląda luźniej): tekst 24 → 23 (1,44), lead 28 → 26 (1,44),
+     h4 26 → 24 (1,2), h3 30 → 27 (1,125), h2s 38 → 36 (1,125), h1 52 → 50 (1,04); etyk, ui i h2 bez zmian (16 / 20 / 44); < 768 px niżej */
+  --hf-fs-etyk: 0.8125rem;   --hf-lh-etyk: 1rem;    /* TYLKO etykiety wersalikami, liczniki, drobny druk prawny */
+  --hf-fs-ui: 0.875rem;     --hf-lh-ui: 1.25rem;      /* top bar, okruszki, etykiety pól, podpisy, stopka, plakietki, gęste tabele */
+  --hf-fs-tekst: 1rem;  --hf-lh-tekst: 1.4375rem;   /* treść, opisy kart i kafli, linki, pola, tabele */
+  --hf-fs-lead: 1.125rem;   --hf-lh-lead: 1.625rem;    /* lead, treść artykułu i dokumentów, pytania FAQ, tytuły kafli */
+  --hf-fs-h4: 1.25rem;     --hf-lh-h4: 1.5rem;      /* tytuły kart, dane kontaktowe stopki */
+  --hf-fs-h3: 1.5rem;     --hf-lh-h3: 1.6875rem;      /* H3, nagłówki formularzy, kategorie FAQ */
+  --hf-fs-h2s: 2rem;    --hf-lh-h2s: 2.25rem;     /* H2 w dokumentach, H1 kasy, duży telefon */
+  --hf-fs-h2: 2.5rem;     --hf-lh-h2: 2.75rem;      /* H2 sekcji */
+  --hf-fs-h1: 3rem;     --hf-lh-h1: 3.125rem;      /* H1 wszystkich podstron (D-Q2: 48 wszędzie) */
+  --hf-fs-display: clamp(2.5rem, 4.5833vw, 5.5rem); /* H1 hero strony głównej, liczby, monogramy (≤ 3 na stronę); 66 przy 1440 */
+  --hf-ls-label: .005em;   /* 13.10 (uwaga usera „Company* — za mały letter-spacing o 0,5 %”): DOPŁATA do światła etykiet pól — letter-spacing: calc(X + var(--hf-ls) + var(--hf-ls-label)); 14.10: etykiety dostają też bazę --hf-ls (14 px +0,021 + 0,005 = +0,026 em) — relacja „+0,5 % ponad tekst” zostaje */
+
+  /* ozdobniki (13.10, uwaga usera „delikatniejsze linie i +”): linie dekoracyjne jaśniejsze niż funkcjonalne (obrys pól, separatory tabel,
+     fokus zostają na --hf-line-light / --hf-ctl-line-light); celownik „+” mniejszy i cieńszy — pudełko 13 px zostaje (pozycje bez zmian), rysunek 9 × 1 px */
+  --hf-linia-ozd: rgba(4, 17, 20, .09);             /* rama strony, linie siatki, arkusze, bilety (było .16 = --hf-line-light) */
+  --hf-linia-ozd-ciemna: rgba(255, 255, 255, .09);  /* rama wewnętrzna obiektów ciemnych (było .12) */
+  --hf-celownik-kolor: rgba(4, 17, 20, .36);        /* „+” na jasnym (było .56) */
+  --hf-celownik-kolor-ciemny: rgba(255, 255, 255, .40);   /* „+” w obiektach ciemnych (było .56) */
+  --hf-celownik-ramie: 9px;                         /* długość ramienia „+” (było 13) */
+  --hf-celownik-grub: 1px;                          /* grubość (było 1,2) */
+
+  /* 26.10 (audyt spójności, pakiet A — _koncepcje/Z-audyt-spojnosci/PLAN-WDROZENIA.md, decyzje usera 26.10):
+     G4 hover karty-linku = tło karty ciemnieje o ok. 4 % — nakładka na tło karty (inset box-shadow albo tło przezroczystej komórki),
+        strzałka +2 px; bez zmiany obrysu i bez podkreślania tytułu. Na granacie (.hf-granat) token przechodzi na biel .06.
+     G3 duża liczba z podpisem = wzór „pas w liczbach” (O firmie .of-lb__wart): 400, H2 (40 px) od 600 px, H2s na telefonie, −.05 em.
+     G2 siatka jasnych „+” co 48 px na granacie (kadr zastępczy karty realizacji; było --rz-krzyze-jasne tylko w hf-realizacje.css). */
+  --hf-karta-hover: rgba(4, 17, 20, .04);
+  --hf-karta-hover-ciemna: rgba(255, 255, 255, .06);
+  --hf-liczba-fs: var(--hf-fs-h2); --hf-liczba-lh: var(--hf-lh-h2); --hf-liczba-ls: calc(-.05em * var(--hf-lsk) + var(--hf-ls));
+  --hf-krzyze-jasne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 19.5v9M19.5 24h9' fill='none' stroke='%23FFFFFF' stroke-opacity='.22'/%3E%3C/svg%3E");
+  --rz-krzyze-jasne: var(--hf-krzyze-jasne);
+  /* 27.10 c — mikrointerakcje, KIERUNEK A „Linie są siatką, interakcja jest tonem” (wybór usera z propozycje-2710b-mikrointerakcje.html#mi-kierunek).
+     Linie rysuje tylko układ. Element reaguje tonem pod sobą (etykiety 6 % atramentu, na ciemnym 8 % bieli; powierzchnie 4 % = --hf-karta-hover),
+     strzałką (+2 px) i obrysem fokusu z klawiatury. Podkreślenie zostaje wyłącznie przy linkach w zdaniu: 1 px w 32 % (styl numeru telefonu
+     z Kontaktu), odstęp .25 em stały, hover = kolor tekstu. Wciśnięcie 8 % (--hf-wcisk; na ciemnym 12 % bieli). Bieżące miejsce = węzeł 4 × 4 px.
+     Czasy: ton i kolor 150 ms, strzałka 200 ms, wciśnięcie 100 ms — jedna krzywa --hf-ease. Reguły: blok „Mikrointerakcje 27.10 c” na końcu
+     hf-sekcje.css (ładowany po tym pliku) + nawigacja i przyciski niżej. */
+  --hf-ton: rgba(4, 17, 20, .06); --hf-ton-ciemny: rgba(255, 255, 255, .08); --hf-wcisk-ciemny: rgba(255, 255, 255, .12);
+  --hf-ton-hero: var(--hf-ton-ciemny); --hf-wcisk-hero: var(--hf-wcisk-ciemny);   /* top bar i pasek nad ciemnym hero (ton jasny → jak na jasnym, niżej) */
+  --hf-link-linia: rgba(4, 17, 20, .32); --hf-link-linia-ciemna: rgba(255, 255, 255, .40); --hf-link-offset: .25em;
+  --hf-pole-x: 8px; --hf-pole-y: 4px; --hf-wezel: 4px;
+  /* 27.10 e (uwaga usera „Labele dajmy o 2 px bliżej elementów”): odstęp etykieta / legenda → pole, lista, grupa wyboru, przełącznik (było 8 px).
+     Jedno pokrętło: hf-pola.css (etykieta, podpowiedź → pole = +2, komunikat → pole) i lokalne etykiety stron liczą od tego tokenu (np. +4 px = dawne 12). */
+  --hf-et-odstep: 6px;
+  --hf-t-ton: 150ms; --hf-t-strz: 200ms; --hf-t-wcisk: 100ms;
+  /* 27.10 c — ruch menu (propozycja B z propozycje-2710b-menu.html + minimalny stagger): krzywa szuflady ze skilla animate; --hf-menu-x = mnożnik
+     czasu tylko do oceny ruchu (zrzuty klatek, „zwolnij 5×”), w produkcji nieustawiony = 1 */
+  --hf-ease-szuflada: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* siatka i rytm (1920 / 1440) */
+  --hf-margin: clamp(16px, 4.5833vw, 88px);    /* 88 / 66 */
+  --hf-inset: clamp(16px, 2.5vw, 48px);        /* 48 / 36 — linie ramy */
+  --hf-col-text: min(949px, 49.43vw);
+  --hf-hero-pt: clamp(40px, 4.5833vw, 88px);
+  --hf-stack: clamp(16px, 1.25vw, 24px);
+  --hf-gap-cta: clamp(32px, 2.5vw, 48px);
+  --hf-gap-cards: clamp(48px, 4.5833vw, 88px);
+  --hf-gap-foot: clamp(24px, 2.0833vw, 40px);
+  /* 14.10 (uwaga usera „trochę węższy navbar”): nawigacja 79 → 64 px, top bar 59 → 52 px, nagłówek 138 → 116 px — wszędzie (1440 i 375).
+     64 = 8 × 8: przycisk w pasku 40 px (pole dotyku 44) ma po 12 px powietrza, linki menu 36 px po 14 px, logo 15,75–20 px ≥ 22 px;
+     top bar wyraźnie niższy od nawigacji (52 : 64), pigułka AOG 34 px ma po 9 px. Wszystkie offsety (sticky, kotwice, hero) idą za tokenami.
+     Kasa (.ck) i konto (.kt) mają własną treść nagłówka aplikacji, ale od D1 (14.10) tę samą wysokość 64 px. */
+  --hf-topbar-h: 45px; --hf-nav-h: 64px; --hf-header-h: calc(var(--hf-topbar-h) + var(--hf-nav-h));
+  --hf-logo-h: clamp(15.75px, calc(3px + 0.8854vw), 20px);
+  --hf-blur: 12px;
+
+  /* przemapowanie tokenów legacy (tylko w zakresie hf) */
+  --v2-mono: var(--font-sans);
+  --k4-page: var(--hf-page);                   /* resztki v1 idą za tłem z widżetu */
+  --k4-panel: #EEF1F1; --k4-tile-b: #EEF1F1; --k4-bar: #E9EDEE; --k4-bar-line: #DDE3E4; --k4-hairline: #DDE3E4;   /* 12.10: tinty do jasnoniebieskiego tła (9.10 były ciepłe #EFEEE8 / #EBE9E2 / #E0DDD4) */
+  --size-header: var(--hf-nav-h);
+  --header-gap: 0px;
+  --space-section: clamp(88px, calc(16px + 8.333vw), 176px);
+}
+@media (min-width: 120.0625em) { :root.hf { --hf-margin: max(88px, calc((100vw - 1744px) / 2)); } }
+@media (max-width: 37.4375em) { :root.hf { --hf-liczba-fs: var(--hf-fs-h2s); --hf-liczba-lh: var(--hf-lh-h2s); } }   /* G3: jak .of-lb__wart w kontenerze < 37,5 em */
+:root.hf.v3 { --hf-header-h: var(--hf-nav-h); --hf-col-text: min(1000px, 52vw); }
+/* 27.10 c (kierunek A, R8 „jedna krzywa”): przejścia v1 (style.css: linki, pola, zakładki spółek w stopce — 120 ms cubic-bezier(.2, 0, 0, 1))
+   w zasięgu hf idą za tokenami mikrointerakcji — 150 ms --hf-ease; landing v3 (zaakceptowany 1 : 1) bez zmian */
+:root.hf:not(.v3) { --dur-1: var(--hf-t-ton); --ease-enter: var(--hf-ease); }
+/* skala typografii < 768 px (wartości 375): stopnie tekstowe bez zmian, nagłówki o stopień mniejsze */
+@media (max-width: 47.9375em) {
+  :root.hf { --hf-fs-h3: 1.375rem; --hf-lh-h3: 1.5625rem; --hf-fs-h2s: 1.625rem; --hf-lh-h2s: 1.875rem; --hf-fs-h2: 1.875rem; --hf-lh-h2: 2.125rem; --hf-fs-h1: 2.25rem; --hf-lh-h1: 2.375rem; }
+}
+/* tokeny typografii v1 (style.css, kierunek-4.css) w zakresie hf → stopnie skali (sekcje przejęte z v1 na landingu i w stopce) */
+:root.hf {
+  --fs-micro: var(--hf-fs-etyk); --fs-ui: var(--hf-fs-ui); --fs-body: var(--hf-fs-tekst); --fs-intro: var(--hf-fs-h4); --fs-lead: var(--hf-fs-h4);
+  --fs-h3: var(--hf-fs-h3); --fs-h2: var(--hf-fs-h2); --fs-number-md: var(--hf-fs-h2s); --fs-number-lg: var(--hf-fs-h2);
+  --fs-display: var(--hf-fs-h1); --fs-display-xl: var(--hf-fs-display);
+}
+
+/* ton jasny hero (D3 = c: ?ton=jasny) — ta sama kompozycja na jasnym tle */
+:root.hf[data-hf-ton="jasny"] {
+  --hf-t1: #041114; --hf-t2: rgba(4, 17, 20, .80); --hf-t3: rgba(4, 17, 20, .72); --hf-t4: rgba(4, 17, 20, .64); --hf-t5: rgba(4, 17, 20, .64);
+  --hf-line: rgba(4, 17, 20, .16); --hf-sep: rgba(4, 17, 20, .22); --hf-sep-2: rgba(4, 17, 20, .32);
+  --hf-ctl-line: rgba(4, 17, 20, .56);
+  --hf-glass-1: var(--hf-karta); --hf-glass-2: var(--hf-karta); --hf-glass-line: rgba(4, 17, 20, .16);   /* 14.10 (W4, Z5): było #FFF */
+  --hf-tab-warm: var(--hf-karta); --hf-tab-cold: #E3EAEC; --hf-tab-text: #041114;
+  --hf-bar-bg: rgba(var(--hf-page-rgb), .92); --hf-focus: #041114; --hf-crosshair: var(--hf-celownik-kolor);   /* 13.10: było .64 */
+  --hf-aog-bg: rgba(220, 73, 73, .10); --hf-aog-line: #DC4949;
+  --hf-luka-bg: rgba(4, 17, 20, .06);   /* W11 */
+  --hf-ton-hero: var(--hf-ton); --hf-wcisk-hero: var(--hf-wcisk);   /* 27.10 c: top bar / pasek na jasnym */
+}
+
+:root.hf { background: var(--hf-page); }
+.hf body { background: var(--hf-page); font-family: var(--hf-font); letter-spacing: var(--hf-ls); }
+/* 30.10 (Przeglądarki, KONCEPCJA 620 — decyzja A1 B ze strony akceptacja-2910): jasne strony = jasny schemat także na <html>.
+   style.css (ciemny landing) ustawia :root { color-scheme: dark } — pasek przewijania okna (Edge/Chrome na Windows) i natywne elementy poza
+   <body> były ciemne na jasnej stronie. Tylko strony z body[data-surface="light"]; landing i strony ciemne bez zmian. */
+:root.hf:has(> body[data-surface="light"]) { color-scheme: light; }
+/* 27.10 b (uwaga usera: „jak mamy wyższy ekran niż content […] linie po lewej i prawej, te layoutowe, powinny iść do końca”): strona ma co najmniej
+   wysokość okna — <main> rośnie, stopka stoi przy dolnej krawędzi, a pionowe linie ramy (::before / ::after na .hf-main / .hf-podstrona i na stopce,
+   top: 0; bottom: 0) biegną bez przerwy do dołu okna. Kolumna flex na <body>: przy treści wyższej od okna układ bez zmian (porównane dzieci <body>
+   na wszystkich stronach hf przy 1440 × 900 i 390 × 844). svh — na telefonie bez dodatkowego przewijania pod paskiem przeglądarki. */
+:root.hf body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+:root.hf body > .hf-main { flex: 1 0 auto; }
+/* ?font=inter — porównanie z poprzednim krojem (skrypt w <head>, hf.TON_SKRYPT) */
+:root.hf[data-hf-font="inter"] { --hf-font: var(--hf-font-inter); --hf-ls: 0em; --hf-lsk: 1; --hf-lsk-v1: 1; --hf-ws: 0em; --hf-ls-stare: 0em;
+  --hf-lh-tekst: 1.5rem; --hf-lh-lead: 1.75rem; --hf-lh-h4: 1.625rem; --hf-lh-h3: 1.875rem; --hf-lh-h2s: 2.375rem; --hf-lh-h1: 3.25rem; }   /* interlinie sprzed 14.10 (porównanie 1 : 1) */
+@media (max-width: 47.9375em) { :root.hf[data-hf-font="inter"] { --hf-lh-h3: 1.75rem; --hf-lh-h2s: 2rem; --hf-lh-h2: 2.25rem; --hf-lh-h1: 2.5rem; } }
+.hf body, .hf body * { word-spacing: var(--hf-ws); }
+/* 14.10 (NHG we własnym rysunku): twarde światło z arkuszy v1 (kierunek-4 / v2, strojone pod Inter, bez --hf-ls) → ta sama formuła co tokeny v1;
+   pod ?font=inter mnożniki = 1 i --hf-ls = 0, więc wartości są dokładnie jak w v1. Daty w kaflach #where (−0,04 em, decyzja usera) bez zmian. */
+.hf .ev-tile__place { letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }   /* wąskie kafle: „Orlando, Florida, USA” w 1 linii przy 1440 */
+.hf .book__intro .checklist li, .hf .book__intro .phone__note { letter-spacing: calc(-.02em * var(--hf-lsk-v1) + var(--hf-ls)); }
+.hf .book-step-panel .field label, .hf .book-step-panel .field legend { letter-spacing: calc(-.035em * var(--hf-lsk-v1) + var(--hf-ls)); }
+.hf .k4-chip { letter-spacing: calc(-.01em * var(--hf-lsk-v1) + var(--hf-ls)); }
+:root.hf .ev-tile--next .ev-tile__name { letter-spacing: calc(-.05em * var(--hf-lsk) + var(--hf-ls)); }
+/* czipy dnia i godziny Book: interlinia v1 1,4 (19,6 px) zostawiała cyfry 0,8 px nad środkiem — pełne 20 px = środek */
+.hf .chip__label { line-height: var(--hf-lh-ui); }
+
+/* ── ikony, fokus ───────────────────────────────────────────────────── */
+.hf .hf-ik { display: block; flex: none; }
+.hf .hf-hero :focus-visible, .hf .hf-topbar :focus-visible, .hf .hf-nav :focus-visible { outline: 2px solid var(--hf-focus); outline-offset: 2px; }
+
+/* ── top bar (45 px — 20.10, było 52, 14.10 59; przewija się ze stroną) ───────── */
+.hf .hf-topbar {
+  position: relative; z-index: 41; display: flex; justify-content: space-between; align-items: center;
+  height: var(--hf-topbar-h); padding: 0 var(--hf-margin); background: var(--hf-bar-bg); border-bottom: 1px solid var(--hf-line);
+  color: var(--hf-t1); font-size: var(--hf-fs-ui); line-height: 1rem;
+}
+.hf .hf-topbar a { color: inherit; text-decoration: none; }
+.hf .hf-topbar__l { display: flex; align-items: center; gap: 16px; }
+.hf .hf-topbar__r { display: flex; align-items: center; gap: 18px; }
+.hf .hf-topbar__aog { display: inline-flex; align-items: center; gap: 6px; padding-block: 4px; font-size: var(--hf-fs-ui); line-height: 1.0625rem; letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-topbar__aog .is-placeholder { color: inherit; background: var(--hf-luka-bg); }   /* 14.10 (W11): było żółte rgba(250, 183, 44, .22) */
+.hf .hf-topbar__item { display: inline-flex; align-items: center; gap: 7px; padding-block: 4px; }
+.hf .hf-topbar__sep { width: 1px; height: 14px; background: var(--hf-sep); }
+.hf .hf-topbar__lang { display: inline-flex; align-items: center; gap: 4px; }
+.hf .hf-topbar__lang > * { padding-block: 4px; }
+.hf .hf-topbar__lang [aria-current] { font-weight: 500; }
+.hf .hf-topbar__lang a { color: var(--hf-t5); padding-block: 4px; }
+.hf .hf-t4 { color: var(--hf-t4); }
+.hf .hf-t5 { color: var(--hf-t5); }
+.hf .hf-pill-aog {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 7px 9px; border: 1px solid var(--hf-aog-line); border-radius: 8px;
+  background: var(--hf-aog-bg); font-size: var(--hf-fs-ui); line-height: 0.875rem; font-weight: 500; letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls));
+}
+.hf .hf-pill-aog__ik { display: grid; place-items: center; width: 20px; height: 20px; color: var(--hf-aog); }
+/* 13.10 audyt stanów: przełącznik języka (EN) — hover = pełny kolor. 27.10 c (kierunek A): bez podkreślenia — top bar i języki reagują tonem
+   pod etykietą (blok „Mikrointerakcje 27.10 c” w hf-sekcje.css); było: podkreślenie 4 px */
+@media (hover: hover) and (pointer: fine) {
+  .hf .hf-topbar__lang a:hover, .hf .hf-nav__lang a:hover { color: var(--hf-t1); }
+  .hf .hf-nav.is-jasna .hf-nav__lang a:hover { color: var(--hf-ink); }
+}
+
+/* ── nawigacja (64 px — 14.10, było 79; sticky; nad hero przezroczysta, potem jasna) ─── */
+.hf .hf-nav { position: sticky; top: 0; z-index: 40; height: var(--hf-nav-h); color: var(--hf-t1); }
+.hf .hf-nav::before {                                     /* tło stanu „jasna” — przejście tylko przez opacity */
+  content: ""; position: absolute; inset: 0; background: rgba(var(--hf-page-rgb), .92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hf-line-light);
+  opacity: 0; transition: opacity 200ms var(--hf-ease); pointer-events: none;
+}
+/* 21.10 (uwaga usera „w hero nawigacja górna musi dostać jakieś tło (może być glass effect), bo teraz teksty z nawigacji mieszają się po scrollu”):
+   przyklejona nad ciemnym hero (.is-przyklejona — hf-naglowek.js, gdy górny pasek zjechał i pasek stoi na górze okna) = ciemne szkło
+   (#041114 / .72 + rozmycie 16 px, biały tekst ≥ 12 : 1 nawet nad bielą zdjęcia); nad jasną treścią zostaje jasne szkło ::before (.is-jasna).
+   Przejście tylko opacity 200 ms --hf-ease, krzyżowo z ::before. Bez backdrop-filter: kryjące .94. Landing v3 (zaakceptowany 1 : 1) bez zmian. */
+.hf .hf-nav::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(4, 17, 20, .72);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--hf-glass-line);
+  opacity: 0; transition: opacity 200ms var(--hf-ease); pointer-events: none;
+}
+.hf .hf-nav.is-przyklejona:not(.is-jasna)::after { opacity: 1; }
+:root.hf.v3 .hf-nav::after { content: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hf .hf-nav::after { background: rgba(4, 17, 20, .94); } }
+@media (forced-colors: active) { .hf .hf-nav.is-przyklejona::after, .hf .hf-nav.is-jasna::before { background: Canvas; border-bottom-color: CanvasText; } }
+.hf .hf-nav__in {
+  position: relative; display: flex; align-items: center; height: 100%; padding: 0 var(--hf-margin);
+  background: var(--hf-bar-bg); border-bottom: 1px solid var(--hf-line);
+}
+.hf .hf-nav__logo { position: relative; display: block; flex: none; height: var(--hf-logo-h); }
+.hf .hf-nav__logo img { display: block; height: 100%; width: auto; transition: opacity 200ms var(--hf-ease); }
+.hf .hf-nav__logo-c { position: absolute; inset: 0; opacity: 0; }
+/* 23.10 (uwaga usera #9 „…że 4 od dołu się pojawia na miejsce aktualnej”): logo nawigacji hf = inline SVG (hf.logo_svg) — litery w kolorze
+   --hf-logo-l (biel nad ciemnym, #022129 w stanie jasnym: te same kolory co all4jets.svg / all4jets-ciemny.svg; przejście fill 200 ms jak
+   dawne opacity), „4” w osobnym oknie .hf-nav__logo-4w nad miejscem „4” (x 80,2 i szer. 27,4 z viewBox 215,807 — hf.LOGO_OKNO_4), które przycina
+   ruch. Ruch: hf-naglowek.js (WAAPI na .hf-nav__logo-4, tylko najechanie myszą, raz na wejście kursora; reduce = bez ruchu). */
+.hf .hf-nav__logo-svg { display: block; height: 100%; width: auto; }
+.hf .hf-nav__logo-l { fill: var(--hf-logo-l, #FFF); transition: fill 200ms var(--hf-ease); }
+.hf .hf-nav__logo-4w { position: absolute; top: 0; left: calc(80.2 / 215.807 * 100%); width: calc(27.4 / 215.807 * 100%); height: 100%; overflow: hidden; pointer-events: none; }
+.hf .hf-nav.is-jasna, :root.hf[data-hf-ton="jasny"] .hf-nav { --hf-logo-l: #022129; }
+.hf .hf-nav__menu { flex: 1; display: flex; justify-content: center; }
+.hf .hf-nav .nav { display: flex; align-items: center; gap: 36px; margin: 0; padding: 0; list-style: none; }
+.hf .hf-nav__item { position: relative; }
+.hf .hf-nav__item > a, .hf .hf-nav__btn {
+  display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; border: 0; background: none; cursor: pointer;
+  font: 400 var(--hf-fs-tekst)/1.25rem var(--hf-font); color: inherit; text-decoration: none;
+}
+/* bieżąca strona (aria-current) i grupa z panelem, w której jest bieżąca strona (15.10, PLAN U P5: np. „Szkolenia”, [data-biezaca]):
+   27.10 c (kierunek A) — węzeł 4 × 4 px pod środkiem etykiety (ten sam kwadrat co węzły ilustracji i „+” siatki) zamiast podkreślenia 6 px;
+   w szufladzie < 1024 węzeł tuż za etykietą (reguła w bloku < 64em niżej). Czytnik: aria-current bez zmian. */
+.hf .hf-nav__item > :is(a[aria-current="true"], a[aria-current="page"]), .hf .hf-nav__btn[data-biezaca] > span { position: relative; }
+.hf .hf-nav__item > :is(a[aria-current="true"], a[aria-current="page"])::after, .hf .hf-nav__btn[data-biezaca] > span::after {
+  content: ""; position: absolute; left: 50%; bottom: 0; width: var(--hf-wezel); height: var(--hf-wezel); margin-left: calc(var(--hf-wezel) / -2);
+  background: currentColor; pointer-events: none;
+}
+.hf .hf-nav__btn[data-biezaca] > span::after { bottom: -8px; }   /* span bez paddingu przycisku (8 px) — węzeł na tej samej wysokości co przy linkach */
+.hf .hf-nav__chev { transition: transform calc(180ms * var(--hf-menu-x, 1)) var(--hf-ease); }   /* 27.10 c: obrót razem z panelem (ten sam czas i krzywa) */
+/* 23.10 (uwaga #10): ⌄ ma w polu 16 px po 4 px światła z boków (Iconoir m6 9 6 6 6-6 w 24), więc gap 4 px dawał 8 px widocznej przerwy tekst–⌄.
+   −2 px = 6 px widocznie; w pionie środek ⌄ na środku wysokości wersalików (oś linii 20 px) — bez zmian. Szuflada < 1024: ⌄ przy prawej krawędzi. */
+@media (min-width: 64em) { .hf .hf-nav__btn > .hf-nav__chev { margin-left: -2px; } }
+.hf .hf-nav__btn[aria-expanded="true"] .hf-nav__chev { transform: rotate(180deg); }
+/* hover pozycji paska: 27.10 c (kierunek A) — ton pod etykietą (hf-sekcje.css, „Mikrointerakcje 27.10 c”); było podkreślenie 6 px */
+.hf .hf-nav__akcje { display: flex; align-items: center; gap: 28px; flex: none; }
+/* 14.10: przycisk w pasku 64 px — 40 px wizualnie (było 46 w 79), pole dotyku 44 px (::after 2 px w górę i w dół); szuflada < 1024 bez zmian.
+   Kasa (.ck) ma własny nagłówek 79 px — jej przyciski zostają. */
+@media (min-width: 64em) {
+  :root.hf:not(.ck) .hf-nav__akcje > .hf-btn { position: relative; height: 40px; min-height: 40px; padding-block: 0; }
+  :root.hf:not(.ck) .hf-nav__akcje > .hf-btn::after { content: ""; position: absolute; inset: -2px 0; }
+}
+.hf .hf-nav__link { font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: inherit; text-decoration: none; }
+.hf .hf-nav__lang { display: inline-flex; align-items: center; gap: 4px; font-size: var(--hf-fs-etyk); line-height: 1rem; }
+.hf .hf-nav__lang > * { padding: 4px 2px; }
+.hf .hf-nav__lang [aria-current] { font-weight: 500; }
+.hf .hf-nav__lang a { color: var(--hf-t5); text-decoration: none; }
+/* panele menu (D19): szkło jak karta, pozycje z ↗ */
+.hf .hf-panel {
+  position: absolute; top: calc((var(--hf-nav-h) - 1px + 100%) / 2); left: -20px; min-width: 300px; margin: 0; padding: 8px; list-style: none;
+  /* 23.10 (uwaga usera #10 „…powinno idealnie matchować się z tą linią, którą tworzy nam belka pod nawigacją”): górna krawędź panelu = linia
+     pod paskiem (0 px). Było 14.10 „100% + nav/2 − 22 px” = 4,5 px NAD linią (obrys panelu biegł równolegle do linii paska, schodek 4 px).
+     Pozycja (.hf-nav__item) jest wyśrodkowana w polu paska bez dolnej linii (nav − 1 px), więc od jej góry do linii: (nav − 1 + wysokość) / 2;
+     obrys panelu (1 px) pokrywa się z linią paska (.hf-nav__in border-bottom / ::before / ::after — wszystkie na dole paska). */
+  background: rgba(10, 18, 21, .82); -webkit-backdrop-filter: blur(var(--hf-blur)); backdrop-filter: blur(var(--hf-blur));
+  border: 1px solid var(--hf-glass-line); color: #FFF;
+}
+.hf .hf-panel[hidden] { display: none; }
+/* 27.10 c — RUCH MENU: propozycja B „Z wyzwalacza” (propozycje-2710b-menu.html#menu-b; uwaga usera „Propozycja B → ale z minimalnym staggerem
+   przy wejściu kolejnych linków”). Skill animate: menu = kilka razy na wizytę → krótko, tylko opacity / transform, wyjście szybsze niż wejście,
+   przejścia CSS (przerywalne — szybkie klikanie odwraca ruch od bieżącego miejsca). Zamknięty panel w nawigacji = visibility: hidden + stan
+   wyjściowy (zamiast display: none), więc wejście i wyjście to przejścia; visibility zdejmuje go z drzewa dostępności i kolejności Tab jak [hidden].
+   Desktop: panel wyrasta z przycisku — opacity 0 → 1 + scale .97 → 1, transform-origin = środek przycisku na górnej krawędzi (--hf-panel-origin,
+   hf-naglowek.js), górna krawędź stoi na linii paska; 180 ms wejście / 120 ms wyjście --hf-ease. Pozycje dochodzą minimalnym staggerem:
+   opacity + 4 px w dół co 20 ms (8. i dalsze = 140 ms, razem ≤ 150 ms), 160 ms; tylko przy otwarciu — przy zamknięciu znikają razem z panelem.
+   Panel → panel (Usługi → Dla kogo przy otwartym): bez ruchu (data-hf-bez-ruchu na 2 klatki, hf-naglowek.js).
+   Szuflada < 1024: blok niżej. prefers-reduced-motion: reduce — stan końcowy od razu (bez przejść). */
+.hf .hf-nav .hf-panel > :is(li, div) { transition: opacity calc(160ms * var(--hf-menu-x, 1)) var(--hf-ease) calc(var(--hf-menu-opoz, 0ms) * var(--hf-menu-x, 1)),
+  transform calc(160ms * var(--hf-menu-x, 1)) var(--hf-ease) calc(var(--hf-menu-opoz, 0ms) * var(--hf-menu-x, 1)); }
+.hf .hf-nav .hf-panel[hidden] > :is(li, div) { opacity: 0; transform: translateY(-4px);
+  transition: opacity 0s calc(var(--hf-panel-wyj, 120ms) * var(--hf-menu-x, 1)), transform 0s calc(var(--hf-panel-wyj, 120ms) * var(--hf-menu-x, 1)); }
+.hf .hf-nav .hf-panel > :is(li, div):nth-child(2) { --hf-menu-opoz: 20ms; }
+.hf .hf-nav .hf-panel > :is(li, div):nth-child(3) { --hf-menu-opoz: 40ms; }
+.hf .hf-nav .hf-panel > :is(li, div):nth-child(4) { --hf-menu-opoz: 60ms; }
+.hf .hf-nav .hf-panel > :is(li, div):nth-child(5) { --hf-menu-opoz: 80ms; }
+.hf .hf-nav .hf-panel > :is(li, div):nth-child(6) { --hf-menu-opoz: 100ms; }
+.hf .hf-nav .hf-panel > :is(li, div):nth-child(7) { --hf-menu-opoz: 120ms; }
+.hf .hf-nav .hf-panel > :is(li, div):nth-child(n+8) { --hf-menu-opoz: 140ms; }
+@media (min-width: 64em) {
+  .hf .hf-nav .hf-panel {
+    transform-origin: var(--hf-panel-origin, 48px 0);
+    transition: opacity calc(180ms * var(--hf-menu-x, 1)) var(--hf-ease), transform calc(180ms * var(--hf-menu-x, 1)) var(--hf-ease), visibility 0s;
+  }
+  .hf .hf-nav .hf-panel[hidden] {
+    display: block; visibility: hidden; opacity: 0; transform: scale(.97);
+    transition: opacity calc(120ms * var(--hf-menu-x, 1)) var(--hf-ease), transform calc(120ms * var(--hf-menu-x, 1)) var(--hf-ease), visibility 0s calc(120ms * var(--hf-menu-x, 1));
+  }
+}
+.hf .hf-nav[data-hf-bez-ruchu] :is(.hf-panel, .hf-panel > li, .hf-panel > div, .hf-nav__chev) { transition: none !important; }   /* !important: przełączenie panel → panel ma wygrać z każdą regułą ruchu */
+.hf .hf-nav :is(.hf-nav__menu-btn, .hf-nav__btn, a) { -webkit-tap-highlight-color: transparent; }   /* bez szarego kwadratu po stuknięciu (WebKit) — wciśnięcie = ton 8 % */
+.hf .hf-panel a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 12px; color: inherit; text-decoration: none; font-size: var(--hf-fs-tekst); line-height: 1.25rem; }
+/* 23.10 (uwaga usera #10 „Te umiejscowienia strzałek w rozwijanych usługach nie wygląda najlepiej”): v1 .nav li { display: flex } zwężał
+   link do szerokości tekstu, więc → stało tuż za tekstem w różnych miejscach, a przy pozycji złamanej na 2 wiersze („Consulting i reprezentacja
+   techniczna”) — przy prawej krawędzi. Teraz link na całą szerokość panelu, → w jednej kolumnie przy prawej krawędzi, pozycje w jednym wierszu
+   (panel rośnie do najdłuższej nazwy); desktop — szuflada < 1024 ma własne reguły niżej. */
+@media (min-width: 64em) {
+  .hf .hf-panel > li { display: block; }
+  .hf .hf-panel a { white-space: nowrap; }
+  .hf .hf-panel a .hf-ik { flex: none; }
+}
+.hf .hf-panel a .hf-ik { opacity: .72; transition: transform var(--hf-t-strz) var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-panel a:hover .hf-ik { transform: var(--hf-strz-ruch, translate(2px, -2px)); } }   /* 27.10 c: bez szarego wiersza — ton pod etykietą (niżej) */
+/* 27.10 b (uwaga usera: „Usługi / Dla kogo — po rozwinięciu za mocne wizualnie linki, przytłaczają, dajmy taki styl jak linków w nawigacji”):
+   pozycje panelu jak linki 1. poziomu (.hf-nav__item > a): 400 zamiast 500 z v1 (.nav a { font-weight: medium } dziedziczony przez <ul class="nav">),
+   ta sama wielkość, światło i kolor; najechanie = podkreślenie z odsunięciem 6 px jak w pasku, zamiast szarego wypełnienia wiersza; bieżąca strona =
+   podkreślenie (jak aria-current w pasku). Kolumna → cichsza (.4, po najechaniu .72 + ruch 2 px) — 8 strzałek nie tworzy już drugiej ciężkiej kolumny.
+   Hierarchia: przycisk grupy w pasku + ⌄, panel w ramce 1 px od linii paska, wiersze 40 px. Szuflada < 1024 bez zmian (własne reguły niżej).
+   27.10 c (kierunek A — harmonizacja z paskiem): najechanie = ton pod etykietą jak w pasku (6 %, na ciemnym szkle 8 % bieli; blok „Mikrointerakcje
+   27.10 c” w hf-sekcje.css), bieżąca strona = węzeł 4 × 4 px przed etykietą (pionowa lista) — bez podkreśleń w panelu. */
+@media (min-width: 64em) {
+  .hf .hf-nav .hf-panel a { font-weight: 400; }
+  .hf .hf-nav .hf-panel a > .hf-ik { opacity: .4; transition: transform var(--hf-t-strz) var(--hf-ease), opacity var(--hf-t-ton) var(--hf-ease); }
+}
+.hf .hf-nav .hf-panel a[aria-current="page"] > span:first-child { position: relative; }
+.hf .hf-nav .hf-panel a[aria-current="page"] > span:first-child::after {
+  content: ""; position: absolute; left: -10px; top: 50%; width: var(--hf-wezel); height: var(--hf-wezel); margin-top: calc(var(--hf-wezel) / -2); background: currentColor;
+}
+@media (min-width: 64em) and (hover: hover) and (pointer: fine) {
+  .hf .hf-nav .hf-panel a:hover > .hf-ik { opacity: .72; }
+}
+/* stan „jasna” (po zejściu z hero albo w tonie jasnym) */
+.hf .hf-nav.is-jasna { color: var(--hf-ink); }
+.hf .hf-nav.is-jasna::before { opacity: 1; }
+.hf .hf-nav.is-jasna .hf-nav__in { border-bottom-color: transparent; background: transparent; }
+.hf .hf-nav.is-jasna .hf-nav__logo-j { opacity: 0; }
+.hf .hf-nav.is-jasna .hf-nav__logo-c { opacity: 1; }
+.hf .hf-nav.is-jasna .hf-nav__lang a { color: var(--hf-on-light-4); }
+.hf .hf-nav.is-jasna .hf-panel { background: rgba(var(--hf-page-rgb), .96); color: var(--hf-ink); border-color: var(--hf-line-light); }
+.hf .hf-nav.is-jasna :focus-visible { outline-color: var(--hf-ink); }
+/* 1.12 (uwaga klienta ALL4JETS: nawigacja „zupełnie inaczej wygląda” niż zatwierdzona makieta) — MEGA MENU „Usługi” (hf._mega, makieta .nav-mega):
+   trzy kolumny (Obsługa techniczna · Part-145 / Zdatność i doradztwo · Part-CAMO / Szkolenia · Part-147) z nagłówkiem grupy nad linią, pod nimi
+   stopka panelu za linią: „Wszystkie usługi →” i wyróżnione „Wsparcie awaryjne AOG 24/7” (ikona flash w kolorze AOG, waga 500). Styl panelu bez
+   zmian (to samo szkło / jasne tło, linki 400, ton pod etykietą, węzeł bieżącej strony, → .4). Szerokość = treść (max-content), najwyżej okno
+   minus marginesy — wtedy kolumny się zwężają i pozycje łamią się na 2 wiersze; hf-naglowek.js przesuwa panel w lewo, gdy wystawałby za prawy
+   margines (1024–1279). Ruch jak pozostałe panele (27.10 c): panel opacity + scale .97 z wyzwalacza, kolumny i stopka staggerem 20 ms.
+   Szuflada < 1024: te same grupy jedna pod drugą z podtytułami (blok niżej). */
+.hf .hf-panel__lista { margin: 0; padding: 0; list-style: none; }
+.hf .hf-panel__lista > li { display: block; }
+.hf .hf-panel__gr { display: flex; align-items: baseline; gap: 8px; margin: 0; font: 500 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-panel__part { font-weight: 400; color: var(--hf-t4); white-space: nowrap; }
+.hf .hf-nav.is-jasna .hf-panel__part { color: var(--hf-on-light-4); }
+.hf .hf-panel__wyr .hf-panel__ik { color: var(--hf-aog); opacity: 1; }
+.hf .hf-nav .hf-panel a.hf-panel__wyr { font-weight: 500; letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+@media (min-width: 64em) {
+  /* zamknięty panel (visibility: hidden) nadal liczy się do przewijanego obszaru — szeroki mega panel przy 1024–1279 wystawał za prawą krawędź
+     okna i dawał poziome przewijanie strony (test-stopka-en: 1203 > 1024). clip w poziomie na pasku (pełna szerokość okna) — jak w szufladzie
+     < 1024; otwarty panel i tak stoi w oknie (hf-naglowek.js polozMega). clip nie tworzy kontenera przewijania, sticky działa. */
+  .hf .hf-nav { overflow-x: clip; }
+  .hf .hf-panel--mega, .hf .hf-nav .hf-panel--mega[hidden] { display: grid; }   /* [hidden]: zamknięty w nawigacji = visibility (ruch), układ bez skoku */
+  .hf .hf-panel--mega { grid-template-columns: repeat(3, auto); column-gap: 16px; width: max-content; max-width: calc(100vw - 2 * var(--hf-margin)); padding: 12px 8px 8px; }
+  .hf .hf-panel--mega a { white-space: normal; text-wrap: pretty; }
+  .hf .hf-panel__kol { min-width: 0; }
+  .hf .hf-panel__gr { justify-content: space-between; padding: 6px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--hf-glass-line); }
+  .hf .hf-nav.is-jasna .hf-panel__gr { border-bottom-color: var(--hf-line-light); }
+  .hf .hf-panel__stopka { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px;
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hf-glass-line); }
+  .hf .hf-nav.is-jasna .hf-panel__stopka { border-top-color: var(--hf-line-light); }
+  .hf .hf-panel__stopka > a { flex: none; justify-content: flex-start; }
+}
+:root.hf[data-hf-ton="jasny"] .hf-nav .hf-nav__logo-j { opacity: 0; }
+:root.hf[data-hf-ton="jasny"] .hf-nav .hf-nav__logo-c { opacity: 1; }
+
+/* ── przyciski ──────────────────────────────────────────────────────── */
+/* 26.10 (responsywność, etap W — wspolne-do-zrobienia.md R2 pkt 1): etykieta może się złamać zamiast rozpychać stronę (EN „Not sure which
+   online course to choose? Find your course” dawało +88 px poziomego przewijania przy 390). Było: white-space: nowrap + stała wysokość 56 / 46.
+   Teraz: wysokość od treści, najmniej 56 / 46 (padding-block + interlinia 20 = dokładnie dawna wysokość, więc etykieta w 1 wierszu wygląda
+   identycznie), najwyżej szerokość rodzica; flex-shrink 0 = jak dawniej przycisk nie ściska się we flexie, łamie się dopiero, gdy nie mieści się
+   w rodzicu (max-width 100 %). text-wrap: balance — 2 wiersze o podobnej długości. */
+.hf .hf-btn {
+  display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; max-width: 100%; white-space: normal; text-wrap: balance; border-radius: 2px; text-decoration: none;
+  font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls));
+  transition: transform var(--hf-t-wcisk) var(--hf-ease), background-color var(--hf-t-ton) var(--hf-ease), border-color var(--hf-t-ton) var(--hf-ease), color var(--hf-t-ton) var(--hf-ease);
+}
+.hf .hf-btn--glowny { min-height: 56px; padding: 18px 26px; background: var(--hf-yellow); color: var(--hf-petrol); }
+.hf .hf-btn--kompakt { min-height: 46px; padding: 13px 19px; background: var(--hf-yellow); color: var(--hf-petrol); }
+.hf .hf-btn--obrys { min-height: 56px; padding: 17px 23px; border: 1px solid var(--hf-ctl-line); color: var(--hf-t1); background: transparent; }
+/* 27.10 c — PRZYCISK Z OBRYSEM (uwaga usera „nie mamy teraz żadnej animacji na Przycisk z obrysem”): na jasnych stronach hover dawał 8 % BIELI
+   na jasnym tle (niewidoczne) i zmieniał się bez przejścia. Teraz w języku kierunku A, jednym wzorem na jasnym i ciemnym (kolor z tekstu):
+   hover = ton 6 % koloru tekstu pod przyciskiem + obrys dochodzi do pełnego koloru tekstu (z 56 % / 40 %) — 150 ms --hf-ease, strzałka 2 px
+   (200 ms); wciśnięcie = ton 10 % + scale .97 (100 ms); fokus z klawiatury = obrys 2 px w kolorze tekstu, odstęp 2 px (bez zmiany wypełnienia);
+   disabled = krycie .48, bez tonu i wciśnięcia. Hover tylko przy myszy; „ogranicz ruch” = bez skali i ruchu strzałki (ton i kolor zostają). */
+@media (hover: hover) and (pointer: fine) {
+  .hf .hf-btn--glowny:not(:disabled):not([aria-disabled="true"]):hover, .hf .hf-btn--kompakt:not(:disabled):not([aria-disabled="true"]):hover { background: var(--hf-yellow-hover); }
+  .hf .hf-btn--obrys:not(:disabled):not([aria-disabled="true"]):hover { background-color: color-mix(in srgb, currentColor 6%, transparent); border-color: currentColor; }
+  .hf .hf-btn:not(:disabled):not([aria-disabled="true"]):hover > span + .hf-ik { transform: var(--hf-strz-ruch, translate(2px, -2px)); }
+}
+.hf .hf-btn > span + .hf-ik { transition: transform var(--hf-t-strz) var(--hf-ease); }
+.hf .hf-btn:not(:disabled):not([aria-disabled="true"]):active { transform: scale(.97); }
+.hf .hf-btn--glowny:not(:disabled):not([aria-disabled="true"]):active, .hf .hf-btn--kompakt:not(:disabled):not([aria-disabled="true"]):active { background: var(--hf-yellow-active); }
+.hf .hf-btn--obrys:not(:disabled):not([aria-disabled="true"]):active { background-color: color-mix(in srgb, currentColor 10%, transparent); border-color: currentColor; transition-duration: var(--hf-t-wcisk); }
+.hf .hf-btn--obrys:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.hf .hf-btn:disabled { opacity: var(--hf-disabled); cursor: not-allowed; }   /* 27.10 c: dawniej brak stylu — wyglądał i reagował jak aktywny */
+@media (prefers-reduced-motion: reduce) { .hf .hf-btn:active { transform: none; } .hf .hf-btn > span + .hf-ik { transition: none; } .hf .hf-btn:hover > span + .hf-ik { transform: none; } }
+/* 14.10 (uwaga usera: „podkreślenie tekstu na elementach z żółtym tłem ma działać dobrze”): wszystkie żółte przyciski (hf główny /
+   kompakt, v1 .btn--primary i .hero-cta na landingu i stronie głównej) — hover i fokus z klawiatury = podkreślenie 1 px w kolorze
+   tekstu (petrol #032A34: 7,8 : 1 na #FBC045), nigdy żółte na żółtym; sama zmiana odcienia #FAB72C → #FBC045 była prawie
+   niewidoczna. currentColor także dla potomków (np. numer telefonu AOG). Audyt: scratchpad q-dl-os/audyt-zolte.js. */
+.hf :is(.hf-btn--glowny, .hf-btn--kompakt, .btn--primary, .hero-cta), .hf :is(.hf-btn--glowny, .hf-btn--kompakt, .btn--primary, .hero-cta) * { text-decoration-color: currentColor; }
+/* 27.10 c (kierunek A, rekomendacja propozycji przyjęta): żółty przycisk BEZ podkreślenia na hover i przy fokusie — hover = wyraźnie jaśniejszy
+   odcień --hf-yellow-hover #FFCD5C (ΔL* +6,1; było #FBC045, ΔL* +2,4 — dlatego dawniej dokładano linię) + strzałka 2 px, fokus = sam obrys 2 px.
+   Landing v3 (.v3, zaakceptowany 1 : 1) zostaje z podkreśleniem. */
+@media (hover: hover) and (pointer: fine) { :root.hf.v3 :is(.hf-btn--glowny, .hf-btn--kompakt, .btn--primary, .hero-cta):hover { text-decoration: underline 1px currentColor; text-underline-offset: 4px; } }
+:root.hf.v3 :is(.hf-btn--glowny, .hf-btn--kompakt, .btn--primary, .hero-cta):focus-visible { text-decoration: underline 1px currentColor; text-underline-offset: 4px; }
+.hf .hf-nav.is-jasna .hf-btn--obrys, :root.hf[data-hf-ton="jasny"] .hf-btn--obrys { border-color: var(--hf-ctl-line-light); }
+.hf .hf-btn--obrys.hf-btn--obrys-kompakt { min-height: 46px; padding: 12px 18px; }   /* D-23: przycisk nawigacji na stronach sklepu (sklep ma własny żółty) */
+
+/* ── link przejścia (↗) ─────────────────────────────────────────────── */
+.hf .hf-link { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; font-weight: 500; letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+/* 28.10 e (Responsywność C, zgłoszenie agenta B): wariant „w tekście” — link płynie jak tekst, strzałka za ostatnim słowem także po złamaniu
+   etykiety (inline-flex: blok tekstu zajmuje całą szerokość i strzałka odjeżdża do prawej krawędzi). Opt-in, NIE globalnie: próba zmiany bazy
+   na inline ruszyła geometrię 108 z 214 linków na 16 stronach (min-height 44 px pól trafienia w O firmie / Kontakcie spadało do 16–18 px,
+   ikony „Na prośbę” +6 px, strzałki w lokalnych flexach −3 px). Wzór: hf-dobierz.css blok 28.10 e (agent B). */
+.hf .hf-link.hf-link--tekst { display: inline; }
+.hf .hf-link.hf-link--tekst > .hf-ik { display: inline-block; margin-inline-start: 6px; vertical-align: -.1875em; }
+.hf .hf-link .hf-ik { transition: transform var(--hf-t-strz) var(--hf-ease); }
+/* C3 R2 (13.10, D-Q3): link tekstowy zawsze podkreślony — strzałka nigdy nie jest jedynym sygnałem. Wyjątki: nawigacja główna i stopka
+   (listy linków, inne klasy). Kolor linii = kolor tekstu (kontrast jak tekst, ≥ 4,5 : 1).
+   14.10 (W3, Z13, uwaga usera „Nie dawajmy na hover grubszego podkreślenia”): hover NIE pogrubia linii — zostaje 1 px; linia podchodzi
+   do tekstu (offset 4 → 2 px, 150 ms --hf-ease) i strzałka przesuwa się o 2 px. Ten sam wzór dla wszystkich podkreślonych linków hf
+   (fakty, „Czytaj artykuł”, linki w treści, zgody, RODO — hf-sekcje / hf-tresc / hf-pola). Reduced motion: zmiana bez przejścia. */
+/* 27.10 c (KIERUNEK A, rekomendacja propozycji przyjęta — odwraca C3 R2 z 13.10 dla linków ze strzałką): samodzielny link ze strzałką BEZ
+   podkreślenia — jego znakiem jest strzałka i Medium (WCAG 1.4.1 dotyczy linków w zdaniu). Hover: ton 6 % pod etykietą (8 × 4 px poza tekst =
+   też pole trafienia ≥ 24 px; hf-sekcje.css „Mikrointerakcje 27.10 c”) + strzałka 2 px w swoim kierunku. Landing v3 (.v3) bez zmian. */
+:root.hf.v3 .hf-link > span:not(.visually-hidden) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  transition: text-underline-offset 150ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { :root.hf.v3 .hf-link:hover > span { text-underline-offset: 2px; } .hf .hf-link:hover .hf-ik { transform: var(--hf-strz-ruch, translate(2px, -2px)); } }
+@media (prefers-reduced-motion: reduce) { .hf .hf-link > span, .hf .hf-link .hf-ik { transition: none; } .hf .hf-link:hover .hf-ik { transform: none; } }
+/* uwagi 13 (12.10): → (arrow-right) = przejście w serwisie, hover 2 px w prawo; ↗ (arrow-up-right) tylko na zewnątrz, hover 2 px po skosie.
+   Strzałki dostają data-strz w hf.strzalka() / hf.strzalki_wg_celu(); reguły hover czytają --hf-strz-ruch. */
+.hf [data-strz="prawo"], .v3 [data-strz="prawo"] { --hf-strz-ruch: translateX(2px); }
+
+/* ── nadtytuł, H1, lead, linia meta ─────────────────────────────────── */
+.hf .hf-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px; font: 400 var(--hf-fs-tekst)/1.12 var(--hf-font); letter-spacing: calc(.05em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-t2);
+}
+.hf .hf-eyebrow::before { content: ""; width: 6px; height: 6px; background: currentColor; flex: none; }   /* 8.10: żółty tylko w CTA — kwadrat w kolorze tekstu; było: żółty tylko jako wypełnienie (D7 b) */
+.hf .hf-h1 { margin: 0; font: 400 var(--hf-fs-display)/1.03 var(--hf-font);   /* 12.10: ciaśniej w NHG (było 1.12) */
+  letter-spacing: calc(-.055em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-t1); }
+.hf .hf-h1 .hf-eyebrow { display: flex; margin-bottom: var(--hf-stack); letter-spacing: calc(.05em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-h1__main { display: block; }
+.hf .hf-h1__main::first-letter { text-transform: uppercase; }
+/* 26.10 (etap W — wspolne-do-zrobienia.md R3 pkt 3; wzór z głównej R3): linia H1 łamanego ręcznie = inline-block „do treści, najwyżej pole”
+   (było white-space: nowrap) — gdy się mieści, jeden wiersz jak dotąd; dłuższy tekst (EN opcja A: prawa krawędź 828 px przy oknie 768) łamie
+   się w swoim pudełku zamiast wychodzić za ekran. ::first-letter nie wchodzi do inline-block — wielka litera na pierwszej linii niżej.
+   Landing v3 (hero B / A: tekst H1 płynie, white-space: normal) — tam .hf-l zostaje inline (v3-hero-propozycje.css), układ bez zmian. */
+.hf .hf-l { display: inline-block; max-inline-size: 100%; white-space: normal; }
+.hf .hf-h1__main > .hf-l:first-child::first-letter { text-transform: uppercase; }
+/* W12 (14.10, Z19 / Z25): nazwy z dywizem bez złamania — „Part-CAMO”, „on-wing”, „85-758 Bydgoszcz” (hf.nierozdzielne w hf.zapisz; NHG nie ma U+2011) */
+.hf .hf-nw { white-space: nowrap; }
+/* W1 (14.10, Z23): treść robocza dla zespołu — ukryta domyślnie (także bez JS), widoczna z ?robocze=1 (hf.ROBOCZE_SKRYPT → data-hf-robocze),
+   wtedy w przerywanym obrysie, żeby było widać, czego klient nie zobaczy. Oznaczenie: klasa .hf-robocze (hf.robocze / hf.ROBOCZE). */
+:root.hf:not([data-hf-robocze]) .hf-robocze { display: none !important; }
+:root.hf[data-hf-robocze] .hf-robocze { outline: 1px dashed rgba(4, 17, 20, .40); outline-offset: 2px; }
+.hf .hf-lead { max-width: 760px; margin: var(--hf-stack) 0 0; font: 400 var(--hf-fs-lead)/var(--hf-lh-lead) var(--hf-font); letter-spacing: calc(-.035em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-t2); }
+.hf .hf-lead .is-placeholder { color: inherit; background: var(--hf-luka-bg); }   /* 14.10 (W11): było żółte */
+.hf .hf-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: var(--hf-gap-cta); }
+.hf .hf-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 18px; margin: 16px 0 0; font-size: var(--hf-fs-ui); line-height: var(--hf-lh-ui);   /* C1: 13 → 14 */ color: var(--hf-t2); }
+.hf .hf-meta__ik { display: grid; place-items: center; width: 16px; height: 16px; color: var(--hf-t1); }   /* 21.10 (uwaga usera): tarcza bez kwadratu — było obramowanie 1 px z promieniem 2 px i ikona 13 px */
+.hf .hf-meta__ik .hf-ik { width: 16px; height: 16px; }
+.hf .hf-meta__sep { width: 1px; height: 14px; background: var(--hf-sep-2); }
+.hf .hf-meta .hf-link { font-weight: 400; color: var(--hf-t1); }
+.hf .hf-meta .hf-link .hf-ik { width: 14px; height: 14px; }
+
+/* ── rama arkusza i celowniki ───────────────────────────────────────── */
+.hf .hf-rama { position: absolute; inset: var(--hf-header-h) var(--hf-inset) 0; pointer-events: none; z-index: 2; }
+.hf .hf-rama::before, .hf .hf-rama::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--hf-line); }
+.hf .hf-rama::before { left: 0; } .hf .hf-rama::after { right: 0; }
+.hf .hf-rama::before, .hf .hf-rama::after { background: var(--hf-linia-ozd-ciemna); }   /* 13.10 ozdobnik: rama hero na zdjęciu (było --hf-line .16) */
+:root.hf[data-hf-ton="jasny"] .hf-rama::before, :root.hf[data-hf-ton="jasny"] .hf-rama::after { background: var(--hf-linia-ozd); }   /* 13.10 ozdobnik na jasnym (landing, ?ton=jasny) */
+.hf .hf-celownik {
+  position: absolute; width: 13px; height: 13px;
+  background: linear-gradient(var(--hf-crosshair), var(--hf-crosshair)) center / var(--hf-celownik-grub) var(--hf-celownik-ramie) no-repeat,
+              linear-gradient(var(--hf-crosshair), var(--hf-crosshair)) center / var(--hf-celownik-ramie) var(--hf-celownik-grub) no-repeat;
+}   /* 13.10: rysunek 9 × 1 px (tokeny ozdobników) w pudełku 13 px — pozycje celowników bez zmian */
+.hf .hf-celownik--tl { left: -6px; top: -6.5px; } .hf .hf-celownik--tr { right: -6px; top: -6.5px; }
+.hf .hf-celownik--bl { left: -6px; bottom: calc(118px - 6.5px); } .hf .hf-celownik--br { right: -6px; bottom: calc(118px - 6.5px); }
+
+/* ── hero: scena i warstwy (od spodu) ───────────────────────────────── */
+.hf .hf-hero {
+  position: relative; isolation: isolate; overflow: hidden; margin-top: calc(-1 * var(--hf-header-h));
+  padding-top: calc(var(--hf-header-h) + var(--hf-hero-pt)); background: var(--hf-scene); color: var(--hf-t1);
+}
+.hf .hf-hero__scena { position: absolute; inset: 0; z-index: 0; }
+.hf .hf-hero__foto { position: absolute; inset: 0 -24px; display: block; }
+.hf .hf-hero__foto img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.hf .hf-hero__rozmycie {
+  position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1920 / 1107;
+  -webkit-backdrop-filter: blur(var(--hf-blur)); backdrop-filter: blur(var(--hf-blur));
+  -webkit-mask-image: linear-gradient(199.4deg, rgba(0, 0, 0, .05) 53%, #000 81%); mask-image: linear-gradient(199.4deg, rgba(0, 0, 0, .05) 53%, #000 81%);
+}
+.hf .hf-hero__cien-ukos { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1920 / 1107; background: linear-gradient(199.4deg, rgba(var(--hf-night), .04) 53%, rgba(var(--hf-night), .8) 81%); }
+.hf .hf-hero__cien-gora { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--hf-night), .8) min(89px, 4.6354vw), rgba(var(--hf-night), 0) min(539px, 28.0729vw)); }
+.hf .hf-hero__straz { position: absolute; inset: 0; display: none; background: linear-gradient(90deg, rgba(var(--hf-night), .82) 0, rgba(var(--hf-night), .6) 42%, rgba(var(--hf-night), 0) 68%); }
+.hf .hf-hero.has-straz .hf-hero__straz { display: block; }
+.hf .hf-hero__tresc { position: relative; z-index: 3; padding: 0 var(--hf-margin); }
+.hf .hf-hero__tresc > .hf-h1, .hf .hf-hero__tresc > .hf-lead { max-width: var(--hf-col-text); }
+.hf .hf-hero__wartownik { position: absolute; bottom: 0; left: 0; width: 1px; height: 1px; }
+/* ton jasny: welony zamiast przyciemnień, scena w kolorze strony */
+:root.hf[data-hf-ton="jasny"] .hf-hero { background: var(--hf-page); }
+:root.hf[data-hf-ton="jasny"] .hf-hero__cien-ukos { background: linear-gradient(199.4deg, rgba(var(--hf-page-rgb), .04) 53%, rgba(var(--hf-page-rgb), .8) 81%); }
+:root.hf[data-hf-ton="jasny"] .hf-hero__cien-gora { background: none; }
+:root.hf[data-hf-ton="jasny"] .hf-hero__straz { display: block; background: linear-gradient(90deg, rgba(var(--hf-page-rgb), .92) 0, rgba(var(--hf-page-rgb), .88) 42%, rgba(var(--hf-page-rgb), 0) 68%); }
+
+/* ── karty szklane z zakładkami ─────────────────────────────────────── */
+.hf .hf-karty { display: flex; flex-wrap: wrap; gap: 26px; align-items: stretch; margin-top: calc(var(--hf-gap-cards) - 17px); padding-top: 17px; }   /* 88 px do krawędzi karty; zakładki wystają w ten odstęp */
+.hf .hf-karta { position: relative; z-index: 0; flex: 0 1 auto; max-width: 441px; min-height: 207px; padding: 32px 24px 24px; color: var(--hf-t1); }   /* 207 jak w Figmie */
+.hf .hf-karta__szklo {
+  position: absolute; inset: 0; z-index: -1; background: var(--hf-glass-2); border: 1px solid var(--hf-glass-line);
+  -webkit-backdrop-filter: blur(var(--hf-blur)); backdrop-filter: blur(var(--hf-blur));
+}
+.hf .hf-karta--ciepla .hf-karta__szklo { background: var(--hf-glass-1); }
+.hf .hf-karta__poswiata { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse 320px 240px at 50% 60%, rgba(255, 255, 255, .05), transparent 70%); }
+.hf .hf-karta__tytul { margin: 0; font: 400 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-t1); }
+.hf .hf-karta__opis { margin: 12px 0 0; font-size: var(--hf-fs-tekst); line-height: var(--hf-lh-tekst); color: var(--hf-t3); }
+.hf .hf-karta__linki { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; font-size: var(--hf-fs-tekst); line-height: var(--hf-lh-tekst); }
+.hf .hf-karta__linki .hf-link { color: var(--hf-t1); }
+.hf .hf-lista { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; font-size: var(--hf-fs-tekst); line-height: var(--hf-lh-tekst); color: var(--hf-t3); }
+.hf .hf-lista li { display: flex; align-items: center; gap: 8px; }
+.hf .hf-zakladka {
+  position: absolute; top: -17px; left: 16px; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 8px;
+  border: 1px solid var(--hf-glass-line); border-radius: 2px; -webkit-backdrop-filter: blur(var(--hf-blur)); backdrop-filter: blur(var(--hf-blur));
+  font: 500 var(--hf-fs-ui)/1.15 var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-tab-text); text-decoration: none;
+}
+.hf .hf-zakladka--ciepla { background: var(--hf-tab-warm); }
+.hf .hf-zakladka--chlodna { background: var(--hf-tab-cold); }
+.hf .hf-zakladka .hf-ik { transition: transform 200ms var(--hf-ease); }
+/* 21.10 (uwaga usera „po najechaniu niepotrzebnie podświetla się Part-145, Part-CAMO, Part-147, skoro są nieklikalnymi etykietami”): hover tylko
+   na zakładce-linku (<a>, hf.zakladka z href); etykieta <p>/<span> (kod organizacji w kaflach hero) nie reaguje na kursor */
+@media (hover: hover) and (pointer: fine) { .hf a.hf-zakladka:hover .hf-ik { transform: var(--hf-strz-ruch, translate(2px, -2px)); } }   /* 27.10 c (kierunek A): bez podkreślenia etykiety — kierunek niesie strzałka */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hf .hf-hero__rozmycie { display: none; }
+  .hf .hf-karta__szklo { background: rgba(255, 255, 255, .08); }
+}
+:root.hf[data-hf-ton="jasny"] .hf-karta--ciepla .hf-karta__szklo { background: var(--hf-karta); }   /* 14.10 (W4): było #FFF */
+
+/* ── pas logo (stopa hero) ──────────────────────────────────────────── */
+.hf .hf-pas-logo {
+  position: relative; z-index: 3; display: flex; align-items: center; box-sizing: border-box; min-height: 118px; margin-top: var(--hf-gap-foot);
+  padding: 36px var(--hf-margin) 41px; border-top: 1px solid var(--hf-line);   /* 1 + 36 + 40 (podpis) + 41 = 118 jak w Figmie */
+}
+/* strażnik kontrastu pasa logo: prawy koniec (link „Wszyscy partnerzy”) leży na jaśniejszej części zdjęcia (U8) */
+.hf .hf-hero.has-straz .hf-pas-logo { background: linear-gradient(90deg, rgba(var(--hf-night), 0) 45%, rgba(var(--hf-night), .55) 100%); }
+:root.hf[data-hf-ton="jasny"] .hf-hero.has-straz .hf-pas-logo { background: linear-gradient(90deg, rgba(var(--hf-page-rgb), 0) 45%, rgba(var(--hf-page-rgb), .7) 100%); }
+.hf .hf-pas-logo__podpis { flex: none; width: 303px; margin: 0; font-size: var(--hf-fs-tekst); line-height: var(--hf-lh-tekst); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-t3); }
+.hf .hf-pas-logo__row { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 32px; margin: 0 0 0 clamp(32px, 5.05vw, 97px); padding: 0; list-style: none; color: var(--hf-t1); opacity: .8; }
+.hf .hf-pas-logo__row svg { display: block; }
+.hf .hf-pas-logo > .hf-link { flex: none; margin-left: clamp(32px, 5.05vw, 97px); font-size: var(--hf-fs-tekst); color: var(--hf-t2); }
+
+/* ── ruch (skill „animate”): wejście kart i pasa logo, tylko transform/opacity ── */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hf-wejscie { from { transform: translateY(8px); } to { transform: none; } }
+  @keyframes hf-wejscie-tresc { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .hf .hf-karta { animation: hf-wejscie 400ms var(--hf-ease) both; }
+  .hf .hf-karta:nth-child(2) { animation-delay: 60ms; }
+  .hf .hf-karta > :not(.hf-karta__szklo):not(.hf-karta__poswiata):not(.hf-zakladka) { animation: hf-wejscie-tresc 400ms var(--hf-ease) both; }
+  .hf .hf-pas-logo__row, .hf .hf-pas-logo__podpis { animation: hf-wejscie-tresc 400ms var(--hf-ease) 120ms both; }
+}
+
+@media (forced-colors: active) {
+  .hf .hf-karta__szklo, .hf .hf-zakladka, .hf .hf-btn--obrys, .hf .hf-pill-aog { border-color: CanvasText; }
+}
+
+/* strażnik kontrastu dla węższych okien (≤ 1727 px): treść i karty wchodzą na jasne partie zdjęcia (pomiar U8, kontrola-hf.js) */
+@media (max-width: 107.9375em) {
+  .hf .hf-hero.has-straz .hf-hero__straz { background: linear-gradient(90deg, rgba(var(--hf-night), .88) 0, rgba(var(--hf-night), .76) 45%, rgba(var(--hf-night), 0) 74%); }
+  .hf .hf-hero.has-straz .hf-karta--chlodna .hf-karta__szklo { background: rgba(var(--hf-night), .62); }
+  :root.hf[data-hf-ton="jasny"] .hf-hero.has-straz .hf-hero__straz { background: linear-gradient(90deg, rgba(var(--hf-page-rgb), .94) 0, rgba(var(--hf-page-rgb), .9) 45%, rgba(var(--hf-page-rgb), 0) 74%); }
+  :root.hf[data-hf-ton="jasny"] .hf-hero.has-straz .hf-karta--chlodna .hf-karta__szklo { background: var(--hf-karta); }   /* W4 */
+}
+
+/* =====================================================================
+   Runda M (12.10, PLAN M krok 3): nagłówek mobilny i zalogowany, H1 podstron
+   --------------------------------------------------------------------- */
+/* ── szuflada menu: na desktopie przezroczysta dla układu (display: contents), przycisk „Menu” i dodatki ukryte ── */
+.hf .hf-nav__szuflada { display: contents; }
+.hf .hf-nav__menu-btn, .hf .hf-nav__mobil { display: none; }
+/* 1024–1199 px: ciaśniej, żeby menu nie dotykało logo (pomiar 12.10: przy 1024 przerwa 0 px); „Kontakt” schodzi jak w kasie —
+   przycisk „Zapytaj o usługę” obok prowadzi do kontaktu, a w szufladzie (< 1024) i od 1200 px link jest */
+/* 1.12: „O nas” dostało ⌄ (lista jak w makiecie) — pasek EN przy 1024 i 1200 łamał „About us” / „Who we serve” na 2 wiersze. Pozycje paska bez
+   łamania (desktop), odstęp 1024–1199: 16 px (było 24), 1200–1279: 28 px (było 36); od 1280 bez zmian (36). */
+@media (min-width: 64em) { .hf .hf-nav__item > a, .hf .hf-nav__btn { white-space: nowrap; } }
+@media (min-width: 75em) and (max-width: 79.9375em) { .hf .hf-nav .nav { gap: 28px; } }
+@media (min-width: 64em) and (max-width: 74.9375em) {
+  .hf .hf-nav .nav { gap: 16px; }
+  .hf .hf-nav__akcje { gap: 20px; }
+  .hf .hf-nav__akcje > .hf-nav__link { display: none; }
+}
+
+/* ── nagłówek zalogowany: przycisk konta [imię] ⌄ i panel po prawej (pozycje bez ↗, „Wyloguj” za linią) ── */
+.hf .hf-nav__konto-btn { gap: 8px; font-weight: 500; letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+.hf .hf-panel--prawy { left: auto; right: 0; min-width: 260px; }
+/* 18.10: panel konta z ikonami przed pozycjami (16 px, kolor tekstu, .72 jak ikony w panelach; bez ruchu ↗ — to nie strzałka przejścia) */
+.hf .hf-panel__t { display: inline-flex; align-items: center; gap: 12px; }
+.hf .hf-panel__ik { flex: none; opacity: .72; }
+.hf .hf-panel__sep { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hf-glass-line); }
+.hf .hf-nav.is-jasna .hf-panel__sep { border-top-color: var(--hf-line-light); }
+/* zalogowany 1024–1279 px: trzy akcje się nie mieszczą — „Kontakt” schodzi (przycisk „Zapytaj o usługę” prowadzi w to samo miejsce) */
+@media (min-width: 75em) and (max-width: 79.9375em) { .hf .hf-nav:has(.hf-nav__konto) .hf-nav__akcje > .hf-nav__link { display: none; } }
+/* zalogowany 1024–1199 px: imię tylko dla czytnika (przycisk konta = ikona + ⌄, nazwa dostępna bez zmian) */
+@media (min-width: 64em) and (max-width: 74.9375em) {
+  .hf .hf-nav__konto-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* 26.10 (uwaga usera: menu profilu powtarzało zakładki konta): nagłówek zalogowany BEZ rozwijanego menu (hf.nawigacja: konto bez „pozycje”) —
+   imię z ikoną jako zwykły tekst (waga 500 jak dawny przycisk konta) i obok link „Wyloguj” z ikoną w stylu linków menu (400, podkreślenie
+   po najechaniu). < 1024 px w szufladzie: dwa wiersze jak pozycje menu (56 px, linia między nimi). */
+.hf .hf-nav__konto--bez-menu { display: flex; align-items: center; gap: 24px; }
+.hf .hf-nav__konto-imie { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font);
+  letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); white-space: nowrap; }
+.hf .hf-nav__konto--bez-menu .hf-nav__wyloguj { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; font-weight: 400; letter-spacing: normal; white-space: nowrap; }
+.hf .hf-nav__wyloguj:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 63.9375em) {
+  .hf .hf-nav__konto--bez-menu { flex-direction: column; align-items: stretch; gap: 0; }
+  .hf .hf-nav__konto--bez-menu .hf-nav__konto-imie, .hf .hf-nav__konto--bez-menu .hf-nav__wyloguj {
+    display: flex; gap: 10px; min-height: 56px; padding: 16px 0; font-size: var(--hf-fs-lead); line-height: 1.5rem; }
+  .hf .hf-nav__konto--bez-menu .hf-nav__wyloguj { border-top: 1px solid var(--hf-line-light); }
+}
+
+/* ── < 1024 px: top bar zwinięty do pigułki AOG i telefonu, nawigacja = logo + „Menu”, reszta w szufladzie ── */
+@media (max-width: 63.9375em) {
+  .hf .hf-topbar__r { display: none; }
+  .hf .hf-topbar__l { gap: 12px; min-width: 0; }
+  .hf .hf-nav__in { gap: 12px; }
+  .hf .hf-nav__menu-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 -8px 0 auto; padding: 0 8px; border: 0; background: none; cursor: pointer;
+    font: 500 var(--hf-fs-tekst)/1.25rem var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: inherit;
+  }
+  .hf .hf-nav__menu-ik { display: grid; width: 24px; height: 24px; }
+  /* 27.10 c (propozycja B): ☰ → × obrót o 90° z przenikaniem, 200 ms --hf-ease (obie ikony w jednym polu) */
+  .hf .hf-nav__menu-ik .hf-ik { grid-area: 1 / 1; display: block;
+    transition: opacity calc(200ms * var(--hf-menu-x, 1)) var(--hf-ease), transform calc(200ms * var(--hf-menu-x, 1)) var(--hf-ease); }
+  .hf .hf-nav__menu-z { opacity: 0; transform: rotate(-90deg); }
+  .hf .hf-nav__menu-btn[aria-expanded="true"] .hf-nav__menu-o { opacity: 0; transform: rotate(90deg); }
+  .hf .hf-nav__menu-btn[aria-expanded="true"] .hf-nav__menu-z { opacity: 1; transform: none; }
+  .hf .hf-nav__menu-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  /* 27.10 c (propozycja B): szuflada = arkusz wjeżdżający z prawej, pełne tło od pierwszej klatki (koniec prześwitu hero): translateX(100 %) → 0,
+     320 ms krzywa szuflady (--hf-ease-szuflada), wyjście 220 ms --hf-ease. Zamknięta = visibility: hidden (poza drzewem dostępności i Tab).
+     overflow-x: clip na pasku — arkusz za prawą krawędzią nie daje poziomego przewijania (clip nie tworzy kontenera przewijania, sticky działa). */
+  .hf .hf-nav { overflow-x: clip; }
+  .hf .hf-nav__szuflada {
+    display: block; visibility: hidden; transform: translateX(100%);
+    transition: transform calc(220ms * var(--hf-menu-x, 1)) var(--hf-ease), visibility 0s calc(220ms * var(--hf-menu-x, 1));
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 1;
+    max-height: var(--hf-szuflada-max, calc(100vh - var(--hf-nav-h))); overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px var(--hf-margin) max(32px, calc(env(safe-area-inset-bottom) + 16px)); background: var(--hf-page); border-bottom: 1px solid var(--hf-line-light);   /* 14.10: dół nad paskiem home (safe-area) */
+    box-shadow: 0 16px 32px rgba(4, 17, 20, .08); color: var(--hf-ink);
+  }
+  .hf .hf-nav.is-menu .hf-nav__szuflada { visibility: visible; transform: none;
+    transition: transform calc(320ms * var(--hf-menu-x, 1)) var(--hf-ease-szuflada), visibility 0s; }
+  .hf .hf-nav__szuflada :focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+  .hf .hf-nav__menu { display: block; }
+  .hf .hf-nav .nav { display: block; }
+  .hf .hf-nav__item { display: block; border-bottom: 1px solid var(--hf-line-light); }
+  .hf .hf-nav__konto-btn { justify-content: flex-start; gap: 10px; }
+  .hf .hf-nav__konto-btn > span { flex: 1; text-align: left; }
+  .hf .hf-nav__item > a, .hf .hf-nav__btn { display: flex; justify-content: space-between; width: 100%; min-height: 56px; padding: 16px 0; font-size: var(--hf-fs-lead); line-height: 1.5rem; text-align: left; }
+  .hf .hf-nav .hf-panel, .hf .hf-nav.is-jasna .hf-panel {
+    position: static; min-width: 0; margin: 0; padding: 0 0 12px; border: 0; background: none; color: inherit;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  /* 27.10 c: zamknięta lista w szufladzie = 0 px wysokości zamiast display: none — hf-naglowek.js rozwija / zwija ją ruchem (WAAPI: wysokość +
+     opacity, 200 / 160 ms --hf-ease; akordeon to jedyny przypadek, w którym skill dopuszcza animowanie wysokości); pozycje staggerem jak w panelu */
+  .hf .hf-nav .hf-panel[hidden] { display: block; visibility: hidden; height: 0; padding-block: 0; overflow: hidden; --hf-panel-wyj: 160ms; }
+  /* bieżąca strona w szufladzie: węzeł tuż za etykietą (wiersz na całą szerokość, ⌄ / → przy prawej krawędzi) */
+  .hf .hf-nav__item > :is(a[aria-current="true"], a[aria-current="page"])::after, .hf .hf-nav__btn[data-biezaca] > span::after {
+    position: static; display: inline-block; margin: 0 auto 0 10px; vertical-align: middle; transform: translateY(-1px); }
+  .hf .hf-nav__item > :is(a[aria-current="true"], a[aria-current="page"]) { justify-content: flex-start; }
+  .hf .hf-nav .hf-panel li { display: block; }
+  .hf .hf-nav .hf-panel a { min-height: 44px; padding: 10px 0 10px 16px; font-weight: 400; color: var(--hf-on-light-2); }
+  .hf .hf-nav .hf-panel a .hf-ik { opacity: .72; }
+  .hf .hf-panel__sep, .hf .hf-nav.is-jasna .hf-panel__sep { margin-top: 4px; padding-top: 4px; border-top-color: var(--hf-line-light); }
+  .hf .hf-nav__akcje { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 24px; }
+  .hf .hf-nav__akcje > .hf-btn { justify-content: center; width: 100%; }
+  .hf .hf-nav__akcje > .hf-btn--obrys { border-color: var(--hf-ctl-line-light); color: var(--hf-ink); }
+  .hf .hf-nav__link { display: flex; align-items: center; min-height: 44px; }
+  .hf .hf-nav__akcje > .hf-nav__lang { min-height: 44px; }
+  .hf .hf-nav__konto { border-bottom: 0; border-top: 1px solid var(--hf-line-light); }
+  .hf .hf-nav__mobil { display: grid; gap: 4px; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--hf-line-light); font-size: var(--hf-fs-tekst); line-height: 1.25rem; }
+  .hf .hf-nav__mobil-poz { display: flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; text-decoration: none; }
+  .hf .hf-nav__mobil-godz { margin-left: 8px; color: var(--hf-on-light-3); }
+  .hf .hf-nav__mobil-lang { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+  .hf .hf-nav__mobil-lang > * { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
+  .hf .hf-nav__mobil-lang [aria-current] { font-weight: 500; }
+  .hf .hf-nav__mobil-lang a { color: var(--hf-on-light-3); text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .hf .hf-nav__mobil-poz:hover { background: var(--hf-ton); }   /* 27.10 c: listy w szufladzie — ton pod etykietą (hf-sekcje.css) zamiast wiersza 5 % */
+  }
+  /* stan otwarty: nawigacja jasna także nad ciemnym hero; strona pod szufladą się nie przewija */
+  :root.hf.hf-menu-otwarte { overflow: hidden; }
+}
+@media (max-width: 29.9375em) {
+  .hf .hf-topbar { padding-inline: 16px; }
+  .hf .hf-topbar__l { gap: 10px; }
+  .hf .hf-pill-aog { padding-inline: 8px; }
+}
+/* 14.10 (S, audyt-glowna N-1, uwaga klienta C5 „nie jest jasne, czy to linia AOG”; Z19): etykieta „AOG 24/7” stoi PRZED numerem
+   (glowna_v2.topbar — wszystkie podstrony) i jest widoczna także na telefonie (wcześniej < 480 px tylko dla czytnika). < 360 px: bez ikony
+   słuchawki i samo „24/7” obok pigułki „Zgłoś AOG” („AOG ” w .g2-aog-et zostaje dla czytnika). Przeniesione z glowna-v2.css. */
+@media (max-width: 22.4375em) {
+  .hf .hf-topbar__aog > .hf-ik { display: none; }
+  .hf .hf-topbar__aog .g2-aog-et { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* 28.10 e (Responsywność C, zgłoszenie agenta B; skill responsive §6.1 „pasek NIE zawija się na mobile”): przy 360 px (Chrome) i przy czcionce
+   20 / 24 px (Firefox 320–390) „Zgłoś AOG” i numer łamały się na 2 wiersze w pasku o stałej wysokości 45 px. Pigułka i numer bez łamania; zamiast
+   łamania pasek zdejmuje dodatki od najmniej ważnego — progi KONTENERA w em (rosną z czcionką użytkownika, przy 16 px = dzisiejszy układ ≥ 376 px):
+   < 23,5em słuchawka i „AOG ” (jak < 22,4375em okna), < 19,5em „24/7”, < 17em błyskawica pigułki. Etykiety zostają dla czytnika (wzorzec .g2-aog-et). */
+.hf .hf-topbar { container: hf-topbar / inline-size; }
+.hf :is(.hf-pill-aog, .hf-topbar__aog) > span, .hf .hf-topbar__aog .is-placeholder { white-space: nowrap; }
+@container hf-topbar (width < 23.5em) {   /* :root.hf .hf-topbar … — ponad lokalne reguły strony głównej (glowna-v2.css N-1, ta sama specyficzność, później w kaskadzie) */
+  :root.hf .hf-topbar .hf-topbar__aog > .hf-ik { display: none; }
+  :root.hf .hf-topbar .hf-topbar__aog .g2-aog-et { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@container hf-topbar (width < 19.5em) {
+  :root.hf .hf-topbar .hf-topbar__aog > .hf-t4 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* 28.10 e (Responsywność C): pasek nawigacji strony głównej (logo + żółte „Zapytaj” + „Menu”) przy czcionce 20 / 24 px i 320–375 px wychodził
+   za okno (+9 – 58 px). Przycisk w pasku dubluje CTA hero i pełny przycisk w szufladzie (skill responsive §6.1 — duplikat, nie treść) — chowany,
+   gdy okno < 17em (przy 16 px = 272 px, czyli nigdy; przy 20 px < 340, przy 24 px < 408). Próg okna, nie kontenera: .hf-nav__in nie może być
+   kontenerem (containment zrobiłby z niego blok zawierający szuflady position: fixed). */
+@media (width < 17em) { :root.hf .hf-nav .hf-nav__in > .hf-btn--kompakt { display: none; } }
+@container hf-topbar (width < 17em) { :root.hf .hf-topbar .hf-pill-aog__ik { display: none; } }
+@container hf-topbar (width < 14em) { :root.hf .hf-topbar .hf-topbar__l { gap: 6px; } :root.hf .hf-topbar .hf-pill-aog { padding-inline: 6px; } }   /* 320 px przy 24 px: było +1 px poziomego przewijania */
+/* 28.10 g (przeniesione z arkuszy stron — agent „Porządki g”; koordynator): Firefox 24 px (+ minimalny rozmiar czcionki 24 px), 320 — pigułka „Zgłoś AOG”
+   (129 px) + numer (192 px) w jednym wierszu = 351 px > 320 → przewijanie całej strony. Poniżej 14 em OKNA (320 px przy 24 px) pasek może mieć dwa wiersze:
+   pigułka i numer jeden pod drugim, wysokość rośnie zamiast przelewu. Przy 16 / 20 px (okno ≥ 14 em) bez zmian. */
+@media (width < 14em) {
+  .hf .hf-topbar { height: auto; min-height: var(--hf-topbar-h); padding-block: 4px; }
+  .hf .hf-topbar__l { flex-wrap: wrap; row-gap: 2px; }
+}
+/* 27.10 c (propozycja B + minimalny stagger): pozycje szuflady dochodzą w kierunku arkusza — opacity + 16 px z prawej, 240 ms --hf-ease,
+   co 20 ms (menu, akcje, kontakt; ostatnia 140 ms — razem ≤ 150 ms). Tylko przy otwarciu: po zdjęciu .is-menu animacja znika, pozycje stoją,
+   a arkusz wyjeżdża w całości. Klatki kluczowe (nie przejście), bo pozycje nie mają stanu „zamkniętego” — jest nim cały arkusz. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 63.9375em) {
+  @keyframes hf-menu-poz { from { opacity: 0; transform: translateX(16px); } }
+  .hf .hf-nav.is-menu .hf-nav__szuflada :is(.nav > li, .hf-nav__akcje, .hf-nav__mobil) {
+    animation: hf-menu-poz calc(240ms * var(--hf-menu-x, 1)) var(--hf-ease) calc(var(--hf-menu-opoz, 0ms) * var(--hf-menu-x, 1)) both; }
+  .hf .hf-nav__szuflada .nav > li:nth-child(2) { --hf-menu-opoz: 20ms; }
+  .hf .hf-nav__szuflada .nav > li:nth-child(3) { --hf-menu-opoz: 40ms; }
+  .hf .hf-nav__szuflada .nav > li:nth-child(4) { --hf-menu-opoz: 60ms; }
+  .hf .hf-nav__szuflada .nav > li:nth-child(5) { --hf-menu-opoz: 80ms; }
+  .hf .hf-nav__szuflada .nav > li:nth-child(n+6) { --hf-menu-opoz: 100ms; }
+  .hf .hf-nav__szuflada .hf-nav__akcje { --hf-menu-opoz: 120ms; }
+  .hf .hf-nav__szuflada .hf-nav__mobil { --hf-menu-opoz: 140ms; }
+}
+/* 1.12: mega menu „Usługi” w szufladzie (< 1024): bez kolumn — grupy jedna pod drugą, podtytuł grupy (nazwa + część, 14 px, kolor opisu)
+   wcięty jak pozycje (16 px), stopka panelu za linią; „Wsparcie awaryjne AOG 24/7” z ikoną flash jak na desktopie. Rozwijanie listy = ten sam
+   ruch wysokości co pozostałe listy (hf-naglowek.js). */
+@media (max-width: 63.9375em) {
+  .hf .hf-nav .hf-panel--mega { width: auto; }
+  .hf .hf-panel__gr { padding: 12px 0 4px 16px; color: var(--hf-on-light-3); }
+  .hf .hf-panel__kol:first-child .hf-panel__gr { padding-top: 4px; }
+  .hf .hf-nav .hf-panel__part { color: var(--hf-on-light-4); }
+  .hf .hf-panel__stopka { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--hf-line-light); }
+  .hf .hf-panel__stopka > a.hf-panel__wyr { justify-content: flex-start; }
+}
+/* „ogranicz ruch”: menu bez ruchu — stan końcowy od razu (panel, pozycje, szuflada, ⌄, ☰ → ×) */
+@media (prefers-reduced-motion: reduce) {
+  .hf .hf-nav :is(.hf-panel, .hf-panel > li, .hf-panel > div, .hf-nav__szuflada, .hf-nav__chev, .hf-nav__menu-ik .hf-ik) { transition: none !important; animation: none !important; }
+}
+
+/* ── H1 podstron (zastępuje .e4-h1, .pr-h1): 13.10 token --hf-fs-h1 = 48 / 36 wszędzie (D-Q2; było 56 przy 1440, 72 przy 1920, FAQ 40, pracownik 64); max-width 17.5em = 840 px jak przy 56 × 15em ── */
+.hf .hf-h1-strona { max-width: 17.5em; margin: 0; font: 400 var(--hf-fs-h1)/var(--hf-lh-h1) var(--hf-font); letter-spacing: calc(-.05em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); text-wrap: balance; }
+.hf .hf-h1-strona--osoba { font-size: var(--hf-fs-h1); }
+/* 30.11 (polecenie usera „Jak widzisz takie długie tytuły, to rozbij je na 2”): H1 dłuższy niż 80 znaków w dwóch poziomach w tym samym <h1>
+   (podział: teksty_en_2911._h1_dwa, H1_DWA w danych strony). __glowna = nazwa usługi / strony w kroju H1 (48 / 36); __dalej = reszta zdania
+   od nowej linii, mniejsza (token H3: 24 / 22) i lżejsza (kolor opisu --hf-on-light-2, AA na jasnym; na ciemnym tle token przechodzi na biel 80 %).
+   Tekst bez zmian — spacja między częściami zostaje w treści (czytnik czyta jedno zdanie). Bez ruchu. */
+.hf .hf-h1__glowna { display: block; }
+.hf .hf-h1__dalej { display: block; max-width: 40em; margin-top: 12px; font: 400 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font);
+  letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); text-wrap: pretty; }
+.hf .hf-naglowek-strony { max-width: 1000px; }
+/* [historia — dzielenie wyłączone 30.10, niżej] 26.10 (etap W — wspolne-do-zrobienia.md R1 pkt 5; wzór z Usług R1): H1 podstron i H2 sekcji < 30em — dzielenie tylko bardzo długich słów
+   (≥ 16 znaków, ≥ 6 przed i po dywizie; lang strony) — przy 320 H1 36 px w komórce z wcięciem „odpowiedzialność” (~265 px) wychodziło za ramkę.
+   Limit 16 (R1 miał 12): Chrome dzieli słowo na końcu wiersza zawsze, gdy to skraca łamanie (z text-wrap: balance), nie tylko gdy się nie
+   mieści — przy 12 znakach dzieliło „reprezen-tacja”, „dokumen-tacją” w ~30 nagłówkach na telefonie (zmiana typografii bez potrzeby).
+   overflow-wrap: break-word — ostatnia deska (słowo dłuższe niż wiersz), poza tym bez wpływu. WebKit nie zna hyphenate-limit-chars —
+   -webkit-hyphenate-limit-before/after 6 (dzieli słowa ≥ 12 znaków). Lokalna reguła Usług (hf-uslugi-cykl.css) usunięta. */
+/* 30.10 (Przeglądarki, KONCEPCJA 620 — decyzja A3 B ze strony akceptacja-2910): BEZ dzielenia wyrazów w nagłówkach, we wszystkich
+   przeglądarkach (Safari dzieliło inaczej niż Chrome — np. „repre-zentacja” w consultingu, hero szkoleń specjalistycznych przy 390).
+   Zostaje tylko overflow-wrap: break-word — słowo dłuższe niż wiersz łamie się bez łącznika, zamiast wychodzić za ramkę (akapity bez zmian). */
+@media (width < 30em) {
+  .hf :is(.hf-h1-strona, .hf-h2) { overflow-wrap: break-word; }
+}
+.hf .hf-naglowek-strony > .hf-eyebrow--sek { margin-bottom: var(--hf-stack); }
+.hf .hf-lead--strona { max-width: 760px; margin-top: 24px; color: var(--hf-on-light-2); }
+.hf .hf-naglowek-strony > .hf-fakty { margin-top: 32px; }
+@media (max-width: 37.4375em) {
+  .hf .hf-h1-strona { font-size: var(--hf-fs-h1); line-height: var(--hf-lh-h1); }
+  .hf .hf-h1-strona--osoba { font-size: var(--hf-fs-h1); }
+}
+
+/* ── hero poniżej 1024 px (runda M krok 3): wiersze H1 i pas logo się zawijają, nic nie wystaje poza okno (hero nadal desktopowe, D6 = b) ── */
+@media (max-width: 63.9375em) {
+  .hf .hf-pas-logo { flex-wrap: wrap; gap: 16px 32px; }
+  .hf .hf-pas-logo__podpis { flex: 1 1 100%; width: auto; }
+  .hf .hf-pas-logo__row { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-start; gap: 16px 32px; margin: 0; }
+  .hf .hf-pas-logo > .hf-link { margin-left: 0; }
+}
+/* 13.10: ten sam układ pasa (flex) już do 1279 px — przy 1024–1279 link „Wszyscy partnerzy (41)” wypadał poza okno (było nadpisanie tylko
+   w glowna-v2.css). Landing (.v3h-pas) ma własny pas w siatce — bez zmian. */
+@media (min-width: 64em) and (max-width: 79.9375em) {
+  .hf .hf-pas-logo:not(.v3h-pas) { flex-wrap: wrap; gap: 16px 32px; }
+  .hf .hf-pas-logo:not(.v3h-pas) .hf-pas-logo__podpis { flex: 1 1 100%; width: auto; }
+  .hf .hf-pas-logo:not(.v3h-pas) .hf-pas-logo__row { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-start; gap: 16px 32px; margin: 0; }
+  .hf .hf-pas-logo:not(.v3h-pas) > .hf-link { margin-left: 0; }
+}
+@media (max-width: 47.9375em) { .hf .hf-hero .hf-l { display: inline; white-space: normal; } }   /* < 768 tekst H1 płynie (bez linii ze spanów) — jak dotąd */
+/* telefon: linie ramy 8 px od krawędzi, treść 16 px — bez tego linia dotyka tekstu (oba tokeny = 16 px); kasa ma własną ramę */
+@media (max-width: 37.4375em) { :root.hf:not(.ck) { --hf-inset: 8px; } }
+/* 14.10 (responsywność strony głównej, skill responsive §1.2 / §6.1): cele dotyku < 1200 px — logo 16–20 px, numery w top barze 18 px,
+   pigułka AOG 34 px, samodzielne linki tekstowe 20–24 px. Pole dotyku powiększa niewidoczny ::after (wygląd i układ bez zmian),
+   tylko w wymiarze, w którym obok nie ma innego celu. Desktop ≥ 1200 bez zmian. */
+@media (width < 75em) {   /* do 1199 px: także tablet poziomo (1024 / 1180 — iPad), gdzie jest już pasek desktopowy, ale wejście dotykowe */
+  .hf :is(.hf-nav__logo, .hf-topbar__aog, .hf-topbar__item, .hf-pill-aog, .hf-nav__lang a, .hf-topbar__lang a, .hf-main .hf-link, .hf-main .link-action) { position: relative; }
+  .hf :is(.hf-nav__logo, .hf-topbar__aog, .hf-topbar__item, .hf-main .hf-link, .hf-main .link-action)::after { content: ""; position: absolute; inset: -12px -4px; }
+  .hf .hf-pill-aog::after { content: ""; position: absolute; inset: -6px -2px; }
+  .hf :is(.hf-nav__lang, .hf-topbar__lang) a::after { content: ""; position: absolute; inset: -10px -4px; }
+}
+
+/* 1.12.2026 (G-granat; klient na nagraniu 04:22 i 17:46: „ciemne tła tylko granatowe, rezygnujemy z czarnego i ciemnoszarego”).
+   Ciemne PŁASZCZYZNY (tło sceny hero, kryjące zakładki i kafle, szkło paska i paneli, scrimy na zdjęciach) = granat marki #032A34
+   (--hf-petrol), bez zmiany kolorów tekstu. Landing v3 (zaakceptowany 1 : 1, :root.hf.v3) poza zakresem — jego ciemne tła zostają jak były.
+   Pozostałe ciemne wypełnienia (aktywne zakładki, plakietki z numerem, odtwarzacze, podpowiedzi) zmienione w arkuszach stron na var(--hf-petrol);
+   atrament (--hf-ink) zostaje na tekście, liniach i znacznikach. Inwentarz: _koncepcje/Z-prop-0112/granat/inwentarz.md. */
+:root.hf:not(.v3) { --hf-scene: var(--hf-petrol); --hf-night: 3, 42, 52; --hf-tab-warm: #0B3540;  }
+:root.hf:not(.v3) .hf-nav::after { background: rgba(3, 42, 52, .72); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root.hf:not(.v3) .hf-nav::after { background: rgba(3, 42, 52, .94); } }
+:root.hf:not(.v3) .hf-panel { background: rgba(3, 42, 52, .88); }
+:root.hf:not(.v3) .hf-info__pop { background: var(--hf-petrol); }

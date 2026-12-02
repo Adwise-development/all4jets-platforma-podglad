@@ -1,0 +1,555 @@
+/* =====================================================================
+   hf-pola.css — pola formularzy w języku hf, wspólne dla kasy (.ck) i formularzy podstron (.hf-f) — runda M, PLAN M krok 4 (12.10.2026).
+   Bloki 9, 10, 17, 19, 21, 27, 30 i baza przycisków z bloku 1 WYDZIELONE z hf-checkout.css bez zmian treści; jedyna zmiana to zakres
+   `.ck` → `:is(.ck, .hf-f)` — ta sama specyficzność (:is liczy się jak .ck), więc kasa wygląda identycznie (ck-wizual 70/70).
+   Ładowanie: kasa — style.css → hf-motyw → hf-sekcje → hf-pola → hf-checkout (kolejność kaskady jak przed wydzieleniem: bloki 2–8 i 11–16
+   nie nadpisują tych reguł, późniejsze bloki kasy nadpisują je jak dawniej). Podstrony — po hf-sekcje.css (css=('hf-pola.css', …)).
+   Formularz podstrony: <form class="hf-f" data-validate …> (albo dowolny przodek z .hf-f); markup pól z hf.pole / hf.zgoda / hf.bledy /
+   hf.kafle_wyboru / hf.data_ur; walidacja: ck-walidatory.js → ck-form-validation.js; lista wyboru: ck-lista.js (data-lista,
+   data-lista-bez-szukania). Klasy komponentów zostają z prefiksem ck- (to te same komponenty co w kasie).
+   ZASADY UTRZYMANIA jak w hf-checkout.css: jeden komponent = jeden blok; po zmianie node _narzedzia/ck-wizual.js (70/70).
+   SPIS: 1 baza (przyciski, [hidden]) · 9 komunikat · 10 przyciski pomocnicze · 17 pole · 19 lista wyboru · 21 kafel wyboru · 27 zgody ·
+   30 podsumowanie błędów · 35 tylko .hf-f (typografia formularza poza kasą, data urodzenia, lista bez szukania, ruch) ·
+   36 formularz zapytania .hf-kf (hf_formularz: Kontakt, strona główna v2 #kontakt; pole wielowierszowe dla każdego .hf-f) · 36a stan „wysłano” na ciemnej powierzchni (bez karty)
+   --------------------------------------------------------------------- */
+
+/* ── 1. baza: [hidden] (z wyjątkiem hidden="until-found" — akordeony, PLAN M 4.4) i przycisk hf w <button> ── */
+:is(.ck, .hf-f) [hidden]:not([hidden="until-found"]) { display: none !important; }
+:is(.ck, .hf-f) .hf-btn { border: 0; cursor: pointer; justify-content: center; }
+:is(.ck, .hf-f) .hf-btn--obrys { border: 1px solid var(--hf-ctl-line-light); color: var(--hf-ink); background: transparent; }   /* 14.10 (W4, Z5): przycisk obrysowy bez bieli (biel = pole) */
+@media (hover: hover) and (pointer: fine) { :is(.ck, .hf-f) .hf-btn--obrys:hover { background: rgba(4, 17, 20, .06); border-color: var(--hf-ink); } }
+:is(.ck, .hf-f) .hf-btn[aria-disabled="true"] { cursor: progress; }
+
+/* ── 9. komunikat (dodano, błąd serwera, przerwana płatność; 12.10: także w oknie poza formularzem — tryb odczytu w koncie) ── */
+:is(.ck, .hf-f, .hf-okno) .ck-kom { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--hf-line-light);
+  box-shadow: inset 2px 0 0 var(--hf-ink); background: var(--hf-karta); font-size: var(--hf-fs-tekst); line-height: var(--hf-lh-tekst); color: var(--hf-ink); }   /* W4: było #FFF */
+:is(.ck, .hf-f, .hf-okno) .ck-kom .hf-ik { margin-top: 2px; }
+:is(.ck, .hf-f, .hf-okno) .ck-kom--blad { box-shadow: inset 2px 0 0 var(--hf-error); }
+:is(.ck, .hf-f, .hf-okno) .ck-kom--blad > .hf-ik { color: var(--hf-error); }
+/* duży (12.10, uwaga usera „komunikat płatności się gubi”): tytuł w stopniu H3 + lead, ikona 28, akcent 4 px; błąd w --hf-error z tintem */
+:is(.ck, .hf-f, .hf-okno) .ck-kom--duzy { gap: 16px; margin: 0 0 24px; padding: 20px 24px 22px 20px; box-shadow: inset 4px 0 0 var(--hf-ink);
+  font-size: var(--hf-fs-lead); line-height: var(--hf-lh-lead); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); }
+:is(.ck, .hf-f, .hf-okno) .ck-kom--duzy > .hf-ik { flex: none; width: 28px; height: 28px; margin: 0 0 0 4px; }
+:is(.ck, .hf-f, .hf-okno) .ck-kom--duzy .ck-kom__h { margin: 0 0 6px; font: 500 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-ink); }
+:is(.ck, .hf-f, .hf-okno) .ck-kom--duzy .ck-kom__o { margin: 0; color: var(--hf-on-light-2); }
+:is(.ck, .hf-f, .hf-okno) .ck-kom--duzy.ck-kom--blad { border-color: rgba(var(--hf-error-rgb), .32); background: #FCF5F6; box-shadow: inset 4px 0 0 var(--hf-error); }
+:is(.ck, .hf-f, .hf-okno) .ck-kom--duzy.ck-kom--blad .ck-kom__h { color: var(--hf-error); }
+@media (width < 30em) { :is(.ck, .hf-f, .hf-okno) .ck-kom--duzy { gap: 12px; padding: 16px 16px 18px 14px; font-size: var(--hf-fs-tekst); } }
+
+/* ── 10. przyciski pomocnicze: ikona (kopiuj, telefon) i tekstowy (Mam kod rabatowy, Pokaż wszystkie banki) ── */
+:is(.ck, .hf-f) .ck-ikbtn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--hf-ctl-line-light); border-radius: 2px;
+  background: transparent; color: var(--hf-ink); cursor: pointer; text-decoration: none; }   /* 14.10 (W4): przycisk, nie pole — bez bieli */
+@media (hover: hover) and (pointer: fine) { :is(.ck, .hf-f) .ck-ikbtn:hover { background: rgba(4, 17, 20, .05); border-color: var(--hf-ink); } }
+:is(.ck, .hf-f) .ck-ikbtn:active { transform: scale(.97); }
+:is(.ck, .hf-f) .ck-tbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  font-size: var(--hf-fs-tekst); line-height: 1.25rem; font-weight: 500; letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-ink); }
+@media (hover: hover) and (pointer: fine) { :is(.ck, .hf-f) .ck-tbtn:hover span { text-decoration: underline; text-underline-offset: 4px; } }
+
+/* ── 17. pole (Stripe Elements): etykieta → podpowiedź (2 px) → komunikat błędu → kontrolka ── */
+:is(.ck, .hf-f) .field { min-inline-size: 0; margin: 0 0 24px; padding: 0; border: 0; }
+/* 27.10 e: etykieta → pole 8 → 6 px (--hf-et-odstep, hf-motyw.css); podpowiedź → pole 10 → 8, komunikat → pole 8 → 6; etykieta → podpowiedź 2 i → komunikat 4 bez zmian */
+:is(.ck, .hf-f) .field > label, :is(.ck, .hf-f) .field > legend:not(.ck-h2) { display: block; margin: 0 0 var(--hf-et-odstep); padding: 0; font-size: var(--hf-fs-ui); line-height: 1.25rem; font-weight: 500; letter-spacing: calc(0em + var(--hf-ls) + var(--hf-ls-label)); color: var(--hf-ink);
+  scroll-margin-top: calc(var(--size-header) + 32px - var(--scroll-offset)); }
+:is(.ck, .hf-f) .field > label:has(+ .hint:not([hidden])) { margin-bottom: 2px; }
+:is(.ck, .hf-f) .field > legend.ck-h2 { scroll-margin-top: calc(var(--size-header) + 32px - var(--scroll-offset)); }
+:is(.ck, .hf-f) .ck-opcj { font-weight: 400; color: var(--hf-on-light-3); }
+/* pole wymagane: gwiazdka z atrybutu required (zmienia się sama, np. numer VAT spoza UE); dla czytnika ukryta – required ogłasza kontrolka */
+:is(.ck, .hf-f) .field:has(> :is(input, select)[required], > :is(.ck-pole__rz, .ck-otp) > input[required]) > label::after,
+:is(.ck, .hf-f) .ck-grupa:has(> .ck-kafle input[required]) > legend::after, :is(.ck, .hf-f) .ck-platnosci > legend::after,
+:is(.ck, .hf-f) .ck-zgoda:has(input[required]) label::after { content: "\00a0*" / ""; font-weight: 500; color: var(--hf-error); }   /* 14.10 (W10, Z20 „czerwona * przy wymaganych”, jak landing): #A3122A, było atrament */
+:is(.ck, .hf-f) .ck-wym-nota { margin: 0 0 20px; font-size: var(--hf-fs-ui); line-height: 1rem; color: var(--hf-on-light-3); }
+:is(.ck, .hf-f) .hint { max-width: 560px; margin: 0 0 calc(var(--hf-et-odstep) + 2px); font-size: var(--hf-fs-ui); line-height: 1rem; color: var(--hf-on-light-3); }
+:is(.ck, .hf-f) .error-message { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 var(--hf-et-odstep); font-size: var(--hf-fs-ui); line-height: var(--hf-lh-ui); font-weight: 400; color: var(--hf-error); }
+:is(.ck, .hf-f) .error-message svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+:is(.ck, .hf-f) .ck-pole :is(input, select) {
+  box-sizing: border-box; display: block; width: 100%; max-width: var(--w, 100%); height: 48px; min-height: 48px; padding: 0 14px;
+  border: 1px solid var(--hf-ctl-line-light); border-radius: 0; background: #FFF; color: var(--hf-ink);
+  font: 400 max(1rem, var(--hf-fs-tekst))/24px var(--hf-font); letter-spacing: var(--hf-ls); box-shadow: none;
+}
+:is(.ck, .hf-f) .ck-pole select { -webkit-appearance: none; appearance: none; padding-right: 44px; cursor: pointer;
+  background: #FFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23041114' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 16px; }
+:is(.ck, .hf-f) .ck-pole input:-webkit-autofill { -webkit-box-shadow: inset 0 0 0 100px #FFF; -webkit-text-fill-color: var(--hf-ink); }
+@media (hover: hover) and (pointer: fine) { :is(.ck, .hf-f) .ck-pole :is(input, select):not(:disabled):hover { border-color: rgba(4, 17, 20, .72); } }
+:is(.ck, .hf-f) .ck-pole :is(input, select):focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+:is(.ck, .hf-f) .ck-pole :is(input, select)[aria-invalid="true"] { border: 2px solid var(--hf-error); padding-inline: 13px; }
+:is(.ck, .hf-f) .ck-pole select[aria-invalid="true"] { padding-right: 43px; }
+:is(.ck, .hf-f) .ck-pole :is(input, select):disabled { opacity: var(--hf-disabled); cursor: not-allowed; }
+/* pole z przyciskiem albo znakiem w środku (ulica + „Zlokalizuj mnie”, numer karty + marka) */
+:is(.ck, .hf-f) .ck-pole__rz { position: relative; max-width: var(--w, 100%); }
+:is(.ck, .hf-f) .ck-pole .ck-pole__rz input, :is(.ck, .hf-f) .ck-pole .ck-pole__rz input[aria-invalid="true"] { padding-right: 52px; }
+/* 21.10 (uwaga usera „walidacja w polach niepotrzebnie ma z lewej strony pasek, to rozwala nam wizualnie layout”): bez kreski 2 px na lewo
+   od pola i bez wcięcia -16 / -12 px — pole z błędem stoi w tej samej osi co reszta. Błąd niesie nie tylko kolor (WCAG 1.4.1, 3.3.1): obrys
+   kontrolki 1 → 2 px w --hf-error (#A3122A, 7,6 : 1 do #FFF i 7,3 : 1 do karty #FAFBFB — ≥ 3 : 1), ikona warning-circle i tekst komunikatu. */
+:is(.ck, .hf-f) .field--error { margin-inline-start: 0; padding-inline-start: 0; border-inline-start: 0; }
+/* 21.10 (uwaga usera „tekst walidacji jest za daleko od labela o 4 px”): etykieta / legenda → komunikat 8 → 4 px (podpowiedź → komunikat 10 → 6 px) */
+:is(.ck, .hf-f) .field > :is(label, legend:not(.ck-h2)):is(:has(+ .error-message:not([hidden])), :has(+ .hint[hidden] + .error-message:not([hidden]))) { margin-bottom: 4px; }   /* ukryta podpowiedź między (Wiadomość: podpowiedź tylko dla Szkoleń) */
+:is(.ck, .hf-f) .field > .hint:has(+ .error-message:not([hidden])) { margin-bottom: 6px; }
+:is(.ck, .hf-f) .ck-para { display: grid; column-gap: 16px; }
+@container (min-width: 30em) {
+  :is(.ck, .hf-f) .ck-para { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 560px; }
+  :is(.ck, .hf-f) .ck-para--kod { grid-template-columns: 9rem minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  :is(.ck, .hf-f) .ck-pole [aria-invalid="true"] { border-style: double; border-width: 4px; }
+}
+
+/* ── 19. lista wyboru (Combobox: kraj z flagami, stan USA) – nakładka na natywny select (ck-lista.js) ── */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-pole select.ck-lista__natywny { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; border: 0;
+  clip-path: inset(50%); opacity: 0; pointer-events: none; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista { position: relative; max-width: var(--w, 100%); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--hf-ctl-line-light); border-radius: 0;
+  background: #FFF; color: var(--hf-ink); font: 400 var(--hf-fs-tekst)/1.5rem var(--hf-font); letter-spacing: var(--hf-ls); text-align: left; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { :is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn:not(:disabled):hover { border-color: rgba(4, 17, 20, .72); } }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista.is-otwarta .ck-lista__btn { border-color: var(--hf-ink); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn[aria-invalid="true"] { border: 2px solid var(--hf-error); padding-inline: 13px; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn:disabled { opacity: var(--hf-disabled); cursor: not-allowed; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__w { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__w span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__pusty { color: var(--hf-on-light-3); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__chev { flex: none; width: 16px; height: 16px; background: currentColor; transition: transform 200ms var(--hf-ease);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista.is-otwarta .ck-lista__chev { transform: rotate(180deg); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__flaga { flex: none; width: 20px; height: 15px; object-fit: cover; box-shadow: 0 0 0 1px rgba(4, 17, 20, .12); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__panel { position: absolute; z-index: 20; top: calc(100% - 1px); left: 0; right: 0; border: 1px solid var(--hf-ink); background: #FFF; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-pole input.ck-lista__szukaj { display: block; width: 100%; max-width: none; height: 44px; min-height: 0; padding: 0 14px; border: 0; border-bottom: 1px solid var(--hf-line-light);
+  background: #FFF; font: 400 max(1rem, var(--hf-fs-tekst))/24px var(--hf-font); color: var(--hf-ink); outline: none; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-pole input.ck-lista__szukaj:focus-visible { outline: none; border-bottom: 2px solid var(--hf-ink); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__szukaj::placeholder { color: var(--hf-on-light-4); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__lb { max-height: min(320px, 50vh); margin: 0; padding: 4px 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__lb [role="option"] { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px; font-size: var(--hf-fs-tekst); line-height: 1.25rem; cursor: pointer; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__lb [role="option"].is-aktywna { background: rgba(4, 17, 20, .05); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__lb [role="option"][aria-selected="true"] { font-weight: 500; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__lb [role="option"][aria-selected="true"]::after { content: ""; width: 16px; height: 16px; margin-left: auto; background: var(--hf-wybor);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 16px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 16px no-repeat; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__gr { padding: 10px 14px 4px; font-size: var(--hf-fs-etyk); line-height: 1rem; letter-spacing: calc(.05em * var(--hf-lsk) + var(--hf-ls)); text-transform: uppercase; color: var(--hf-on-light-3); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__gr + .ck-lista__gr { display: none; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__lb [role="option"] + .ck-lista__gr { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--hf-line-light); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__brak { margin: 0; padding: 12px 14px; font-size: var(--hf-fs-ui); color: var(--hf-on-light-3); }
+
+/* ── 21. kafel wyboru (RadioGroup – karty): „Kupuję jako”, bez domyślnego wyboru (D-7); ikona, etykieta i ptaszek w jednej osi ── */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-grupa { margin: 0; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-kafle { display: grid; gap: 12px; }
+@container (min-width: 30em) { :is(.ck, .hf-f, .hf-pn-filtr) .ck-kafle { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-kafel { position: relative; display: grid; align-content: center; gap: 4px; min-height: 56px; padding: 14px 40px 14px 16px;
+  border: 1px solid var(--hf-ctl-line-light); background: #FFF; cursor: pointer; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-kafel input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-kafel__t { display: inline-flex; align-items: center; gap: 10px; font-size: var(--hf-fs-tekst); line-height: 1.25rem; font-weight: 500; letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-kafel__ik2 { flex: none; color: var(--hf-ink); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-kafel__o { font-size: var(--hf-fs-ui); line-height: 1rem; color: var(--hf-on-light-3); }
+@media (hover: hover) and (pointer: fine) { :is(.ck, .hf-f, .hf-pn-filtr) .ck-kafel:hover { background: rgba(4, 17, 20, .03); } }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-kafel:has(input:checked) { border-color: var(--hf-wybor); background: color-mix(in srgb, var(--hf-wybor) 5%, #FFF); }   /* 14.10 (kasa S, W7 / Z3): 1 px + wypełnienie, było 1 px + inset 1 px = 2 px */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-kafel:has(input:checked)::after { content: ""; position: absolute; top: 50%; right: 16px; width: 16px; height: 16px; transform: translateY(-50%); background: var(--hf-wybor);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 16px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 16px no-repeat; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-kafel:has(input:focus-visible) { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+:is(.ck, .hf-f, .hf-pn-filtr) :is(.field--error, .hf-kf__tematy.has-error) .ck-kafel { border-color: var(--hf-error); box-shadow: inset 0 0 0 1px var(--hf-error); }   /* 21.10: 2 px jak pola (bez lewej kreski grupy); .has-error — błąd tematu z „Dalej” w krokach Kontaktu (hf-formularz.js), dotąd bez obrysu */
+
+/* ── 27. zgody ── */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda { margin: 0 0 4px; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda__rz { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda input { flex: none; width: 20px; height: 20px; margin: 0; -webkit-appearance: none; appearance: none; border: 1px solid var(--hf-ctl-line-light); border-radius: 2px;
+  background: #FFF; cursor: pointer; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda input:checked { border-color: var(--hf-wybor); background: var(--hf-wybor) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 16px no-repeat; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda input:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda.field--error input { border: 2px solid var(--hf-error); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda label { font-size: var(--hf-fs-ui); line-height: 1.25rem; color: var(--hf-on-light-2); cursor: pointer; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda label a { color: var(--hf-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-underline-offset 150ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { :is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda label a:hover { text-underline-offset: 1px; } }   /* 14.10 (W3): linki w zgodach nie miały hover */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-zgoda .error-message { margin-bottom: 0; padding-top: 8px; }
+
+/* ── 30. podsumowanie błędów (na górze <main>, nad H1; formularze-walidacja §3.1) ── */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-bledy { margin: 0 0 32px; padding: 24px; border: 2px solid var(--hf-error); background: var(--hf-karta); }   /* 14.10 (W8 / Z5): panel, nie pole */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-bledy:focus { outline: none; }   /* 14.10 (kasa S, KT6 / Z3): fokus programowy (tabindex=-1, role=alert) bez drugiej ramki obok obrysu 2 px */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-bledy__t { margin: 0 0 12px; font: 400 var(--hf-fs-h4)/1.2 var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-bledy ul { display: grid; gap: 6px; margin: 0; padding: 0 0 0 18px; list-style: square; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-bledy li::marker { color: var(--hf-error); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-bledy a { position: relative; font-size: var(--hf-fs-tekst); line-height: var(--hf-lh-tekst); color: var(--hf-error); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-bledy a::before { content: ""; position: absolute; inset: -4px 0; }   /* 26.10 (etap W — wspolne-do-zrobienia.md R2 pkt 6, z kasy R2): pole trafienia ≥ 24 px także w WebKit (pudełko linku inline 16–22 px), wygląd bez zmian */
+
+/* ── 35. tylko .hf-f (formularze podstron; kasa ma te ustawienia w bloku 1 hf-checkout.css) ── */
+/* kasa ustawia body: atrament i letter-spacing 0 — formularz podstrony dostaje to samo na sobie (body podstron zostaje bez zmian) */
+.hf .hf-f { color: var(--hf-ink); letter-spacing: var(--hf-ls); container-type: inline-size; }   /* kontener jak .ck-form: kafle i pary pól w 2 kolumnach od 30em */
+.hf .hf-f :focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+/* form-errors.css (v1, ładowany na podstronach) dokłada odstęp między polami i obrys błędu — w .hf-f decyduje skórka kasy */
+.hf .hf-f .field + .field { margin-top: 0; }
+/* data urodzenia: trzy pola DD / MM / RRRR w jednym fieldsecie (hf.data_ur, reguła data-rule="data-ur" w ck-walidatory.js) */
+.hf .hf-f .hf-data-ur__pola { display: flex; flex-wrap: wrap; gap: 12px; }
+.hf .hf-f .hf-data-ur__p { display: grid; gap: 4px; }
+.hf .hf-f .hf-data-ur__p label { font-size: var(--hf-fs-ui); line-height: 1rem; font-weight: 400; letter-spacing: calc(var(--hf-ls) + var(--hf-ls-label)); color: var(--hf-on-light-3); }
+.hf .hf-f .hf-data-ur__p input { width: 4.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+/* ── 19a. filtr listy z etykietą W POLU (28.10 c, uwaga usera: „Uprośćmy by teksty nie były poza dropdownami. Np: Producent dajmy wewnątrz boxa
+   wtedy to wygląda tak: Producent: Wszyscy (wszyscy mocniejszym impactem wizualnym)”). Markup: ck-lista.js (select w .hf-pn-filtr → .ck-lista--et),
+   pasek_hf.wielolista (pola wyboru), pasek_hf.lista_linkow (<details> z linkami — ?kat=, ?temat=). Etykieta 400 / --hf-on-light-3 (drugorzędna),
+   wartość 500 / atrament — także „Wszyscy” bez wyboru (pusty podpis nie jest już szary); wartość z wielokropkiem, etykieta nie ścina się.
+   Zakres 19 rozszerzony o .hf-pn-filtr — lista linków stoi też poza formularzem .hf-f (wiedza). ── */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn--et { gap: 0; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn--et .ck-lista__et { flex: none; margin-right: .3em; font-weight: 400; color: var(--hf-on-light-3); white-space: nowrap; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn--et .ck-lista__w { flex: 0 1 auto; margin-right: 10px; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn--et .ck-lista__w > span { font-weight: 500; color: var(--hf-on-light-1); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn--et .ck-lista__chev { margin-left: auto; }
+/* lista linków (<details>): przycisk = <summary>, panel natywnie przy [open] */
+:is(.ck, .hf-f, .hf-pn-filtr) details.ck-lista > summary { list-style: none; }
+:is(.ck, .hf-f, .hf-pn-filtr) details.ck-lista > summary::-webkit-details-marker { display: none; }
+:is(.ck, .hf-f, .hf-pn-filtr) details.ck-lista > summary::marker { content: ""; }
+:is(.ck, .hf-f, .hf-pn-filtr) details.ck-lista[open] > .ck-lista__btn { border-color: var(--hf-ink); }
+:is(.ck, .hf-f, .hf-pn-filtr) details.ck-lista:not([open]) > .ck-lista__panel { display: none; }   /* zamknięta: panel bez pudełka (Chrome zostawia mu wymiary pod content-visibility) */
+:is(.ck, .hf-f, .hf-pn-filtr) details.ck-lista[open] .ck-lista__chev { transform: rotate(180deg); }
+:is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__lb > li { display: block; }
+:is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px; font: 400 var(--hf-fs-tekst)/1.25rem var(--hf-font);
+  letter-spacing: var(--hf-ls); color: var(--hf-ink); text-decoration: none; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { :is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__a:hover { background: rgba(4, 17, 20, .05); } }
+:is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__a:active { background: rgba(4, 17, 20, .08); }
+:is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__a:focus-visible { outline: none; background: rgba(4, 17, 20, .05); box-shadow: inset 0 0 0 2px var(--hf-ink); }
+:is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__a[aria-current="true"] { font-weight: 500; }
+:is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__n { font-size: var(--hf-fs-ui); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--hf-on-light-2); }
+:is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__a::after { content: ""; flex: none; width: 16px; height: 16px; margin-left: auto; }
+:is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__a[aria-current="true"]::after { background: var(--hf-wybor);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 16px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center / 16px no-repeat; }
+@media (forced-colors: active) {
+  :is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__a[aria-current="true"]::after { background: CanvasText; }
+  :is(.ck, .hf-f, .hf-pn-filtr) .hf-pn-ll__a:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+/* ── 19b. opcja listy ze ZNAKIEM (28.10 e, uwaga usera do „Producent: Airbus ▴”: „Producent też dodajmy logo firm tutaj.”). Markup: ck-lista.js
+   (<option data-logo… / data-logo-zastepczy> z pasek_hf.logo_opcji) — w opcji i w polu po wyborze: .ck-lista__znak (aria-hidden) = logo + ewent.
+   dopisek (.ck-lista__dop: liczba pozycji, „Canada”, nazwa przy samym symbolu); nazwa opcji ukryta wizualnie (nazwa dostępna, typeahead po nazwie).
+   Logo monochromatyczne (pliki w atramencie), wielkość optyczna jak w nagłówkach grup tabeli: wysokość pliku = C × --h (uslugi_moduly.LOGO_H),
+   C = --ck-logo-c 13 px ≈ wersaliki tekstu 16 px opcji (Airbus 13,4 px, Boeing 11,7, ATR 13,8, Bombardier / Embraer ~21–23 z symbolem pod linią);
+   napis znaku na linii bazowej dopisku (--z = część pliku pod linią napisu). CASA bez wektora — wordmark tekstowy zastępczy (jak w tabeli). ── */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista { --ck-logo-c: 13px; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista .ck-lista__znak { display: inline-flex; flex: none; align-items: baseline; gap: .375em; overflow: visible; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista .ck-lista__logo { display: block; flex: none; width: auto; height: calc(var(--ck-logo-c) * var(--h, 1));
+  margin-bottom: calc(-1 * var(--z, 0) * var(--ck-logo-c) * var(--h, 1)); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista .ck-lista__logo--tekst { height: auto; margin: 0; font: 600 var(--hf-fs-ui)/1 var(--hf-font); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--hf-on-light-1); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista .ck-lista__dop { overflow: visible; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--hf-on-light-2); }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__lb [role="option"]:has(.ck-lista__znak) { min-height: 44px; }   /* znak z symbolem (Bombardier 23 px) + oddech; cel dotyku 44 */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__btn--et .ck-lista__w > .ck-lista__v--znak { display: inline-flex; align-items: center; overflow: visible; }
+@media (forced-colors: active) { :is(.ck, .hf-f, .hf-pn-filtr) .ck-lista img.ck-lista__logo { background: #FFF; outline: 2px solid #FFF; } }   /* znak w atramencie czytelny na ciemnym Canvas */
+
+.hf .hf-f .hf-data-ur__p--rok input { width: 6rem; }
+.hf .hf-f .hf-data-ur:has(input[required]) > legend::after { content: "\00a0*" / ""; font-weight: 500; color: var(--hf-error); }   /* W10 */
+/* lista bez wyszukiwania (ck-lista.js, data-lista-bez-szukania): fokus na liście, obrys panelu wystarcza */
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__lb:focus { outline: none; }
+:is(.ck, .hf-f, .hf-pn-filtr) .ck-lista__lb:focus-visible { box-shadow: inset 0 0 0 2px var(--hf-ink); }
+/* ruch (kasa ma swoje reguły w bloku 34 hf-checkout.css): tylko transform i opacity, bez ruchu przy prefers-reduced-motion */
+@keyframes hf-pola-obrot { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hf-pola-wejscie { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .hf .hf-f .ck-kom:not([hidden]) { animation: hf-pola-wejscie 160ms var(--hf-ease); }
+  .hf .hf-f .ck-lista__panel:not([hidden]) { animation: hf-pola-wejscie 160ms var(--hf-ease); }
+  .hf .hf-pn-filtr details.ck-lista[open] > .ck-lista__panel { animation: hf-pola-wejscie 160ms var(--hf-ease); }   /* 28.10 c: lista linków — to samo wejście */
+  .hf .hf-f .ck-spin { animation: hf-pola-obrot 800ms linear infinite; }
+}
+
+/* ── 36. formularz zapytania (.hf-kf, hf_formularz.formularz_kontaktu; z hf-kontakt.css blok A, 12.10) ─────────────────────────────────────────────────────────────── */
+.hf .hf-kf { padding: clamp(28px, 2.7778vw, 48px) clamp(20px, 2.7778vw, 48px) clamp(28px, 2.5vw, 40px); }
+.hf .hf-kf__f[hidden], .hf .hf-kf__ok[hidden] { display: none; }
+.hf .hf-kf__h { margin: 0 0 8px; font: 400 var(--hf-fs-h3)/var(--hf-lh-h3) var(--hf-font); letter-spacing: calc(-.03em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); }
+.hf .hf-kf .hf-kf__wym { margin-bottom: 24px; }
+/* 29.10 e (uwaga usera: nota „Pola oznaczone * są wymagane.” usunięta ze wszystkich formularzy, * i required zostają): w formularzu zapytania
+   (hf_formularz.formularz_kontaktu, [data-hf-kf-blok]) tytuł → pasek kroków / pierwsze pole 24 px, jak Kontakt od 20.10 (było 8 + nota 16 + 24 = 48) */
+.hf [data-hf-kf-blok] .hf-kf__h { margin-bottom: 24px; }
+.hf .hf-kf .ck-bledy { margin-bottom: 28px; }
+/* siatka kafli w formularzu (AOG „Zakres potrzeby” — hf-aog.css nadpisuje kolumny; temat zapytania to segmenty — blok 38) */
+.hf .hf-kf .hf-kf__kafle { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@container (min-width: 30em) { .hf .hf-kf .hf-kf__kafle { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* 14.10 (K14, Z14; skill animate): jeden obrys zaznaczenia przejeżdża między segmentami tematu / kaflami AOG (hf-formularz.js, hf-aog.js, FLIP jak wskaźnik Book na
+   landingu). Ruch na ekranie = --hf-ease-ruch 240 ms; pojawienie = --hf-ease 200 ms od scale(.96) + opacity; tylko transform i opacity.
+   Zaznaczony kafel nie rysuje własnej ramki (rysuje ją wskaźnik), wypełnienie i ✓ zostają. Reduced motion — bez przejść. */
+.hf .hf-kf__kafle.has-wsk { position: relative; }
+.hf .hf-kf__wsk { position: absolute; top: 0; left: 0; z-index: 1; box-sizing: border-box; width: 0; height: 0; border: 1px solid var(--hf-wybor);
+  pointer-events: none; opacity: 0; transform-origin: 0 0; }
+.hf .hf-kf__wsk[data-ruch="wejscie"] { transition: transform 200ms var(--hf-ease), opacity 200ms var(--hf-ease); }
+.hf .hf-kf__wsk[data-ruch="przejscie"] { transition: transform 240ms var(--hf-ease-ruch); }
+.hf .hf-kf__kafle.has-wsk .ck-kafel:has(input:checked) { border-color: var(--hf-ctl-line-light); }
+.hf .hf-kf :is(.field--error, .has-error) .hf-kf__wsk { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .hf .hf-kf__wsk, .hf .hf-kf__wsk[data-ruch] { transition: none; } }
+.hf .hf-kf .hf-kf__tematy legend { margin-bottom: calc(var(--hf-et-odstep) + 4px); }   /* 27.10 e: legenda 2 px bliżej kafli (12 → 10) */
+.hf .hf-kf .hf-kf__tematy legend:has(+ .error-message:not([hidden])) { margin-bottom: 8px; }   /* 21.10: komunikat 4 px bliżej legendy (12 → 8) */
+/* pole #315 „Której usługi dotyczy”: bez JS zawsze widoczne; z JS rozwija się po wyborze „Usługa” (grid-template-rows 0fr → 1fr) */
+.hf.js .hf-kf__war { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.hf.js .hf-kf__war.is-pokaz { grid-template-rows: 1fr; visibility: visible; }
+.hf .hf-kf__war-w { min-height: 0; }
+.hf.js .hf-kf__war-w { overflow: hidden; margin: -4px; padding: 4px; }                /* zapas na obrys fokusu */
+.hf.js .hf-kf__war.is-pelne .hf-kf__war-w { overflow: visible; }                     /* po rozwinięciu panel listy wystaje poza pole */
+@media (prefers-reduced-motion: no-preference) {
+  .hf.js .hf-kf__war { transition: grid-template-rows 200ms var(--hf-ease), visibility 0s linear 200ms; }
+  .hf.js .hf-kf__war.is-pokaz { transition: grid-template-rows 200ms var(--hf-ease), visibility 0s; }
+}
+/* imię + e-mail w dwóch kolumnach od 30em kontenera (hf-pola: .ck-para), na całą szerokość formularza */
+.hf .hf-kf .hf-kf__para { max-width: none; }
+/* pole wielowierszowe (każdy formularz .hf-f; wiadomość w .hf-kf): textarea w skórce pól kasy, rośnie z treścią */
+.hf .hf-f .ck-pole textarea {
+  box-sizing: border-box; display: block; width: 100%; min-height: 136px; max-height: 480px; padding: 11px 14px; resize: vertical; field-sizing: content;
+  border: 1px solid var(--hf-ctl-line-light); border-radius: 0; background: #FFF; color: var(--hf-ink);
+  font: 400 max(1rem, var(--hf-fs-tekst))/24px var(--hf-font); letter-spacing: var(--hf-ls); box-shadow: none;
+}
+/* 30.10 (Przeglądarki, KONCEPCJA 620 — decyzja A2 B): bez field-sizing (Firefox) pole startuje od min-height zamiast rows="5" (144 px),
+   rośnie skrypt w hf-formularz.js (koniec pliku) do max-height. Tylko z JS (klasa .js na <html> ustawiana w <head>) — bez JS zostaje rows. */
+@supports not (field-sizing: content) { .hf.js .hf-f .ck-pole textarea { height: 0; } }
+@media (hover: hover) and (pointer: fine) { .hf .hf-f .ck-pole textarea:hover { border-color: rgba(4, 17, 20, .72); } }
+.hf .hf-f .ck-pole textarea:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+.hf .hf-f .ck-pole textarea[aria-invalid="true"] { border: 2px solid var(--hf-error); padding: 10px 13px; }
+/* zgody, ukryte pola, demo tematu maila */
+.hf .hf-kf__zgody { margin: 0 0 24px; }
+.hf .hf-kf__zgody .ck-zgoda + .ck-zgoda { margin-top: 0; }
+.hf .hf-kf__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.hf .hf-kf__demo { margin: 0 0 24px; padding: 8px 12px; background: rgba(4, 17, 20, .05); font: 400 var(--hf-fs-ui)/1.125rem var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-2); }
+.hf .hf-kf__demo b { font-weight: 500; color: var(--hf-on-light-1); }
+.hf .hf-kf .hf-kf__siec { margin: 0 0 24px; }
+.hf .hf-kf .hf-kf__siec a { color: var(--hf-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .hf .hf-kf .hf-kf__siec a:hover { text-underline-offset: 1px; } }   /* W3 */
+.hf .hf-kf .hf-kf__siec:focus { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+/* stopa: przycisk + zapewnienia; nota RODO */
+.hf .hf-kf__stopa { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; }
+.hf .hf-kf__zap { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); }
+.hf .hf-kf__zap li { display: flex; align-items: center; gap: 8px; }
+.hf .hf-kf__zap .hf-ik { flex: none; color: var(--hf-on-light-1); }
+.hf .hf-kf__rodo { max-width: none; margin: 24px 0 0; font: 400 var(--hf-fs-etyk)/1.125rem var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-3); }   /* 24.11 (uwaga usera): nota RODO na całą szerokość formularza — 640 px łamało ją częściej niż trzeba */
+.hf .hf-kf__rodo a { color: var(--hf-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-underline-offset 150ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-kf__rodo a:hover { text-underline-offset: 1px; } }   /* 14.10 (W3): link RODO nie miał hover */
+@media (prefers-reduced-motion: reduce) { .hf .hf-kf__rodo a, :is(.ck, .hf-f) .ck-zgoda label a { transition: none; } }
+@container (max-width: 29.99em) { .hf .hf-kf .hf-kf__stopa .hf-btn { width: 100%; } }
+/* stan „wysłano” (prototyp; docelowo strona „Dziękujemy – zapytanie”, plan K).
+   36c. 21.10c (KONCEPCJA 377; uwaga usera „Za dużo się dzieje, ogarnijmy mniej tekstu i zamknijmy w ramach te elementy”; zastępuje układy
+   A / B / C z 20.10b — 36b): jedna ramka 1 px (--hf-line-light; na granacie biel 16 %, 36a) podzielona liniami na trzy pola jak tabliczka,
+   „+” celowników 9 × 1 px w narożnikach (rysunek .hf-celownik, kolor ozdobników): ① status — nagłówek 20/24, linia statusu 16/23 i linia
+   danych 14/20, rysunek dymek-ok po prawej · ② kroki — trzy słowa w rzędzie ze znacznikiem przed słowem i kreską 1 px między krokami ·
+   ③ akcje — przycisk obrysowy + link. Pod ramką linia AOG 14/20. Równe pola: 20 px wokół (węziej niż 30em panelu 16 px), jedna oś tekstu
+   (wewnętrzny margines pól); panel bez górnego odstępu — górna linia ramki = góra H lewej kolumny (Kontakt: hf-kontakt.css); wysokość
+   ≤ lewej kolumny (1440: Kontakt / Certyfikaty / Realizacje ~330 px). */
+.hf .hf-kf__ok { container: hf-kf-ok / inline-size; display: block; padding: 0; }
+.hf .hf-kf__ok:focus { outline: none; }
+.hf .hf-kf__ok:focus-visible { outline: none; }   /* kontener statusu (tabindex -1): fokus tylko dla czytnika, nagłówek mówi, co się stało */
+.hf .hf-kf__ok-rama { --ok-pad: 16px; position: relative; border: 1px solid var(--hf-line-light); }
+.hf .hf-kf__ok-pole { padding: var(--ok-pad); }
+.hf .hf-kf__ok-pole + .hf-kf__ok-pole { border-top: 1px solid var(--hf-line-light); }
+@container hf-kf-ok (min-width: 30em) { .hf .hf-kf__ok-rama { --ok-pad: 20px; } }
+.hf .hf-kf__ok-rogi { position: absolute; inset: -1px; pointer-events: none; }
+.hf .hf-kf__ok-rogi .hf-celownik { --hf-crosshair: var(--hf-celownik-kolor); }
+.hf .hf-kf__ok-rogi .hf-celownik--bl, .hf .hf-kf__ok-rogi .hf-celownik--br { bottom: -6.5px; }
+/* ① status: nagłówek i linia statusu w lewej kolumnie, rysunek z pałeczek (PLAN Z-palki P1-4; kreski, fala i hover w hf-palki.css / .js) po prawej */
+.hf .hf-kf__ok-glowa { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; row-gap: 8px; align-items: start; }
+.hf .hf-kf__ok-il { grid-column: 2; grid-row: 1 / span 3; width: 56px; }
+.hf .hf-kf__ok-t { grid-column: 1; grid-row: 1; max-width: 22em; margin: 0; font: 400 var(--hf-fs-h4)/var(--hf-lh-h4) var(--hf-font); letter-spacing: calc(-.02em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-1); text-wrap: balance; }
+.hf .hf-kf__ok-st { grid-column: 1; grid-row: 2; margin: 0; font: 400 var(--hf-fs-tekst)/var(--hf-lh-tekst) var(--hf-font); letter-spacing: calc(-.01em * var(--hf-lsk) + var(--hf-ls)); color: var(--hf-on-light-2); text-wrap: pretty; }
+@container hf-kf-ok (min-width: 30em) { .hf .hf-kf__ok-il { width: 96px; } }
+/* ② kroki: ✓ Wysłane —— ■ U opiekuna —— □ Odpowiedź (znacznik 16 px przed słowem, kreska wypełnia odstęp; bieżący biały / ciemny 500) */
+.hf .hf-kf__ok-kroki { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none;
+  font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-2); }
+.hf .hf-kf__ok-krok { display: flex; flex: none; align-items: center; gap: 8px; white-space: nowrap; }
+.hf .hf-kf__ok-krok:not(:last-child) { flex: 1 1 auto; }
+.hf .hf-kf__ok-krok:not(:last-child)::after { content: ""; flex: 1 1 auto; min-width: 12px; height: 1px; margin-left: 4px; background: var(--hf-line-light); }
+.hf .hf-kf__ok-krok.is-teraz { font-weight: 500; color: var(--hf-on-light-1); }
+.hf .hf-kf__ok-zn { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--hf-ok); }
+.hf .hf-kf__ok-zn i { display: block; width: 8px; height: 8px; box-sizing: border-box; border: 1px solid var(--hf-on-light-3); }
+.hf .hf-kf__ok-krok.is-teraz .hf-kf__ok-zn i { border-color: var(--hf-ink); background: var(--hf-ink); }
+/* węziej niż 30em panelu (telefon): trzy równe kolumny — znacznik nad słowem, kreska od znacznika do następnego kroku; dane w dwóch wierszach */
+@container hf-kf-ok (max-width: 29.99em) {
+  .hf .hf-kf__ok-kroki { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 8px; }
+  .hf .hf-kf__ok-krok { position: relative; flex-direction: column; align-items: flex-start; gap: 4px; white-space: normal; }
+  .hf .hf-kf__ok-krok:not(:last-child)::after { position: absolute; top: 7.5px; left: 24px; right: -4px; min-width: 0; margin: 0; }
+  .hf .hf-kf__ok-dane { flex-direction: column; }
+  .hf .hf-kf__ok-sep { display: none; }
+}
+/* ① c.d. dane: „BSI – boroskopia silników · kopia na anna.nowak@przyklad.pl” — jedna linia pod statusem (węziej zawija po kropce) */
+.hf .hf-kf__ok-dane { grid-column: 1; grid-row: 3; display: flex; flex-wrap: wrap; column-gap: 8px; margin: 0; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-2); }
+.hf .hf-kf__ok-dane [data-hf-kf-ok-temat] { color: var(--hf-on-light-1); }
+.hf .hf-kf__ok-dane > span:last-child { overflow-wrap: anywhere; }
+/* ③ akcje: „Nowe zapytanie” (obrys) + jeden link przejścia wg tematu (JS: data-hf-kf-ok-link) */
+.hf .hf-kf__ok-akcje { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; }
+.hf .hf-kf__ok-akcje [hidden] { display: none; }
+.hf .hf-kf__ok-link { min-height: 44px; font-size: var(--hf-fs-tekst); color: var(--hf-on-light-1); }
+/* linia AOG pod ramką (drugorzędna, 14 px) */
+.hf .hf-kf__ok-aog { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; font: 400 var(--hf-fs-ui)/var(--hf-lh-ui) var(--hf-font); letter-spacing: var(--hf-ls); color: var(--hf-on-light-3); }
+.hf .hf-kf__ok-aog .hf-ik { flex: none; margin-top: 2px; color: var(--hf-aog); }
+.hf .hf-kf__ok-aog a { color: var(--hf-on-light-1); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-underline-offset 150ms var(--hf-ease); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-kf__ok-aog a:hover { text-underline-offset: 1px; } }
+@media (prefers-reduced-motion: reduce) { .hf .hf-kf__ok-aog a { transition: none; } }
+/* sekcja pokazuje już obok telefon AOG w lewej kolumnie (Dla kogo .seg-cta__aog, strona główna .f2-chan .is-aog) — panel nie powtarza linii AOG */
+.hf section:has(.seg-cta__aog, .f2-chan .is-aog) .hf-kf__ok-aog { display: none; }
+@media (forced-colors: active) { .hf .hf-kf__ok-rogi { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hf-kf-wejscie { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .hf .hf-kf__ok:not([hidden]), .hf .hf-kf .hf-kf__siec:not([hidden]) { animation: hf-kf-wejscie 200ms var(--hf-ease); }
+}
+/* 36a. stan „wysłano” na ciemnej powierzchni — 20.10 (uwaga usera do Kontaktu: „tu bez dodatkowego białego tła z prawej”).
+   hf_formularz powierzchnia='ciemna' → .hf-kf--ciemna (Kontakt s1, #kontakt strony głównej v2, CTA na granacie: Dla kogo ×3, O firmie,
+   Certyfikaty, Realizacje) i rysunek dymek-ok tlo='ciemne'. Formularz PRZED wysłaniem bez zmian (karta #FAFBFB z polami). Po wysłaniu karta
+   znika: panel stoi wprost na granacie — bez tła, obrysu i wcięcia karty (tekst w linii kolumny; na telefonie bez wyjścia do ramy), tokeny
+   tekstu na biel jak .hf-ciemny (hf-sekcje.css): nagłówek #FFF, opis biel 80 % (≥ 10 : 1 do #032A34), przycisk obrysowy w wariancie na ciemne
+   (obrys biel 40 %, tekst #FFF, hover biel 8 %, fokus 2 px #FFF). Stan rozpoznaje :has() (bez zmian w JS: fokus i komunikat jak dotąd).
+   Wysokość: panel ma własną (jak dotąd karta „wysłano”) — sekcja wraca do wysokości lewej kolumny; blokada na wysokości formularza dawała
+   pustkę 200 – 600 px pod podziękowaniem (krok 2 Kontaktu: sekcja 728 → 1136 px przy 1440).
+   20.10 (Z-kontakt-wyslane): znaczniki kroków na granacie — kwadrat przezroczysty (obrys biel 72 %, bieżący #FFF), ✓ zielony #6FCF97
+   (8 : 1 do #032A34; --hf-ok #1D6B47 miał 2,3 : 1); flash AOG #DC4949 (3,7 : 1). */
+.hf .hf-kf.hf-kf--ciemna:has(> .hf-kf__ok:not([hidden])) {
+  --hf-t1: #FFF; --hf-on-light-1: #FFF; --hf-on-light-2: rgba(255, 255, 255, .80); --hf-on-light-3: rgba(255, 255, 255, .72); --hf-on-light-4: rgba(255, 255, 255, .64);
+  --hf-line-light: rgba(255, 255, 255, .16); --hf-ctl-line: rgba(255, 255, 255, .40); --hf-ctl-line-light: rgba(255, 255, 255, .40);
+  --hf-ink: #FFF; --hf-focus: #FFF; --c-focus: #FFF;
+  margin-inline: 0; padding: 0; border: 0; background: transparent; color: #FFF;
+}
+.hf .hf-kf--ciemna .hf-kf__ok .hf-btn--obrys { border-color: rgba(255, 255, 255, .40); color: #FFF; background: transparent; }
+@media (hover: hover) and (pointer: fine) { .hf .hf-kf--ciemna .hf-kf__ok .hf-btn--obrys:hover { border-color: #FFF; background: rgba(255, 255, 255, .08); } }
+.hf .hf-kf--ciemna .hf-kf__ok .hf-btn--obrys:active { background: rgba(255, 255, 255, .12); }
+.hf .hf-kf--ciemna .hf-kf__ok :is(a, button):focus-visible { outline: 2px solid #FFF; outline-offset: 2px; }
+.hf .hf-kf--ciemna .hf-kf__ok .hf-kf__ok-zn { color: #6FCF97; }
+.hf .hf-kf--ciemna .hf-kf__ok-rogi .hf-celownik { --hf-crosshair: var(--hf-celownik-kolor-ciemny); }   /* 21.10c: „+” w narożnikach ramki na granacie */
+/* gwiazdka przy wymaganym polu wielowierszowym (blok 17 liczy tylko input / select); odstęp pod kaflami tematu */
+.hf .hf-f .field:has(> textarea[required]) > label::after { content: "\00a0*" / ""; font-weight: 500; color: var(--hf-error); }   /* W10 */
+.hf .hf-kf .hf-kf__tematy { margin-bottom: 24px; }
+
+/* ── 37. Formularz zapytania w 2 krokach (16.10, Kontakt; hf_formularz.formularz_kontaktu(kroki=True), hf-formularz.js) ──
+   Pasek: dwa kroki z numerem w kwadracie, jeden wskaźnik 2 px pod bieżącym (przesuwa się — Z14, 240 ms --hf-ease-ruch). Krok 1: kafle tematu
+   + #315 + „Dalej” (żółty w kroku 1; w kroku 2 żółty jest „Wyślij zapytanie” — jeden w widoku). Krok 2: zakładka „Temat: … · Zmień”.
+   Bez JS (brak .is-kroki-js): pasek i „Dalej” ukryte, oba kroki widoczne jeden pod drugim. */
+.hf-kf__kroki-w, .hf-kf__dalej { display: none; }
+.hf-kf__f.is-kroki-js .hf-kf__kroki-w { position: relative; display: block; margin: 4px 0 28px; border-bottom: 1px solid var(--hf-line-light); }
+.hf-kf__kroki { display: flex; gap: 32px; margin: 0; padding: 0; list-style: none; }
+.hf-kf__krok { display: flex; color: var(--hf-on-light-3); transition: color 200ms var(--hf-ease); }
+.hf-kf__krok-b { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 0 0 12px; border: 0; background: none;
+  font: 500 var(--hf-fs-ui)/1.25rem var(--hf-font); color: inherit; text-align: left; cursor: pointer; }   /* 16.10: krok w pasku klikalny (cel ≥ 44 px) */
+.hf-kf__krok-b:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .hf-kf__krok:not(.is-biezacy) .hf-kf__krok-b:hover { color: var(--hf-on-light-1); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } }
+.hf-kf__krok.is-biezacy { color: var(--hf-on-light-1); }
+.hf-kf__nr { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--hf-ctl-line-light); font: 500 var(--hf-fs-etyk)/1 var(--hf-font);
+  transition: background-color 200ms var(--hf-ease), border-color 200ms var(--hf-ease), color 200ms var(--hf-ease); }
+.hf-kf__krok.is-biezacy .hf-kf__nr, .hf-kf__krok.is-zrobiony .hf-kf__nr { border-color: var(--hf-petrol); background: var(--hf-petrol); color: #FFF; }
+.hf-kf__kroki-wsk { position: absolute; left: 0; bottom: -1px; width: 0; height: 2px; background: var(--hf-ink); transition: transform 240ms var(--hf-ease-ruch), width 240ms var(--hf-ease-ruch); }
+.hf-kf__panel[hidden] { display: none; }
+.hf-kf__f.is-kroki-js .hf-kf__dalej { display: flex; justify-content: flex-start; margin-top: 28px; }
+.hf-kf__dalej .hf-btn { min-width: 200px; justify-content: center; }
+.hf-kf__wybor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 24px; padding: 12px 16px;
+  border: 1px solid var(--hf-line-light); background: #EEF1F1; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); color: var(--hf-on-light-2); }
+.hf-kf__wybor b { font-weight: 500; color: var(--hf-on-light-1); }
+.hf-kf__zmien { padding: 4px 0; border: 0; background: none; font: 500 var(--hf-fs-ui)/1.25rem var(--hf-font); color: var(--hf-on-light-1);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; }
+.hf-kf__zmien:focus-visible { outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .hf-kf__kroki-wsk, .hf-kf__krok, .hf-kf__nr { transition: none; } }
+.hf-kf__kroki { flex-wrap: nowrap; }
+.hf-kf__krok, .hf-kf__krok-b { min-width: 0; }
+/* 16.10 (AOG, 3 kroki): przy 320 px trzy nazwy się nie mieszczą — niebieżące kroki pokazują sam numer, nazwa zostaje dla czytnika */
+@media (max-width: 29.9375em) {
+  .hf-kf__krok:not(.is-biezacy) .hf-kf__krok-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 37.4375em) {
+  .hf-kf__kroki { gap: 20px; }
+  .hf-kf__dalej .hf-btn { flex: 1 1 100%; }
+}
+.hf .hf-kf__f.is-kroki-js:not([data-hf-kf-kroki="sytuacja"]) .hf-kf__tematy legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* nazwa kroku stoi w pasku — legenda tylko dla czytnika; 20.10: w trybie „sytuacja” krok 1 ma też wiadomość — legenda widoczna */
+/* 18.10 (uwaga usera „dajmy globalnie w elementach zaznaczenia grubszą linię, bo teraz się gubi, a już raz to poprawialiśmy”): zaznaczenie = obrys 2 px
+   (1 px border + 1 px inset shadow — bez przesunięcia układu); tam, gdzie zaznaczenie niesie przesuwany wskaźnik, wskaźnik ma 2 px, a kafel bez cienia. */
+:is(.ck, .hf-f) .ck-kafel:has(input:checked) { box-shadow: inset 0 0 0 1px var(--hf-wybor); }
+.hf .hf-kf__wsk { border-width: 2px; }
+.hf .hf-kf__kafle.has-wsk .ck-kafel:has(input:checked) { box-shadow: none; }
+
+/* ── 38. Wybór tematu zapytania — segmenty (21.10, propozycja A z _koncepcje/Z-formularz-temat; decyzja usera 21.10: jedyna wersja — kafle tematu,
+   propozycje B / C i przełącznik ?temat=a|b|c usunięte). Trzy równe segmenty w jednej ramce pola (48 px: obrys 1 px + 46), nazwa 16 px jak treść pól,
+   ikona 18 px; opis wybranego tematu jako podpis 14 px pod przełącznikiem (<p data-hf-kf-temat-opis aria-hidden>, hf-formularz.js) — opis zostaje
+   w nazwie radia dla czytnika. Obrys wyboru 2 px przejeżdża między segmentami (.hf-kf__wsk, blok 36). Te same tokeny co pola (obrys
+   --hf-ctl-line-light, tło #FFF, wybór --hf-wybor), bez żółtego (żółty = „Dalej” / „Wyślij zapytanie”), grupa radio (fieldset + legend, strzałki,
+   Spacja), fokus 2 px atramentu, błąd = obrys 2 px --hf-error całej ramki + komunikat z ikoną (bez lewej kreski). Markup radia = skórka .ck-kafel
+   z kasy (blok 21) — tu nadpisana; selektory z .hf-kf .hf-kf__f silniejsze od reguł Kontaktu (hf-kontakt.css). */
+.hf .hf-kf__temat-opis { display: none; }
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+  border: 1px solid var(--hf-ctl-line-light); background: #FFF; }
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 12px; border: 0; }
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel + .hf-kf__kafel { border-inline-start: 1px solid var(--hf-line-light); }
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel:has(input:checked)::after { content: none; }
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel .ck-kafel__t { flex-direction: row; align-items: center; gap: 8px; margin: 0;
+  font-size: var(--hf-fs-tekst); line-height: 1.25rem; }
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel .ck-kafel__ik2 { width: 18px; height: 18px; stroke-width: 1.5; }
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel .ck-kafel__o {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* opis zostaje w nazwie radia (czytnik) */
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel:has(input:focus-visible) { z-index: 2; outline-offset: -6px; }
+@media (hover: hover) and (pointer: fine) { .hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel:not(:has(input:checked)):hover { background: rgba(4, 17, 20, .05); } }
+@media (forced-colors: active) { .hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; } }
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__temat-opis { display: block; margin: 8px 0 0; font: 400 var(--hf-fs-ui)/1.25rem var(--hf-font); color: var(--hf-on-light-2); }
+.hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__temat-opis[hidden] { display: none; }
+.hf .hf-kf .hf-kf__f :is(.field--error, .has-error) .hf-kf__kafel { border-color: var(--hf-line-light); box-shadow: none; }
+.hf .hf-kf .hf-kf__f :is(.field--error, .has-error) .hf-kf__kafle { border-color: var(--hf-error); box-shadow: inset 0 0 0 1px var(--hf-error); }
+@container (max-width: 29.99em) {
+  .hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel { padding: 0 6px; }
+  .hf .hf-kf .hf-kf__f .hf-kf__tematy .hf-kf__kafel .ck-kafel__ik2 { display: none; }   /* 3 × ~110 px: sama nazwa */
+}
+
+/* ── 19c. 28.10 g — kierunek A „Miękki techniczny” (promień 4) dla LIST FILTRA (.hf-pn-filtr: paski list, wiedza „Temat”, hero BSI na telefonie) i tokeny
+   --hf-pa-* wszystkich filtrów i wyszukiwarek. Opis decyzji, kontrastów i tokenów: hf-pasek-narzedzi.css blok „28.10 g”. Listy w formularzach (.hf-f / .ck
+   poza .hf-pn-filtr) — bez zmian (bloki 19 / 19a / 19b). Specyficzność celowo niska (.hf .hf-pn-filtr …, 0,3,0): wyżej niż blok 19 (0,2,0), niżej niż
+   skórki kierunków na stronie-archiwum propozycje-2810f-pola.html (.hf.p8f-strona .p8f-nowy …) — B i C tam nadal pokazują swoje panele i opcje.
+   Wybór na liście z polami wyboru (wielolista z wyborem, .is-aktywny) nie zmienia już obrysu pola — wybór niesie wartość „Usługa: 2 wybrane”. ── */
+.hf {
+  --hf-pa-r: 4px; --hf-pa-r-pan: 8px; --hf-pa-r-opt: 4px; --hf-pa-r-cb: 2px; --hf-pa-h: 40px; --hf-pa-hm: 48px;
+  --hf-pa-linia: rgba(4, 17, 20, .52); --hf-pa-linia-h: rgba(4, 17, 20, .72); --hf-pa-tlo: #FFF;
+  --hf-pa-wyb: var(--hf-petrol, #032A34); --hf-pa-ton-h: rgba(4, 17, 20, .05); --hf-pa-ton-wyb: rgba(3, 42, 52, .07); --hf-pa-ton-wyb-h: rgba(3, 42, 52, .11);
+  --hf-pa-pan-gap: 6px; --hf-pa-pan-pad: 4px; --hf-pa-pan-linia: rgba(4, 17, 20, .10);
+  --hf-pa-pan-cien: 0 1px 2px rgba(4, 17, 20, .06), 0 12px 32px -8px rgba(4, 17, 20, .22);
+}
+
+/* ── A2. przycisk listy filtra (ck-lista z select, <summary> listy linków, wielolista) ── */
+.hf .hf-pn-filtr .ck-lista__btn {
+  border-color: var(--hf-pa-linia); border-radius: var(--hf-pa-r); background-color: var(--hf-pa-tlo);
+  transition: border-color 150ms var(--hf-ease), background-color 150ms var(--hf-ease);
+}
+@media (hover: hover) and (pointer: fine) { .hf .hf-pn-filtr .ck-lista__btn:not(:disabled):hover { border-color: var(--hf-pa-linia-h); } }
+.hf .hf-pn-filtr :is(.ck-lista.is-otwarta, details.ck-lista[open]) > .ck-lista__btn { border-color: var(--hf-pa-linia-h); }
+.hf .hf-pn-filtr .ck-lista__btn:focus-visible { border-color: var(--hf-ink); outline: 2px solid var(--hf-ink); outline-offset: 2px; }
+
+/* ── A3. panel listy = karta 6 px pod polem (min. szerokość pola, lewa krawędź pola), cień, promień 8 ── */
+.hf .hf-pn-filtr .ck-lista__panel {
+  top: calc(100% + var(--hf-pa-pan-gap)); padding: var(--hf-pa-pan-pad); border: 1px solid var(--hf-pa-pan-linia); border-radius: var(--hf-pa-r-pan);
+  background: #FFF; box-shadow: var(--hf-pa-pan-cien); transform-origin: 0 0;
+}
+.hf .hf-pn-filtr .ck-lista__lb { padding: 0; }
+.hf .hf-pn-filtr .ck-lista__szukaj { border-radius: var(--hf-pa-r-opt) var(--hf-pa-r-opt) 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hf .hf-pn-filtr .ck-lista__panel:not([hidden]),
+  .hf .hf-pn-filtr details.ck-lista[open] > .ck-lista__panel { animation: hf-pa-wejscie 160ms var(--hf-ease) both; }
+}
+@keyframes hf-pa-wejscie { from { opacity: 0; transform: scale(.97) translateY(-4px); } to { opacity: 1; transform: none; } }
+.hf:not(.js) .hf-pn-filtr.hf-pn-filtr .hf-pn-wl .ck-lista__panel.ck-lista__panel { box-shadow: none; animation: none; }   /* bez JS panel stoi w toku strony */
+
+/* ── A4. opcje: zaokrąglony ton, tekst w osi wartości pola (13 px od krawędzi), JEDEN sposób „wybrane” ── */
+.hf .hf-pn-filtr { --hf-wybor: var(--hf-pa-wyb); }
+.hf .hf-pn-filtr .ck-lista__lb :is([role="option"], .hf-pn-ll__a, .hf-pn-wyb__l) {
+  border-radius: var(--hf-pa-r-opt); padding-inline: 8px; transition: background-color 150ms var(--hf-ease);
+}
+.hf .hf-pn-filtr .ck-lista__lb [role="option"].is-aktywna { background: var(--hf-pa-ton-h); }
+@media (hover: hover) and (pointer: fine) {
+  .hf .hf-pn-filtr .ck-lista__lb :is(.hf-pn-ll__a, .hf-pn-wyb__l):hover { background: var(--hf-pa-ton-h); }
+  .hf .hf-pn-filtr .hf-pn-wyb:hover { background: none; }
+}
+.hf .hf-pn-filtr .ck-lista__lb :is([role="option"][aria-selected="true"], .hf-pn-ll__a[aria-current="true"], .hf-pn-wyb__l:has(.hf-pn-wyb__in:checked)) {
+  background: var(--hf-pa-ton-wyb); font-weight: 500; }
+.hf .hf-pn-filtr .ck-lista__lb [role="option"][aria-selected="true"].is-aktywna { background: var(--hf-pa-ton-wyb-h); }
+@media (hover: hover) and (pointer: fine) {
+  .hf .hf-pn-filtr .ck-lista__lb :is(.hf-pn-ll__a[aria-current="true"], .hf-pn-wyb__l:has(.hf-pn-wyb__in:checked)):hover { background: var(--hf-pa-ton-wyb-h); }
+}
+.hf .hf-pn-filtr .ck-lista__lb .hf-pn-ll__a:active { background: var(--hf-wcisk); }
+.hf .hf-pn-filtr .ck-lista__lb .hf-pn-ll__a:focus-visible { background: var(--hf-pa-ton-h); box-shadow: inset 0 0 0 2px var(--hf-ink); }
+.hf .hf-pn-filtr .ck-lista__lb:focus-visible { border-radius: var(--hf-pa-r-opt); }
+.hf .hf-pn-filtr .ck-lista__gr { padding-inline: 8px; }
+.hf .hf-pn-filtr .ck-lista__brak { padding-inline: 8px; }
+.hf .hf-pn-filtr .hf-pn-wyb__t { font-weight: inherit; }
+/* pole wyboru w liście: 20 px, promień 2, obrys --hf-pa-linia (3,6 : 1 na bieli panelu), zaznaczone = petrol + ✓ 16 (ten sam rozmiar ✓ co w opcji) */
+.hf .hf-pn-filtr .hf-pn-wyb__in.hf-pn-wyb__in {
+  width: 20px; min-width: 20px; max-width: 20px; height: 20px; min-height: 20px; border-color: var(--hf-pa-linia); border-radius: var(--hf-pa-r-cb);
+  background-size: 16px 16px; transition: background-color 150ms var(--hf-ease), border-color 150ms var(--hf-ease);
+}
+.hf .hf-pn-filtr .hf-pn-wyb__in.hf-pn-wyb__in:checked { border-color: var(--hf-pa-wyb); background-color: var(--hf-pa-wyb); }
+@media (hover: hover) and (pointer: fine) { .hf .hf-pn-filtr .hf-pn-wyb__l:hover .hf-pn-wyb__in:not(:checked) { border-color: var(--hf-pa-linia-h); } }
+.hf .hf-pn-filtr .hf-pn-wyb__l { gap: 12px; }
+
+@media (forced-colors: active) {
+  .hf .hf-pn-filtr .ck-lista__btn { border-color: CanvasText; }
+  .hf .hf-pn-filtr .ck-lista__panel { border-color: CanvasText; }
+  .hf .hf-pn-filtr .ck-lista__lb :is([role="option"][aria-selected="true"], .hf-pn-ll__a[aria-current="true"]) { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .hf .hf-pn-filtr .ck-lista__lb [role="option"][aria-selected="true"]::after { background: CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hf .hf-pn-filtr .ck-lista__btn, .hf .hf-pn-filtr .ck-lista__lb :is([role="option"], .hf-pn-ll__a, .hf-pn-wyb__l), .hf .hf-pn-wyb__in { transition: none; }
+}

@@ -1,0 +1,988 @@
+/* =====================================================================
+   ALL4JETS · landing targowy · KIERUNEK 4 (Figma 26:2464 „Kierunek 4 Po Poprawkach”)
+   Warstwa nakładana na style.css: przemapowuje prymitywy kolorów na ciepłą paletę
+   i dokłada detale kierunku — pasek nawigacji na płasko, radar w tle hero,
+   ścięty narożnik i proporczyk przy przyciskach, ukośnie ucięte zdjęcie.
+   Zasady bazowe zostają: kolory surowe tylko w bloku tokenów, bez cieni,
+   gradientów, rozmyć i przycinania ścieżką (import html.to.design).
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. Tokeny kierunku — wartości wprost z Figmy
+   --------------------------------------------------------------------- */
+:root {
+  /* płótno i panele */
+  --k4-page:        #FFFEF8;   /* tło strony (Figma: Kierunek 4) */
+  --k4-panel:       #F6F4EC;   /* kafel zastępczy, pole */
+  --k4-bar:         #F0EFE9;   /* pasek nawigacji */
+  --k4-bar-line:    #E9E7DC;   /* dolna linia paska */
+
+  /* atrament */
+  --k4-ink:         #041114;   /* tekst główny */
+  --k4-ink-2:       #5D5C58;   /* drugi plan: lead, środkowy człon H1 */
+  --k4-ink-3:       #56676B;   /* mikro-dane */
+
+  /* linie */
+  --k4-line:        #DAD6C7;   /* obrys karty */
+  --k4-line-hover:  #BFB9A4;
+  --k4-hairline:    #E9E6DE;   /* linia włosowa, okrąg radaru */
+  --k4-tick:        #D5D0C3;   /* ticki radaru */
+
+  /* sygnały */
+  --k4-cta:         #FAB72C;
+  --k4-cta-edge:    #E7A321;   /* wytłoczenie przycisku głównego */
+  --k4-btn2:        #D1D0CC;   /* przycisk drugorzędny w panelu hero */
+  --k4-btn2-edge:   #C1C0BC;
+  --k4-tile-b:      #F6F4EA;   /* co drugi kafel i pasek karty (Figma 26:3946, 30:4185) */
+  --k4-tech:        #A9A598;   /* linia rysunkowa: ramka arkusza, wymiary, bezel przyrządu (decyzja 7.10) */
+  --k4-ink-strong:  #18181B;   /* nagłówki kierunku 4 */
+  --k4-muted:       #71717A;   /* etykiety, podpisy */
+  --k4-white:       #FFFFFF;
+  --k4-line-ctrl:   #E9E9E9;   /* obrys kontrolek i chipów */
+  --k4-section-line:#E4E4E7;   /* dolna linia sekcji */
+
+  /* ciemne akcenty (tagi, karta sklepu, stopka) — ciepła czerń zamiast petrolu */
+  --k4-dark-900:    #090D0F;
+  --k4-dark-800:    #0E1417;
+  --k4-dark-700:    #1A2225;
+  --k4-dark-text-2: #B9BCB6;
+  --k4-dark-text-3: #8F938C;
+
+  /* ---------- przemapowanie prymitywów używanych przez motyw jasny ---------- */
+  --c-ice-50:        var(--k4-page);
+  --c-ice-200:       var(--k4-panel);
+  --c-ice-line:      var(--k4-line);
+  --c-ice-line-hover:var(--k4-line-hover);
+  --c-ice-hairline:  var(--k4-hairline);
+  --c-ice-tint:      var(--k4-bar);
+  --c-mint-100:      var(--k4-page);        /* karta formularza = płótno, nie mięta */
+  --c-petrol-950:    var(--k4-dark-900);
+  --c-petrol-900:    var(--k4-dark-900);
+  --c-petrol-850:    var(--k4-panel);       /* kafle zastępcze na jasnym */
+  --c-petrol-800:    var(--k4-dark-800);
+  --c-petrol-700:    var(--k4-dark-700);
+  --c-petrol-600:    var(--k4-ink-2);
+  --c-petrol-550:    var(--k4-ink-3);
+  --c-petrol-500:    var(--k4-line);
+  --c-petrol-400:    var(--k4-dark-text-3);
+  --c-petrol-300:    var(--k4-dark-text-2);
+  --c-ink:           var(--k4-ink);
+  --c-hairline-on-ice-solid: var(--k4-hairline);
+  --c-hairline-on-mint-solid: var(--k4-hairline);
+
+  /* ---------- układ: szeroka siatka z Figmy ----------
+     Figma 1920: treść 48 … 1872 (1824 szerokości), pasek nawigacji 49 … 1871 (1822), wysokość paska 72, góra 34.
+     Przeliczenie ×0,75 na 1440: margines 36, treść 1296, pasek 1368 × 54, góra 25,5. */
+  --w-container:  1368px;   /* treść 48 … 1872 w Figmie = 1824 × 0,75 */
+  --pad-inline:   36px;
+  --grid-gutter:  24px;          /* Figma 32 na 1920 */
+  --size-header:  54px;
+  --header-gap:   25.5px;
+
+  /* ---------- typografia kierunku ---------- */
+  --fs-display-xl: 96px;     /* Figma 128 na 1920 → 96 na 1440 */
+  --lh-display:    .94;
+  --ls-display:    -.073em;
+  --fs-lead:       20.25px;  /* Figma 27 na 1920 */
+  --lh-intro:      1.4;
+  --ls-lead-k4:    -.02em;
+}
+
+/* ---------------------------------------------------------------------
+   2. Płótno
+   --------------------------------------------------------------------- */
+body { background: var(--k4-page); color: var(--k4-ink); }
+[data-surface="light"] { background: var(--k4-page); }
+
+/* ---------------------------------------------------------------------
+   3. Pasek nawigacji (Figma 26:2542) — treść zostaje landingowa (kotwice EN + EN/PL),
+   oprawa z Figmy: tło #F0EFE9, dolna linia #E9E7DC, promień 4, padding 12 → 9, pasek 1368 × 54.
+   --------------------------------------------------------------------- */
+.site-header[data-surface="light"] .site-header__inner,
+.site-header__inner {
+  width: calc(100% - 2 * var(--pad-inline));
+  max-width: calc(var(--w-container) + 2 * var(--pad-inline));
+  padding-inline: 9px;
+  background: var(--k4-bar);
+  border: 0;
+  border-bottom: var(--bw-1) solid var(--k4-bar-line);
+  border-radius: var(--radius-4);
+}
+.site-header .nav a,
+.site-header .lang__chip,
+.site-header .lang__link { color: var(--k4-ink); }
+.site-header .nav a { font-size: 12.75px; letter-spacing: -.035em; }   /* Figma 17 na 1920 */
+
+/* ---------------------------------------------------------------------
+   4. Przyciski
+   Figma: zwykły przycisk (nawigacja 26:2584, tabele) jest płaski — tło #FAB72C,
+   promień 2, bez obrysu i bez detali. Ścięty narożnik, wytłoczenie i proporczyk
+   ma WYŁĄCZNIE para dużych kafli CTA w panelu hero (26:2739 i 26:2952).
+   --------------------------------------------------------------------- */
+.btn { border-radius: var(--radius-2); }
+.btn--primary { background: var(--k4-cta); color: var(--k4-ink); border-color: var(--k4-cta); }
+.btn--primary.is-hover, .btn--primary:hover  { background: var(--c-cta-hover);  border-color: var(--c-cta-hover); }
+.btn--primary.is-active, .btn--primary:active { background: var(--c-cta-active); border-color: var(--c-cta-active); }
+.btn--secondary { color: var(--k4-ink); border-color: var(--k4-line); }
+.btn--secondary.is-hover, .btn--secondary:hover { border-color: var(--k4-line-hover); }
+
+/* ---------- kafel CTA w panelu hero (Figma 26:2739 → 26:2673) ----------
+   1920 → 1440 (×0,75): kafel h 100 → 75, padding 14 → 10,5, odstęp w środku 10 → 7,5,
+   ścięcie 15 × 12 → 11,25 × 9, proporczyk 9,13 × 11 → 6,85 × 8,25 (obrót −52°).
+   Etykieta i ikona stoją przy GÓRNEJ krawędzi pola, nie na środku kafla. */
+.hero-cta {
+  position: relative;
+  flex: 1 0 0;
+  min-width: 0;
+  height: 75px;
+  padding: 10.5px;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: var(--k4-cta);
+}
+.hero-cta__box {
+  display: flex;
+  flex: 1 0 0;
+  gap: 7.5px;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  border-bottom: var(--bw-1) solid var(--k4-cta-edge);
+  border-right:  var(--bw-1) solid var(--k4-cta-edge);
+  border-radius: var(--radius-2);
+}
+.hero-cta__label { color: var(--k4-ink); }
+.hero-cta .icon { flex: none; margin-top: 1px; }
+/* ścięcie lewego górnego narożnika kafla (Figma 26:3003: M0 0 H15 L0 12 V0) */
+.hero-cta::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 0; height: 0;
+  border-top: 9px solid var(--k4-page);
+  border-right: 11.25px solid transparent;
+}
+/* proporczyk przy prawym dolnym rogu pola, wewnątrz kafla (Figma 26:2751 / 26:2961):
+   kształt z Figmy, nie kwadrat — 9,13 × 11 obrócone o −52°, u nas ×0,75 */
+.hero-cta::after {
+  content: "";
+  position: absolute;
+  right: 5.6px; bottom: 5.6px;
+  width: 6.85px; height: 8.25px;
+  background: url("../img/k4/proporczyk.svg") no-repeat center / contain;
+  transform: rotate(-52deg);
+}
+.hero-cta--second { background: var(--k4-btn2); }
+.hero-cta--second .hero-cta__box {
+  border-bottom-color: var(--k4-btn2-edge);
+  border-right-color:  var(--k4-btn2-edge);
+}
+.hero-cta--second::after { background-image: url("../img/k4/proporczyk-szary.svg"); }
+.hero-cta.is-hover, .hero-cta:hover { background: var(--c-cta-hover); }
+.hero-cta--second.is-hover, .hero-cta--second:hover { background: #DCDBD7; }
+
+/* ---------------------------------------------------------------------
+   5. Hero — radar w tle, ukośnie ucięte zdjęcie, panel CTA na zdjęciu
+   Proporcje z Figmy 1920 → 1440 (×0,75): wysokość 1107 → 830, zdjęcie 954 → 716,
+   blok tekstu 904 → 678, panel 837 → 628.
+   --------------------------------------------------------------------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--k4-page);
+  /* Figma: ramka 1107 obejmuje pasek nawigacji, a zdjęcie wchodzi pod niego (y −7).
+     U nas pasek pływa nad sekcją, więc hero wsuwamy pod niego i oddajemy miejsce paddingiem. */
+  margin-top: calc(-1 * var(--header-total));
+  min-height: 830px;              /* 1107 × 0,75 */
+}
+.hero-radar { position: absolute; inset: 0; pointer-events: none; }
+/* obrócona grupa pierścieni (Figma 26:2488): bbox x −482 y −50,42, 3156,41 × 2308,92, obrót −15° */
+.hero-radar__group {
+  position: absolute;
+  left: -361.5px; top: -37.81px;
+  width: 2367.31px; height: 1731.69px;
+  display: flex; align-items: center; justify-content: center;
+}
+.hero-radar__group img { flex: none; transform: rotate(-15deg); }
+/* kadr radaru (Figma 26:2465): x 0 y −9, 1952 × 1125,45, treść przycięta */
+.hero-radar__frame {
+  position: absolute;
+  left: 0; top: -6.75px;
+  width: 1464px; height: 844.09px;
+  overflow: hidden;
+}
+.hero-radar__ring { position: absolute; left: 228.75px; top: 0; }
+.hero-radar__tick { position: absolute; display: flex; align-items: center; justify-content: center; }
+.hero-radar__tick img { flex: none; max-width: none; }   /* bez tego reguła bazowa skraca kreskę do szerokości ramki */
+
+/* zdjęcie: Figma x 973 y −7, 954 × 1116 → prawa krawędź strony, ucięcie wtopione w plik */
+.hero__photo {
+  position: absolute;
+  top: -5.25px;
+  right: -5.25px;                 /* Figma x 973 → 729,75; zdjęcie wychodzi 5 px poza kadr */
+  width: 716px;                   /* 954 × 0,75 */
+  height: 837px;                  /* 1116 × 0,75 */
+  object-fit: cover;
+  object-position: 60% center;
+}
+
+/* blok tekstu: Figma x 48 y 377 (→ 36 / 283 od góry strony), szerokość 904 → 678, gap logo→H1 56 → 42 */
+.hero__main { position: relative; align-items: start; padding-block: 283px 0; }
+.hero__text { grid-column: 1 / span 7; max-width: 678px; }
+.hero__media { grid-column: 8 / span 5; }
+.event-slot { height: auto; }
+.event-slot img { display: block; height: 34.5px; width: auto; }   /* Figma 46 × 0,75 */
+.hero__title {
+  margin-top: 42px;
+  font-size: var(--fs-display-xl);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  color: var(--k4-ink);
+}
+.hero__title .is-second { color: var(--k4-ink-2); letter-spacing: -.009em; }
+.hero__lead {
+  margin-top: 57px;               /* Figma: lead y 916 − dół bloku tekstu 839 */
+  max-width: 505px;               /* 674 × 0,75 */
+  font-size: var(--fs-lead);
+  line-height: var(--lh-intro);
+  letter-spacing: var(--ls-lead-k4);
+  color: var(--k4-ink-2);
+}
+
+/* panel CTA: biała płyta wsunięta w prawy dolny róg zdjęcia (Figma 26:2664 → 26:2665) */
+.hero-panel {
+  position: absolute;
+  right: 36px;
+  bottom: 36px;
+  z-index: var(--z-content);
+  width: 556px;
+  padding: var(--space-24);
+  background: var(--k4-page);
+}
+.hero-panel__buttons { display: flex; gap: 9px; align-items: stretch; }
+
+.hero-panel__facts {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 21px;   /* Figma 28 na 1920 */
+  margin: 15px 0 0;        /* Figma gap 20 na 1920 */
+  padding-inline: 6px;     /* Figma 8 na 1920 */
+  list-style: none;
+  color: var(--k4-ink-3);
+}
+.hero-panel__fact { min-width: 0; }
+.hero-panel__fact--where { flex: 1 0 0; }
+.hero-panel__value {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0;
+  font-size: 16.5px; line-height: 1.25; letter-spacing: -.02em;   /* Figma 22 × 0,75 */
+  color: var(--k4-ink-3);
+  white-space: nowrap;
+}
+.hero-panel__detail {
+  margin: 0;
+  /* Figma 14 × 0,75 = 10,5 → podnosimy do 12, dolnej granicy skali projektu (decyzja 6.10) */
+  font-size: var(--fs-micro); line-height: 1.15; letter-spacing: -.02em;
+  color: var(--k4-ink-3);
+}
+.hero-panel .flag { display: inline-flex; width: 22px; height: 15px; overflow: hidden; border-radius: 1px; }
+.hero-panel .flag svg { width: 22px; height: 15px; }
+
+/* ---------------------------------------------------------------------
+   6. Sekcje — etykieta sekcji, nagłówki, karty
+   --------------------------------------------------------------------- */
+.tag { background: var(--k4-dark-800); color: var(--k4-page); border-radius: var(--radius-2); }
+.section__title, .h2, h2 { color: var(--k4-ink); }
+.card, .fair, .doc-tile, .person, .data-table { border-radius: var(--radius-2); }
+.card, .fair, .doc-tile {
+  border-bottom-color: var(--k4-line-hover);
+  border-right-color:  var(--k4-line-hover);
+}
+
+/* ---------------------------------------------------------------------
+   7. Ciemne akcenty na jasnym — karta sklepu i tagi (decyzja 2.10: bez ciemnych sekcji)
+   --------------------------------------------------------------------- */
+/* karta sklepu i kafel broszury były tu ciemne (#0E1417) — od 7.10 obie są jasne (sekcja 12) */
+
+/* szersza siatka (1368) dosuwa ostatnie zatwierdzenia do krawędzi okna —
+   dymek z numerem ostatniej pozycji wyrównujemy do prawej, żeby nie robił poziomego przewijania */
+.approval__list li:last-child .approval__no { left: auto; right: calc(-1 * var(--space-4)); }
+
+/* ---------------------------------------------------------------------
+   8. Stopka — zostaje jasna (decyzja klienta 2.10: bez ciemnych płaszczyzn)
+   --------------------------------------------------------------------- */
+.site-footer { background: var(--k4-page); }
+.site-footer .approvals-panel { background: var(--k4-panel); }
+
+/* ---------------------------------------------------------------------
+   9. Pas klientów (Figma 26:3925) — nagłówek z globusem, łuk z samolotem, kafle logotypów.
+   Wszystkie wymiary ×0,75 z 1920: kafel 384 → 288, nagłówek 36 → 27, plakietka 62 → 46,5.
+   Logotypy zmieniają się zjazdem w pionie (decyzja 6.10); pas idzie przez całą szerokość okna.
+   --------------------------------------------------------------------- */
+.clients {
+  position: relative;
+  /* pełna szerokość bez 100vw — 100vw dolicza pasek przewijania i robi poziomy scroll.
+     Ujemne marginesy zjadają padding kontenera, więc pas sięga krawędzi okna aż do 1440. */
+  margin-inline: calc(-1 * var(--pad-inline));
+  padding: 65.25px 0 0;              /* Figma: blok nagłówka na y 87, kafle sięgają dołu sekcji */
+  background: var(--k4-page);        /* w Figmie pas jest na płótnie, nie na szarym panelu (było od 2.10) */
+  border-bottom: 1.335px solid #E4E4E7;
+  overflow: hidden;
+}
+.clients__caption {
+  max-width: 678px;                  /* Figma 904 */
+  margin: 0 auto;
+  font-size: 27px;                   /* Figma 36 */
+  line-height: 1.1;
+  letter-spacing: -.06em;            /* Figma −2,16 px przy 36 */
+  font-weight: var(--fw-medium);
+  color: var(--k4-ink-2);
+  text-align: center;
+}
+.clients__caption strong { font-weight: inherit; color: var(--k4-ink); }
+.clients__globe { display: inline-block; vertical-align: -5px; }
+
+/* łuk: Figma 26:3936 na y 215, ticki i linia wychodzą daleko poza kadr */
+/* łuk widać tylko nad kaflami — w Figmie resztę zasłaniają kafle na pełną szerokość */
+.clients__arc { position: absolute; left: 0; right: 0; top: 161.25px; height: 93px; overflow: hidden; pointer-events: none; }
+/* łuki są szersze od okna (Figma: 2512 i 2544 przy 1920) — bez max-width: none zgniata je reguła bazowa */
+.clients__arc-ticks,
+.clients__arc-line { position: absolute; left: 50%; max-width: none; }
+.clients__arc-ticks {
+  width: 1884px; height: 1494px; margin-left: -942px; top: 33px;
+  /* środek okręgu ticków w układzie obrazka (dopasowanie w `luk-obrot.js`) — oś obrotu przy przewijaniu */
+  transform-origin: 941.68px 1073.22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clients__arc-ticks { will-change: transform; }
+}
+.clients__arc-line  { width: 1908px; height: 1513.5px; margin-left: -954px; top: 23.25px; }
+.clients__plane {
+  position: absolute;
+  left: calc(50% - 9.75px);
+  top: 2.25px;
+  transform: translateX(-50%);
+  display: flex;
+  padding: 4.5px;
+  background: var(--k4-page);
+  border: var(--bw-1) solid var(--k4-cta);
+  border-radius: 99px;
+}
+.clients__plane-in {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  padding-left: 1.5px;
+  background: var(--k4-page);
+  border: var(--bw-1) solid var(--k4-cta);
+  border-radius: 99px;
+}
+
+/* kafle: Figma 26:3946 / 26:3992 */
+.logo-wall { position: relative; margin-top: 129px; }   /* kafle zaczynają się na y 254 */
+.logo-row { display: flex; margin: 0; padding: 0; list-style: none; }
+.logo-tile {
+  position: relative;
+  flex: 1 0 0;
+  min-width: 0;
+  height: 288px;                      /* Figma 384 */
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px 16.5px;               /* Figma 32 / 22 */
+  background: var(--k4-page);
+  border: var(--bw-1) solid var(--k4-btn2-edge);
+  border-radius: 9px;                 /* Figma 12 */
+  overflow: hidden;
+  color: var(--k4-ink-2);
+}
+.logo-tile--b { background: #F6F4EA; }   /* Figma: co drugi kafel w ciemniejszym odcieniu */
+/* wytłoczenie wewnętrzne — ta sama krawędź dolna i prawa co w kaflach CTA (Figma 26:3955) */
+.logo-tile::after {
+  content: "";
+  position: absolute;
+  inset: 14.6px;
+  border-bottom: var(--bw-1) solid var(--k4-btn2-edge);
+  border-right: var(--bw-1) solid var(--k4-btn2-edge);
+  border-radius: var(--radius-2);
+  pointer-events: none;
+}
+.logo-tile__stack { position: relative; width: 100%; height: 100%; margin: 0; padding: 0; list-style: none; }
+.logo-tile__item {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  transform: translateY(100%);
+}
+.logo-tile__logo { display: block; flex: none; max-width: 100%; height: auto; }
+.logo-tile__item.is-current { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .logo-tile__item { transition: transform var(--dur-3, .45s) var(--ease-enter), opacity var(--dur-2, .25s) linear; }
+  .logo-tile__item.is-leaving { opacity: 0; transform: translateY(-100%); }
+}
+.logo-wall__actions { display: flex; justify-content: flex-end; padding: var(--space-12) var(--pad-inline); }
+
+/* ---------------------------------------------------------------------
+   10. Sekcja rezerwacji (Figma 26:3118 i 26:3190) — dwa kroki, kafle terminu.
+   Wymiary ×0,75 z 1920: karta 559 → 419, H2 84 → 63, pola 53 → 40.
+   Poprawka ALL4JETS z 5.10: klient proponuje termin, nie blokuje slotu.
+   --------------------------------------------------------------------- */
+/* dekoracja i puste kafle (Figma 30:4179, 30:4184, 30:4180, 30:4183) */
+#sec-book {
+  position: relative;
+  overflow: hidden;                 /* dekoracja kończy się na krawędzi sekcji, tak jak w Figmie */
+  border-bottom: 1.335px solid #E4E4E7;   /* Figma 26:3118 */
+}
+/* Figma: treść zaczyna się 125 → 93,75 od góry sekcji */
+#sec-book .book { padding-top: 40px; }
+/* Figma 26:3118 (ramka 1920 × 1017, odczyt MCP 6.10 wieczorem): treść 187 … karta prawą
+   krawędzią na 1730 → ×0,75: 140,25 z lewej, 142,5 z prawej. */
+#sec-book > .container { max-width: none; margin: 0; padding-left: 140.25px; padding-right: 142.5px; }
+
+/* DEKORACJA = radar o środku (1171, 918) w ramce 1920 × 1017, czyli dokładnie na lewej krawędzi
+   karty i 75 px pod jej spodem. Oba pliki SVG mają ten środek w sobie — nie dorysowujemy linii
+   osobno, bo `sektor-radaru.svg` zawiera już oś poziomą (w sobie na y 867,286) i pionową
+   (x 1197,326). Pudełko dekoracji ma dolną krawędź dokładnie na osi poziomej, więc dzieci
+   pozycjonujemy od dołu i nic nie zależy od wysokości sekcji (u nas jest wyższa o pasek „Booking”).
+   Decyzja ALL4JETS z 6.10: oś pozioma leży DOKŁADNIE na dolnej krawędzi karty (w Figmie środek radaru
+   jest 75 px niżej) — dzięki temu dół karty, dół wiersza telefonu i cienka linia tła są w jednej linii. */
+.book-decor {
+  position: absolute;
+  left: -140.25px; right: -142.5px;      /* do krawędzi sekcji */
+  top: -2000px; bottom: 0;               /* dół pudełka = dolna krawędź karty = oś pozioma radaru */
+  overflow: hidden; pointer-events: none;
+}
+/* sektor + obie osie (Figma 30:4179, eksport 2174 × 1345): oś V w pliku na x 1197,326,
+   oś H na y 867,286 → ×0,75 przesunięcie −19,74 / dół −358,29 */
+.book-decor__sector { position: absolute; left: -19.74px; bottom: -358.29px; max-width: none; }
+/* pierścień r = 678 (Figma 30:4184, eksport 947,266 × 678): środek w pliku (270,1 · 677,67)
+   → ×0,75 (202,58 · 508,25); środek ma trafić w (878,25 · dół pudełka) */
+.book-decor__ring { position: absolute; left: 675.68px; bottom: -0.25px; max-width: none; }
+.book__intro { position: relative; z-index: var(--z-content); }
+
+
+.book { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 198.75px; }   /* Figma gap 265 */
+.book__intro {
+  /* stara reguła trzymała lewą kolumnę przyklejoną 111,5 px od góry — w kierunku 4 kolumny
+     mają równą wysokość i kończą się w jednej linii, więc przyklejenie wyłączamy */
+  position: static;
+  top: auto;
+  flex: none;
+  display: flex; flex-direction: column; gap: 64.5px;         /* Figma 86 */
+  width: 539.25px;                                            /* Figma 719 */
+}
+.book__intro > * { margin: 0; }
+.book__lead-block { display: flex; flex-direction: column; gap: 15px; }   /* Figma 30:4125: gap 20 */
+.book__lead-block > * { margin: 0; }
+.book__lead-block .checklist { margin-top: 0; row-gap: 9px; }   /* Figma 12,017; 16 px z arkusza bazowego dokładało się do odstępu 15 */
+.book__intro .phone-panel > * { margin: 0; }                     /* bez marginesów z arkusza bazowego — wysokość 117 → 88 */
+/* w Figmie blok telefonu ma sam numer i podpis — ikona telefonu rozpychała go o 18 px */
+.book__intro .phone .icon { display: none; }
+/* link telefonu bez wymuszonych 44 px — w Figmie wiersz ma wysokość samego numeru (40 → 29,7);
+   pole klikalne zostaje powyżej progu 24 × 24 z WCAG 2.5.8 */
+.book__intro .phone { min-height: 0; }
+.book__title { font-size: 63px; line-height: .94; letter-spacing: -.073em; color: #18181B; }
+.book__lead { font-size: 20.25px; line-height: 1.4; letter-spacing: -.02em; color: var(--k4-ink-2); }
+.book__intro .checklist li { font-size: 16.5px; line-height: 1.35; letter-spacing: -.02em; color: var(--k4-ink-3); }
+/* Wiersz telefonu: panel 476 → 357 i dwa puste kafle (Figma 30:4180 i 30:4183) 146 → 109,5
+   oraz 117 → 87,75. Wiersz wystaje poza kolumnę tak jak w Figmie, a wspólne krawędzie kafli
+   nie dublują obrysu (margin-left −1). Dolna krawędź wiersza = dolna krawędź karty. */
+.phone-row { display: flex; align-items: stretch; }
+.phone-row__box {
+  flex: none;
+  margin-left: calc(-1 * var(--bw-1));
+  background: var(--k4-page);
+  border: var(--bw-1) solid var(--k4-bar-line);
+}
+.phone-row__box--a { width: 109.5px; }
+.phone-row__box--b { width: 87.75px; }
+.book__intro .phone-panel {
+  flex: none;
+  width: 357px;                      /* Figma 26:3148: 476, wysokość 117,34 → 88 */
+  margin: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 15.75px 18.75px;          /* Figma 21 / 25 */
+  background: var(--k4-page);
+  border: var(--bw-1) solid var(--k4-bar-line);
+  border-radius: 0;
+}
+.book__intro .phone { gap: 8px; align-items: center; }
+.book__intro .phone__number { font-size: 27px; line-height: 1.1; letter-spacing: -.06em; color: #18181B; }
+.book__intro .phone__note {
+  font-size: 16.5px; line-height: 1.35; letter-spacing: -.02em; color: var(--k4-ink-3);
+  padding-left: 0;       /* ikona telefonu jest ukryta, więc wcięcie na nią znika */
+  white-space: nowrap;   /* w Figmie podpis mieści się w jednym wierszu (panel 476 → 357) */
+}
+
+/* karta formularza */
+.book__card {
+  position: relative;
+  z-index: var(--z-content);
+  flex: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+  width: 419.25px;                   /* Figma 559 */
+  min-height: 538.5px;               /* Figma 718 — karta kończy się równo z lewą kolumną */
+  padding: 0;
+  background: #FFFFFF;               /* Figma: biała karta na kremowym płótnie, bez obrysu */
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.book-card__head { background: #F6F4EA; padding: 27px 0 0; }
+.book-card__event {
+  margin: 0 30px;
+  font-size: 16.5px; line-height: 1.35; letter-spacing: -.035em;
+  color: var(--k4-ink-3);
+}
+.book-form__title {
+  margin: 3px 30px 0;
+  font-size: 27px; line-height: 1.1; letter-spacing: -.06em; font-weight: var(--fw-medium);
+  color: #18181B;
+}
+.book-steps { display: flex; gap: 24px; margin-top: 27px; border-bottom: 1.5px solid var(--k4-btn2-edge); }
+.book-step {
+  flex: 1 0 0;
+  display: flex; gap: 9px; align-items: center; justify-content: center;
+  padding: 6px 30px;
+  margin-bottom: -1.5px;
+  background: none; border: 0; border-bottom: 1.5px solid transparent;
+  font: var(--fw-semibold) 12.75px/1.4 var(--font-sans);
+  letter-spacing: -.035em;
+  color: #71717A;
+  cursor: pointer;
+}
+.book-step.is-current { color: #18181B; border-bottom-color: #18181B; }
+.book-step__no { font-size: 14px; }
+
+/* Figma 30:4189: pola w grupie co 21 → 15,75; przycisk odsunięty o 32 → 24; padding 40 → 30.
+   Marginesy z form-errors.css (.field + .field) dokładałyby 24 px do każdego odstępu — zerujemy je w karcie. */
+.book-step-panel { display: flex; flex-direction: column; gap: 15.75px; padding: 30px; }
+.book-step-panel .field + .field { margin-top: 0; }
+.book-step-panel__actions { margin-top: 8.25px; }
+.book-step-panel[hidden] { display: none; }   /* [hidden] musi wygrać z display: flex */
+.book-step-panel__head { margin: 0 0 -6px; font: var(--fw-semibold) 13px/1.4 var(--font-sans); color: #71717A; }
+
+.book-next, .book-submit { width: 100%; justify-content: center; font-size: 12.75px; letter-spacing: -.04em; }
+
+/* kafle wyboru (Figma 26:4071): białe, obrys #E9E9E9, promień 8; godziny i „More…” w jednym rzędzie */
+.chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.chips--hours { align-items: stretch; }
+.chips--even > .chip { flex: 1 0 0; justify-content: center; }
+.chips--hours > .chip { width: 68.75px; justify-content: center; }
+.chip {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 4.5px;
+  min-height: 39.75px;               /* Figma 53 */
+  padding: 0 12px;
+  background: #FFFFFF;
+  border: var(--bw-1) solid #E9E9E9;
+  border-radius: 8px;
+  font: var(--fw-semibold) 12.75px/1 var(--font-sans);
+  letter-spacing: -.035em;
+  color: #71717A;
+  cursor: pointer;
+}
+.chip[hidden] { display: none; }   /* [hidden] musi wygrać z display: inline-flex */
+/* przezroczysta kontrolka leży NA etykiecie — przyjmuje kliknięcia i działa z klawiatury */
+.chip__input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chip__label { pointer-events: none; }
+.chip:hover { border-color: var(--k4-btn2-edge); }
+.chip:has(.chip__input:checked) { border-color: #18181B; color: #18181B; }
+.chip:has(.chip__input:focus-visible) { outline: 2px solid var(--k4-ink); outline-offset: 2px; }
+.chip--more { flex: 1 0 0; justify-content: center; }
+.chip--more.is-open .icon { display: none; }   /* „Less” bez ikony zegara */
+.field--chips legend {
+  padding: 0;
+  font: var(--fw-medium) 12.75px/1.4 var(--font-sans);
+  letter-spacing: -.035em;
+  color: #71717A;
+}
+.field--chips .chips { margin-top: 4.5px; }
+.field--chips .hint { margin-top: 4.5px; font-size: 12px; color: var(--k4-ink-3); }
+
+/* pola kroku 2 (Figma 26:3356): wysokość 53 → 40, obrys #E4E4E7, promień 2 */
+/* etykiety pól: krok 2 w atramencie (Figma 26:3370), kafle wyboru w szarości (Figma 26:4069) */
+.book-step-panel .field label,
+.book-step-panel .field legend { font: var(--fw-medium) 12.75px/1.4 var(--font-sans); letter-spacing: -.035em; color: #18181B; }
+.book-step-panel .field--chips legend,
+.book-step-panel .field > label[for="topic"] { color: #71717A; }
+.book-step-panel .field .label-note { color: #71717A; font-weight: var(--fw-regular); }
+/* pola kroku 2 w wyglądzie kontrolek z kroku 1 (Figma 26:4071): biel, obrys #E9E9E9, promień 8 */
+.book-step-panel input[type="text"],
+.book-step-panel input[type="email"],
+.book-step-panel input[type="tel"],
+.book-step-panel .select-wrap select {
+  height: 39.75px;
+  padding: 0 12px;
+  background: #FFFFFF;
+  border: var(--bw-1) solid #E9E9E9;
+  border-radius: 8px;
+  font-size: 12.75px;
+  color: #71717A;
+}
+/* K10 B (23.10.2026, jak wdrożenie developerów): pole kroku 2 w błędzie — obrys 2 px w kolorze błędu, jak „Topic” w kroku 1.
+   Reguła wyżej (obrys #E9E9E9, specyficzność 0,2,1) przykrywała .field [aria-invalid="true"] z form-errors.css (0,2,0). */
+.book-step-panel .field :is(input, select)[aria-invalid="true"] { border-width: var(--bw-2); border-color: var(--f-error); padding-inline: calc(12px - var(--bw-1)); }
+/* K10 B: kafelki dnia / godziny w błędzie — 1 px obrysu + 1 px cienia wewnętrznego w kolorze błędu (razem 2 px, bez przesunięcia treści) */
+.book-step-panel .field--error .chip:not(:has(.chip__input:checked)) { border-color: var(--f-error); box-shadow: inset 0 0 0 1px var(--f-error); }
+.book-step-panel input:is(:hover, .is-hover):not([aria-invalid="true"]),
+.book-step-panel .select-wrap select:hover { border-color: var(--k4-btn2-edge); }
+.book-step-panel input:focus-visible,
+.book-step-panel .select-wrap select:focus-visible { border-color: #18181B; color: #18181B; }
+.book-step-panel .choice label { font: var(--fw-regular) 12.75px/1.4 var(--font-sans); color: #71717A; }
+
+/* zgoda (Figma 26:3212): kwadrat 24 → 18, obrys 1,335 #E4E4E7, promień 2, odstęp 13,352 → 10.
+   Ptaszek jest pozycjonowany w kwadracie (.choice__tick), więc skala idzie 16 → 12. */
+.book-step-panel .choice { gap: 10px; }
+.book-step-panel .choice__box { width: 18px; height: 18px; margin-top: 0; }
+.book-step-panel .choice__box input { border: var(--bw-1) solid #E4E4E7; border-radius: 2px; }
+.book-step-panel .choice__tick { top: 3px; left: 3px; width: 12px; height: 12px; stroke-width: 3.5; color: var(--k4-page); }   /* jasny ptaszek na atramencie — --c-icon-on-dark w jasnej sekcji to atrament, więc ptaszek ginął */
+
+/* stopka karty (Figma 26:3152 — padding 40 → 30): CTA, linia zaufania i komunikaty
+   w tym samym wcięciu co pola; akapit o danych w pionie z tekstem zgody (18 + 10). */
+.book__card .privacy-note { padding-left: calc(30px + 28px); padding-right: 30px; }
+.book__card .error-summary { margin-inline: 30px; }
+.book__card .book-form__actions { padding: 0 30px 30px; margin-top: 12px; }
+.book-form__actions .assurances { font-size: 12px; color: var(--k4-ink-3); }
+/* punktory listy w sekcji rezerwacji (Figma 26:3137): kropka 6,7 × 16, nie „ptaszek” */
+.checklist--dots li { gap: 10px; align-items: flex-start; }
+.checklist--dots .dot {
+  flex: none;
+  width: 5px; height: 5px;
+  margin-top: 8px;
+  background: #18181B;
+  border-radius: 50%;
+}
+
+/* ---------------------------------------------------------------------
+   11. Zespół na stoisku (Figma 31:4241) — nagłówek wyśrodkowany, trzy karty między linijkami.
+   Wymiary ×0,75 z 1920: karta padding 29,374 → 22, promień 16 → 12, zdjęcie 96,134 → 72,
+   nazwisko 36 → 27, rola 22 → 16,5, odstęp kart 26,704 → 20, linijka 41 × 288 → 30,75 × 216.
+   --------------------------------------------------------------------- */
+/* Od 7.10 sekcja stoi na kremie jak reszta strony (biel #FFF była jedynym wyjątkiem). */
+.section--team { background: var(--k4-page); border-bottom: 1.335px solid var(--k4-section-line); }
+.section--team > .container { max-width: none; margin: 0; padding-inline: 160.5px; }
+.team { display: flex; flex-direction: column; align-items: center; gap: 48px; }
+.team__title {
+  margin: 0;
+  font-size: 63px; line-height: .94; letter-spacing: -.073em;
+  color: var(--k4-ink-strong); text-align: center;
+}
+.team__title .is-second { color: var(--k4-ink-2); }
+.team__lead {
+  max-width: 766.5px;                /* Figma 1022 */
+  margin: -30px 0 0;                 /* Figma: gap 24 w bloku nagłówka, nie 48 */
+  font-size: 20.25px; line-height: 1.4; letter-spacing: -.02em;
+  color: var(--k4-ink-2); text-align: center;
+}
+/* Team — propozycja G „Panel przyrządów” (decyzja 7.10, _koncepcje/D-spojnosc).
+   Tablica: kafel z wytłoczeniem jak w pasie logo; przyrząd 300 × 300 (obudowa z wkrętami, bezel z podziałką
+   co 5°, dłuższe kreski co 30°, żółty pierścień r 82 i indeks), zdjęcie 150 w środku, tabliczka 280 pod spodem. */
+.instpanel {
+  position: relative;
+  width: 1108px;
+  padding: 30px 0 36px;
+  background: var(--k4-tile-b);
+  border: var(--bw-1) solid var(--k4-btn2-edge);
+  border-radius: 9px;
+}
+.instpanel::after {
+  content: ""; position: absolute; inset: 14.6px;
+  border-bottom: var(--bw-1) solid var(--k4-btn2-edge); border-right: var(--bw-1) solid var(--k4-btn2-edge);
+  border-radius: var(--radius-2); pointer-events: none;
+}
+.people { position: relative; z-index: 1; display: flex; justify-content: center; gap: 44px; margin: 0; padding: 0; list-style: none; }
+.person {
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+  width: 300px; padding: 0;
+  background: none; border: 0; border-radius: 0;
+}
+.person__inst { position: relative; width: 300px; height: 300px; }
+.inst { display: block; fill: none; stroke: var(--k4-btn2-edge); stroke-width: 1; }
+.inst .inst__housing { fill: var(--k4-page); stroke: var(--k4-tech); }
+.inst .inst__strong { stroke: var(--k4-tech); }
+.inst .inst__accent { stroke: var(--k4-cta); }
+.inst .inst__index { fill: var(--k4-cta); stroke: none; }
+.person__inst .person__photo {
+  position: absolute; left: 75px; top: 75px;
+  width: 150px; height: 150px;
+  border-radius: 50%; object-fit: cover; object-position: 50% 30%;
+}
+.person__plate {
+  display: flex; align-items: center; gap: 10px;
+  width: 280px; min-height: 86px; padding: 10px 12px;
+  background: var(--k4-page);
+  border: var(--bw-1) solid var(--k4-tech);
+  border-radius: 4px;
+}
+.person__plate-txt { flex: 1 0 0; min-width: 0; text-align: center; }
+.person__screw { flex: none; width: 8px; height: 8px; border: var(--bw-1) solid var(--k4-tech); border-radius: 50%; }
+.person__name { margin: 0; font-size: 20.25px; line-height: 1.25; letter-spacing: -.03em; font-weight: var(--fw-regular); color: var(--k4-ink-strong); }
+.person__role { margin: 2px 0 0; font-size: 12.75px; line-height: 1.4; letter-spacing: -.01em; color: var(--k4-muted); }
+/* Figma 31:4261: samo logo LinkedIn, bez kafla */
+.person__social {
+  position: static;
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: 28px; height: 28px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-2);
+  color: var(--k4-muted);
+}
+.person__social:hover,
+.person__social.is-hover { background: none; color: var(--c-linkedin); }
+.person__in { display: block; }
+.team .note { margin: 0; font-size: 12px; color: var(--k4-ink-3); text-align: center; }
+
+/* logo ALL4JETS: proporcja pliku 216 × 21, więc przy 162 px wysokość to 15,75 (nie 16) */
+.site-header__logo img, .footer__logo { height: 15.75px; }
+
+/* ---------------------------------------------------------------------
+   12. Spójność całej strony (decyzje 7.10, dokument _koncepcje/D-spojnosc):
+   Where B „Tarcza kalendarza i ściana kafli” · Offer A „Kafle z wytłoczeniem” ·
+   Downloads G „Arkusz rysunkowy z tabliczką” · Team G „Panel przyrządów” (rozdz. 11) ·
+   stopka B „Radar na zakończenie”. Wspólne: bez czarnych tagów nad sekcjami,
+   nagłówek 63/0,94 w dwóch tonach, jedno tło kremowe, jeden odcień kafla #F6F4EA,
+   linie z charakterem technicznym (podziałki, osie, wymiary, radar).
+   --------------------------------------------------------------------- */
+.section--k4 { padding-block: 93.75px; border-bottom: 1.335px solid var(--k4-section-line); }
+/* reguła bazowa dla sąsiednich jasnych sekcji zostawiała 16 px u góry na wystający tag — tagów już nie ma */
+.section[data-surface="light"] + .section[data-surface="light"].section--k4 { padding-top: 93.75px; }
+.section[data-surface="light"].section--k4:has(+ .section[data-surface="light"]) { padding-bottom: 93.75px; }
+/* rezerwacja: karta zaczyna się 93,75 od góry sekcji (Figma 125); .book ma własne 40 */
+#sec-book.section { padding-top: 53.75px; }
+.section-head--k4 { margin-bottom: 48px; padding-top: 0; border-top: 0; }
+.section-head--k4 .section-head__title {
+  max-width: none; margin: 0;
+  font: var(--fw-regular) 63px/.94 var(--font-sans);
+  letter-spacing: -.073em;
+  color: var(--k4-ink-strong);
+}
+.section-head--k4 .is-second { color: var(--k4-ink-2); }
+.section-head--k4 .section-head__intro {
+  max-width: 640px; margin-top: 20px;
+  font-size: 20.25px; line-height: 1.4; letter-spacing: -.02em;
+  color: var(--k4-ink-2);
+}
+.section-head--center { text-align: center; }
+.section-head--center .section-head__intro { margin-inline: auto; }
+.section-head--anchor { height: 0; margin: 0; padding: 0; border: 0; }   /* sama kotwica nawigacji */
+
+/* wspólne: kafel z wytłoczeniem (pas logo 26:3946), chip, plakietka samolotu */
+.ev-tile, #sec-offer .service, #sec-offer .training__b2b, #sec-offer .card--shop {
+  position: relative;
+  background: var(--k4-page);
+  border: var(--bw-1) solid var(--k4-btn2-edge);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.ev-tile::after, #sec-offer .service::after, #sec-offer .training__b2b::after, #sec-offer .card--shop::after {
+  content: ""; position: absolute; inset: 14.6px;
+  border-bottom: var(--bw-1) solid var(--k4-btn2-edge); border-right: var(--bw-1) solid var(--k4-btn2-edge);
+  border-radius: var(--radius-2); pointer-events: none;
+}
+.k4-chip {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px;
+  background: var(--k4-white); border: var(--bw-1) solid var(--k4-line-ctrl); border-radius: 6px;
+  font: var(--fw-semibold) 11.25px/1 var(--font-sans); letter-spacing: -.01em; color: var(--k4-muted);
+}
+.k4-badge { display: inline-flex; padding: 4.5px; background: var(--k4-page); border: var(--bw-1) solid var(--k4-cta); border-radius: 99px; }
+.k4-badge__in {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding-left: 1.5px;
+  background: var(--k4-page); border: var(--bw-1) solid var(--k4-cta); border-radius: 99px;
+}
+
+/* ---------- Where to meet us — B ---------- */
+#sec-where.section { padding-bottom: 0; }
+#sec-where .events { margin-top: 0; }
+/* tarcza kalendarza: żółta linijka paź 2026 – cze 2027, kreska co ćwierć miesiąca; MRO Europe = plakietka samolotu */
+.calendar { position: relative; height: 48px; margin: 64px 0 40px; border-top: var(--bw-1) solid var(--k4-cta); }
+.calendar__tick { position: absolute; top: 0; height: 9px; border-left: var(--bw-1) solid var(--k4-cta); }
+.calendar__tick.is-major { height: 18px; }
+.calendar__month {
+  position: absolute; top: 24px; transform: translateX(-50%);
+  font: var(--fw-semibold) 11.25px/1 var(--font-sans); letter-spacing: .02em; white-space: nowrap;
+  color: var(--k4-ink-2);
+}
+.calendar__month i { font-style: normal; font-weight: var(--fw-regular); color: var(--k4-muted); }
+.calendar__dot {
+  position: absolute; top: -7px; width: 14px; height: 14px; margin-left: -7px;
+  background: var(--k4-page); border: var(--bw-1) solid var(--k4-cta); border-radius: 50%;
+}
+.calendar__plane { position: absolute; top: 0; transform: translate(-50%, -50%); }
+/* ściana kafli na całą szerokość okna (jak pas logo): targi w rzędzie 1, Sales tours w rzędzie 2 */
+.event-wall, .tours-wall { display: flex; margin: 0 calc(-1 * var(--pad-inline)); padding: 0; list-style: none; }
+.tour-tiles { display: flex; flex: 0 0 60%; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.ev-tile { display: flex; flex: 1 0 0; flex-direction: column; min-width: 0; min-height: 288px; }
+.tours-wall .ev-tile { min-height: 240px; }
+.event-wall > .ev-tile:nth-child(odd),
+.tour-tiles > .ev-tile:nth-child(odd) { background: var(--k4-tile-b); }
+.ev-tile__in { position: relative; z-index: 1; display: flex; flex: 1 0 auto; flex-direction: column; gap: 8px; padding: 27px 30px 33px; }
+.ev-tile__eyebrow { margin: 0; font: var(--fw-medium) 12.75px/1.4 var(--font-sans); letter-spacing: -.01em; color: var(--k4-muted); }
+.ev-tile__name {
+  min-height: 76px; margin: 0;
+  font: var(--fw-regular) 20.25px/1.25 var(--font-sans); letter-spacing: -.03em;
+  color: var(--k4-ink-strong);
+}
+.ev-tile__name--lg { min-height: 0; font: var(--fw-medium) 27px/1.1 var(--font-sans); letter-spacing: -.06em; }
+.ev-tile__place { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 15.75px; line-height: 1.4; letter-spacing: -.02em; color: var(--k4-ink-3); }
+.ev-tile__place .flag { flex: none; }
+.ev-tile__date { margin: auto 0 0; font: var(--fw-regular) 40px/1 var(--font-sans); letter-spacing: -.07em; color: var(--k4-ink-strong); }
+.ev-tile__hours { margin: 0; font-size: 12.75px; line-height: 1.4; color: var(--k4-muted); }
+.ev-tile__how { margin: 0; }
+.ev-tile__in .btn { align-self: flex-start; margin-top: 6px; }
+.ev-tile--label { flex: 0 0 40%; justify-content: center; padding: 27px 30px 33px; }   /* 2 z 5 kolumn, jak w makiecie */
+.ev-tile--label > * { position: relative; z-index: 1; }
+.tours-wall__title, .tours-wall__lead { margin: 0; font: var(--fw-medium) 27px/1.1 var(--font-sans); letter-spacing: -.06em; }
+.tours-wall__title { color: var(--k4-ink-2); }
+.tours-wall__lead { color: var(--k4-ink); }
+.tour-tile { padding: 30px 33px; }
+.tour-tile > * { position: relative; z-index: 1; }
+.tour-tile .tour__head { flex-direction: column; align-items: flex-start; gap: 10px; }
+.tour-tile .tour__country { margin: 0; font: var(--fw-medium) 27px/1.1 var(--font-sans); letter-spacing: -.06em; color: var(--k4-ink-strong); }
+.tour-tile .tour__facts { margin-top: 10px; color: var(--k4-ink-3); }
+.tour-tile .tour__action { margin-top: auto; padding-top: 16px; }
+
+/* ---------- Our offer — A ---------- */
+/* sekcję kończy pas klientów z własną dolną linią */
+#sec-offer.section { padding-bottom: 0; border-bottom: 0; }
+#sec-offer .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; }
+#sec-offer .service { display: flex; flex-direction: column; min-height: 336px; padding: 30px 36px 36px; }
+#sec-offer .service:nth-child(3n + 2) { background: var(--k4-tile-b); }
+#sec-offer .service > *, #sec-offer .training__b2b > *, #sec-offer .card--shop > * { position: relative; z-index: 1; }
+.service__no { font: var(--fw-semibold) 11.25px/1 var(--font-sans); letter-spacing: .04em; color: var(--k4-muted); }
+.service__title { margin: 14px 0 0; }
+.service__code { display: block; font: var(--fw-regular) 63px/.94 var(--font-sans); letter-spacing: -.073em; color: var(--k4-ink-2); }
+.service__sep { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.service__name {
+  display: block; margin-top: 8px;
+  font: var(--fw-regular) 20.25px/1.25 var(--font-sans); letter-spacing: -.03em;
+  color: var(--k4-ink-strong);
+}
+.service__name::first-letter { text-transform: uppercase; }
+#sec-offer .service .card__desc { margin-top: 10px; font-size: 15.75px; line-height: 1.4; letter-spacing: -.02em; color: var(--k4-ink-3); }
+#sec-offer .service .more { margin-top: auto; padding-top: 20px; border-top: 0; }
+#sec-offer .training { display: flex; gap: 0; margin-top: 24px; }
+#sec-offer .training__b2b { flex: 2 0 0; min-height: 300px; padding: 30px 36px 36px; }
+#sec-offer .card--shop { flex: 1 0 0; min-height: 300px; padding: 30px 36px 36px; background: var(--k4-tile-b); color: var(--k4-ink); }
+/* „For organisations” / „Online shop”: etykieta zamiast czarnego tagu */
+#sec-offer .training .tag {
+  position: static; display: block; width: auto; height: auto; padding: 0;
+  background: none; border: 0; border-radius: 0;
+  font: var(--fw-medium) 12.75px/1.4 var(--font-sans); letter-spacing: -.01em;
+  color: var(--k4-muted);
+}
+#sec-offer .training .card__title { margin-top: 8px; font: var(--fw-medium) 27px/1.1 var(--font-sans); letter-spacing: -.06em; color: var(--k4-ink-strong); }
+#sec-offer .training .card__desc { margin-top: 10px; font-size: 15.75px; line-height: 1.4; letter-spacing: -.02em; color: var(--k4-ink-3); }
+#sec-offer .placeholder--video {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--k4-page); border: var(--bw-1) solid var(--k4-section-line); border-radius: 0;
+  color: var(--k4-line);
+}
+.placeholder__radar { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+#sec-offer .placeholder__text { position: relative; color: var(--k4-muted); }
+#sec-offer .training__caption { color: var(--k4-muted); }
+#sec-offer .card--shop .card__desc { margin-bottom: 24px; }
+.shop__cta { flex: none; width: 220px; margin-top: auto; }
+#sec-offer .card--shop .hero-cta::before { border-top-color: var(--k4-tile-b); }
+
+/* ---------- Downloads — G: arkusz rysunkowy z tabliczką ---------- */
+.sheet { position: relative; height: 610px; }
+.sheet__draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sheet__lines { fill: none; stroke: var(--k4-btn2-edge); stroke-width: 1; }
+.sheet__lines .sheet__inner, .sheet__centre line { stroke: var(--k4-tech); }
+.sheet__axis line { stroke-dasharray: 18 4 2 4; }
+.sheet__lines .sheet__arrow { fill: var(--k4-tech); stroke: none; }
+.sheet__zone { position: absolute; transform: translate(-50%, -50%); font: var(--fw-semibold) 10.5px/1 var(--font-sans); letter-spacing: .06em; color: var(--k4-muted); }
+.sheet__view { position: absolute; inset: 0 auto 0 0; width: 440px; margin: 0; }
+.sheet__cover { position: absolute; left: 114px; top: 82px; width: 214px; height: 302px; object-fit: cover; border: var(--bw-1) solid var(--k4-section-line); }
+.sheet__dim {
+  position: absolute; transform: translate(-50%, -50%); padding: 0 8px;
+  background: var(--k4-page);
+  font: var(--fw-semibold) 11.25px/1.2 var(--font-sans); letter-spacing: .04em; white-space: nowrap;
+  color: var(--k4-ink-2);
+}
+.sheet__dim--h { left: 221px; top: 426px; }
+.sheet__dim--v { left: 74px; top: 233px; transform: translate(-50%, -50%) rotate(-90deg); }
+.sheet__title { position: absolute; left: 74px; top: 454px; width: 340px; font-size: 20.25px; line-height: 1.25; letter-spacing: -.03em; color: var(--k4-ink-strong); }
+.sheet__btn { position: absolute; left: 74px; top: 500px; gap: 6px; }
+.tb {
+  position: absolute; left: 484px; top: 100px; right: 22px; bottom: 22px;
+  display: flex; flex-direction: column;
+  background: var(--k4-white); border: var(--bw-1) solid var(--k4-tech);
+}
+.tb__cap, #sec-downloads .doc-tile { display: grid; grid-template-columns: 64px minmax(0, 1fr) 230px 132px 56px; align-items: center; }
+.tb__cap { border-bottom: var(--bw-1) solid var(--k4-tech); font: var(--fw-semibold) 10.5px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--k4-muted); }
+.tb__cap span { padding: 9px 14px; }
+/* linie kolumn tabliczki: od nagłówka do dołu, niezależnie od wysokości tekstu w komórkach */
+.tb__rule { position: absolute; top: 0; bottom: 0; border-left: var(--bw-1) solid var(--k4-section-line); pointer-events: none; }
+#sec-downloads .docs-grid { display: flex; flex: 1 0 0; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+#sec-downloads .docs-grid__item { display: flex; flex: 1 0 0; }
+#sec-downloads .doc-tile {
+  flex: 1 0 0; gap: 0; min-height: 0; padding: 0;   /* bazowy kafel pliku miał gap 24 — w tabliczce kolumny stykają się */
+  background: none; border: 0; border-bottom: var(--bw-1) solid var(--k4-section-line); border-radius: 0;
+  color: var(--k4-ink); text-decoration: none;
+}
+#sec-downloads .docs-grid__item:last-child .doc-tile { border-bottom: 0; }
+#sec-downloads .doc-tile > * { display: block; padding: 0 14px; }
+#sec-downloads .k4-chip { white-space: nowrap; }
+/* kafel broszury miał w bazie ciemny schemat (tło petrol, zmienne „na ciemnym”, max-width 12em, ciemny hover) — w tabliczce jest jasnym wierszem */
+#sec-downloads .doc-tile--feature,
+#sec-downloads .doc-tile--feature:hover,
+#sec-downloads .doc-tile--feature.is-hover { background: var(--k4-tile-b); border-color: var(--k4-section-line); color-scheme: light; --c-focus: var(--k4-ink); }
+#sec-downloads .doc-tile--feature .doc-tile__name { max-width: none; font-weight: var(--fw-regular); }
+#sec-downloads .doc-tile__name { max-width: none; font-size: 20.25px; line-height: 1.25; letter-spacing: -.03em; color: var(--k4-ink-strong); }
+#sec-downloads .doc-tile__who { font-size: 12.75px; line-height: 1.4; color: var(--k4-muted); }
+#sec-downloads .doc__label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#sec-downloads .tb__dl { display: flex; justify-content: center; color: var(--k4-ink); }
+#sec-downloads .doc-tile:hover .doc-tile__name,
+#sec-downloads .doc-tile.is-hover .doc-tile__name { text-decoration: underline; text-decoration-thickness: var(--bw-1); text-underline-offset: 4px; }
+#sec-downloads .doc-tile:focus-visible { outline: 2px solid var(--k4-ink); outline-offset: -3px; }
+.balloon {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  background: var(--k4-page); border: var(--bw-1) solid var(--k4-tech); border-radius: 50%;
+  font: var(--fw-semibold) 12px/1 var(--font-sans); letter-spacing: .02em; color: var(--k4-ink-2);
+}
+.balloon--y { background: var(--k4-cta); border-color: var(--k4-cta); color: var(--k4-ink); }
+
+/* ---------- Stopka — B: radar na zakończenie ---------- */
+.site-footer--radar { padding-top: 0; border-top: 0; }
+.footer-radar { position: relative; padding: 110px 0 96px; }
+.footer-radar__bg {
+  position: absolute; top: 0; bottom: 0;
+  left: calc(-1 * var(--pad-inline)); right: calc(-1 * var(--pad-inline));
+  overflow: hidden; pointer-events: none;
+  border-bottom: var(--bw-1) solid var(--k4-hairline);
+}
+.footer-radar__ring { position: absolute; left: 50%; border: var(--bw-1) solid var(--k4-hairline); border-radius: 50%; }
+.footer-radar__spoke { position: absolute; left: 50%; bottom: 0; width: 640px; height: 0; border-top: var(--bw-1) solid var(--k4-hairline); transform-origin: 0 0; }
+.footer-short { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.footer-radar .footer__logo { margin: 0 auto; }
+.site-footer--radar .footer-short .footer__claim {
+  display: block;                    /* reguła stopki krótkiej układała hasło we flex — człony rozjeżdżały się do lewej */
+  width: 100%; max-width: 1120px; margin: 28px auto 0; text-align: center;
+  font: var(--fw-regular) 63px/.94 var(--font-sans); letter-spacing: -.073em;
+  color: var(--k4-ink-strong);
+}
+.footer-radar .footer__claim .is-second { color: var(--k4-ink-2); }
+.footer-radar .footer-short__contact { display: flex; flex-direction: row; align-items: center; gap: 14px; margin-top: 36px; }
+.footer-radar .footer__head { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.footer-radar .footer__phone, .footer-radar .footer__mail { font: var(--fw-medium) 27px/1.1 var(--font-sans); letter-spacing: -.06em; color: var(--k4-ink-strong); }
+.footer-radar .footer__phone::after { content: "·"; margin-left: 14px; color: var(--k4-ink-2); }
+.site-footer--radar .footer-short .footer__offer { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; width: auto; margin-top: 18px; }
+/* logotypy urzędów stoją na osi radaru: tło płótna pod każdym logo przerywa linię */
+.site-footer--radar .approvals-panel { position: relative; z-index: 2; margin: -36px 0 0; padding: 0; background: none; border-radius: 0; }
+.site-footer--radar .approvals-panel__title {
+  position: absolute; left: 50%; top: -34px; transform: translateX(-50%);
+  margin: 0; padding: 0 10px;
+  background: var(--k4-page);
+  font: var(--fw-medium) 12.75px/1.4 var(--font-sans); letter-spacing: -.01em;
+  color: var(--k4-muted);
+}
+.site-footer--radar .approval__list--row { display: flex; justify-content: space-between; align-items: center; height: 72px; margin: 0; padding: 0 48px; }
+.site-footer--radar .approval__item { padding: 0 18px; background: var(--k4-page); }
+.site-footer--radar .approval__mark { color: var(--k4-ink); }
+.site-footer--radar .legal { margin-top: 40px; }
+

@@ -1,0 +1,16 @@
+/* hf-sklep-en.css — moje-konto-hf.html (4.11, teksty EN 1:1): etykiety z dokumentu klienta są dłuższe i łamią się w dwóch kolumnach okna danych.
+   Subgrid trzyma w rzędzie początki etykiet i początki pól, także gdy tylko jedno pole pokazuje komunikat błędu. Plik tylko dla tej strony
+   (hf-konto.css ładują też propozycje, które mają zostać bez zmian). */
+/* „Buy the recurrent course –15%” jest dłuższe od polskiego: przy 320 px przycisk bez zawijania rozpychał blok o 8 px poza tabelę */
+@media (max-width: 24em) { .hf.kt .kt-dok-gr a.kt-odnow.hf-btn { min-width: 0; padding-inline: 8px; white-space: normal; text-align: left; } }
+/* MK8: nowa kolumna „Training status” (5. komórka wiersza) w kartach pod wersją dokumentu, na całą szerokość karty; kolejność reszty z hf-konto.css */
+@container hf-tabela (max-width: 47.4375rem) {
+  .hf.kt .kt-tab--dok4 .hf-tabela__t tbody tr > td:nth-child(5):not(.hf-tabela__akcje) { order: 2; grid-column: 1 / -1; }
+}
+@media (min-width: 37.5em) {
+  .hf.kt #okno-dane .kt-para { grid-template-rows: auto auto auto; }
+  .hf.kt #okno-dane .kt-para > .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+  .hf.kt #okno-dane .kt-para > .field > label { grid-row: 1; }
+  .hf.kt #okno-dane .kt-para > .field > .error-message { grid-row: 2; }
+  .hf.kt #okno-dane .kt-para > .field > :not(label):not(.error-message) { grid-row: 3; }
+}
